@@ -113,7 +113,7 @@ make -C node HOST=linux            # builds node processes with node/posix glue
 python -m rig local                 # starts plant, rig, and two local nodes on 127.0.0.x
 ```
 
-Local mode uses loopback addresses (Node A 127.0.0.11, Node B 127.0.0.12, host 127.0.0.1), freezes nodes with `SIGSTOP` on their processes, and simulates the link cut by dropping heartbeats in a small relay. **It is for testing only;** the README and video show the QNX build.
+Local mode uses the config files `target/node-a.local.conf` and `target/node-b.local.conf`: loopback addresses (Node A 127.0.0.11, Node B 127.0.0.12, host 127.0.0.1), freezes nodes with `SIGSTOP` on their processes, and simulates the link cut by dropping heartbeats in a small relay. **It is for testing only;** the README and video show the QNX build.
 
 ## Host toolchain summary (for the README)
 

@@ -55,8 +55,8 @@ Sent by redundancy every cycle to the peer (47001) and to the rig (47005), only 
 | flags | u8 | bit 0 `no_standby`, bit 1 `peer_link_lost`, bit 2 `output_enabled` |
 | reserved | u8 | 0 |
 | cycle | u32 | sender's control cycle count |
-| missed_deadlines | u32 | cumulative since boot |
-| restarts | u16 | cumulative process restarts since boot |
+| missed_deadlines | u32 | cumulative since boot. Currently always 0: deadline misses are reported as `deadline_missed` events instead |
+| restarts | u16 | cumulative process restarts since boot. Currently always 0: restarts are reported as `process_restart` events instead |
 | reserved | u16 | 0 |
 | echo_t_ns | u64 | `t_mono_ns` of the last peer heartbeat received (0 if none); for the clock-offset stretch goal |
 | echo_rx_ns | u64 | own monotonic time when that peer heartbeat arrived |
@@ -151,8 +151,10 @@ Faults the rig applies on the host, not through faultd:
 One object per datagram:
 
 ```json
-{"node": "A", "seq": 412, "t_ns": 8812345678901, "type": "takeover", "epoch": 3, "kind": "detected", "peer_misses": 3}
+{"node": "A", "src": "redundancy", "seq": 412, "t_ns": 8812345678901, "type": "takeover", "epoch": 3, "kind": "detected", "peer_misses": 3}
 ```
+
+`src` is the process that sent the event; `seq` counts per process. Role names are upper case (`PRIMARY`), health names lower case (`ok`, `degraded`, `yield`).
 
 | type | Extra fields |
 |---|---|
@@ -170,6 +172,8 @@ One object per datagram:
 | `peer_link_lost` | `on` |
 | `fault_applied`, `fault_cleared` | `op`, plus the op's fields |
 | `clock_offset` | `offset_us`, `drift_ppm` (stretch) |
+| `spawn_failed` | `process` (health could not start it) |
+| `events_dropped` | `count` (more events in one cycle than the fixed list holds) |
 
 The rig stamps every event and heartbeat with its own receive time (`rx_ns`, host monotonic). **All measurements use `rx_ns`.**
 
