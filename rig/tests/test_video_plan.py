@@ -78,3 +78,13 @@ def test_word_timing_matches_pauses_to_punctuation():
 
 def test_caption_text_writes_qnx():
     assert narration.caption_form("Both run Q-N-X eight, Q-N-X.") == "Both run QNX 8, QNX."
+
+
+def test_highlights_land_inside_their_beats(p):
+    for beat in plan.RINGS:
+        rings = plan.rings(p, beat)
+        assert rings, beat
+        for t, _, dur in rings:
+            assert 0 <= t and t + dur <= p.beat(beat).dur + 1.0, (beat, t)
+    seven = [t for t, target, _ in plan.rings(p, "g_step7") if target.startswith("miss:")]
+    assert seven == sorted(seven)  # one, two, three, in order

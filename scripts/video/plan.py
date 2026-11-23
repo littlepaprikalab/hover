@@ -51,6 +51,44 @@ BASELINE_SHOTS: dict[str, Shot] = {
     "calm": ([".system"], 1.3),  # both computers and the drone
     "fall": (["h1.headline", '[aria-label="Drone simulator"]'], 1.6),  # altitude, then crash
 }
+# Highlights: a ring drawn around what the narration names, as it names it. (word, which
+# occurrence, target, seconds). Targets are selectors, or "panel:<title>", or for the
+# Handover close-up "miss:<n>" (the survivor's nth counted miss) and "takeover" (the column
+# where it took over). record.py draws them into the page, so they move with the camera.
+Ring = tuple[str, int, str, float]
+RINGS: dict[str, list[Ring]] = {
+    "baseline": [
+        ("main", 1, '[aria-label="Node A"]', 2.0),
+        ("backup.", 1, '[aria-label="Node B"]', 2.0),
+        ("falls.", 1, '[aria-label="Drone simulator"]', 2.2),
+    ],
+    "g_step2": [("back", 1, ".steps > li:nth-child(2) .step-title .chip", 2.6)],
+    "g_step3": [("hands", 1, "h1.headline", 2.6)],
+    "g_step7": [
+        ("one,", 1, "miss:1", 0.9),
+        ("two,", 1, "miss:2", 0.9),
+        ("three,", 2, "miss:3", 1.0),  # the first "three" is "misses three"
+        ("takes", 1, "takeover", 2.4),
+    ],
+    "g_step8": [("steps", 1, ".steps > li:nth-child(8) .step-title .chip", 2.4)],
+    "g_step9": [
+        ("cut", 1, "section.system.compact .wire.inline", 2.4),
+        ("still", 1, "h1.headline", 2.2),
+    ],
+}
+STEP_LEAD_IN = 0.4  # a narrated step's beat starts this long before the step (assemble.py)
+RING_EARLY = 0.15  # a ring starts this much before its word, so it is there as the word lands
+
+
+def rings(p: Plan, beat: str) -> list[tuple[float, str, float]]:
+    """(beat time, target, seconds) for each highlight of a beat."""
+    return [
+        (round(p.at(beat, w, n) - RING_EARLY, 3), target, dur)
+        for w, n, target, dur in RINGS.get(beat, [])
+    ]
+
+
+AUTHOR = "Samantha Chan"  # on the title and closing cards
 CHAPTERS = {
     "ch_without": ("Without failover", "One computer, and it stops"),
     "ch_gauntlet": ("The gauntlet", "10 failures in one flight, live on QNX"),

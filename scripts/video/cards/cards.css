@@ -30,6 +30,7 @@ body.clear { background: transparent; }
 .small { font-size: 34px; font-weight: 500; color: var(--muted); }
 .rule { width: 220px; height: 8px; background: var(--rule); border-radius: 4px; }
 .url { font-family: var(--font-mono); font-weight: 700; font-size: 52px; color: var(--ink); }
+.byline { margin-top: 26px; font: 700 30px var(--font-head); color: var(--ink); letter-spacing: 0.02em; }
 
 /* ----- terminal ------------------------------------------------------------------------ */
 
