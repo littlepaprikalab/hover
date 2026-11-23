@@ -90,8 +90,11 @@
         } else if (ev.op === "print") {
           cursor?.remove();
           for (const l of ev.lines) {
-            const div = h("div", { class: "out" });
-            div.innerHTML = hot(l) || "&nbsp;";
+            // A "# " line is our own note, not command output: shown as a quiet comment.
+            const note = l.startsWith("# ");
+            const div = h("div", { class: note ? "out note" : "out" });
+            if (note) div.textContent = l;
+            else div.innerHTML = hot(l) || "&nbsp;";
             body.append(div);
           }
           current = newPrompt();

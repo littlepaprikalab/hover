@@ -60,6 +60,7 @@ QNX_APIS = [
 ]
 PROCS = "health|control|redundancy|iogw|faultd"
 CAPTION_ZONE = 24  # the dashboard sits above the subtitles (plan.py, split layout): a margin
+PIDIN_NOTE = "# health runs at 50; idle, pidin shows the priority of the last message it handled"
 SPEEDS = (2, 3, 4, 5, 6, 8, 10, 12, 16)  # speed badges; assemble.py rounds up to one of these
 
 
@@ -633,6 +634,10 @@ class Recorder:
             lines = (r.stdout or r.stderr).rstrip("\n").splitlines()
             out.append({"cmd": c, "out": lines[:14]})
             log(f"$ {c}\n" + "\n".join(lines[:14]))
+        if self.args.node_shell:
+            # pidin shows a waiting process at the priority of the last message it handled, so
+            # health (50 while it works) usually reads 40 here: say so, in the terminal's words.
+            out[1]["out"].append(PIDIN_NOTE)
         m = re.search(r"\bQNX \S+ (\d+\.\d+\.\d+)", "\n".join(out[0]["out"]))
         self.facts["qnx_version"] = m.group(1) if m else None
         self._save_facts()
