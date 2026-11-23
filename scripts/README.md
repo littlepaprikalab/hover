@@ -13,5 +13,6 @@ Host scripts for the Google Cloud VM `qnx-dev` (docs/06-environment.md).
 | `check_env.sh` | M0 acceptance: PASS or FAIL for every environment item (docs/07) |
 | `envcheck/udpcheck.c` | hello-world and UDP tool for `check_env.sh` (the QNX image has no `nc`) |
 | `video/` | record the demo video from the running rig and cut it to the narration (`video/README.md`) |
+| `export_architecture_pdf.py [--chromium PATH]` | export `docs/architecture.html` to `docs/architecture.pdf` and record what it was exported from (`docs/architecture.sources.sha256`, checked by `make test`); run after changing the page or `docs/diagrams/`. Needs Playwright for Python, the version `video/` pins |
 
 Freezing and resuming a node is `SIGSTOP`/`SIGCONT` to the PID in `qemu.pid`; the rig does it itself (`rig/rig/hosts.py`).

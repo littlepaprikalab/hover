@@ -8,6 +8,9 @@ runs/
 # Demo video output (scripts/video/README.md)
 /video/
 
+# Temporary page written while exporting docs/architecture.pdf
+docs/.architecture-print-*.html
+
 # Python
 __pycache__/
 *.pyc

@@ -53,18 +53,19 @@ Health is the parent of the other processes: it spawns them at boot and restarts
 
 ## How processes talk inside a node (QNX native IPC)
 
-Use QNX channels and connections located by name (`name_attach()` / `name_open()`, verify for QNX 8.0). Names: `fo/health`, `fo/control`, `fo/redundancy`, `fo/iogw`.
+Use QNX channels and connections located by name (`name_attach()` / `name_open()`, confirmed on QNX 8.0: docs/06, "First QNX build"). Each process registers `hover-<node>-<name>`: `hover-A-health`, `hover-A-control`, `hover-A-redundancy`, `hover-A-iogw` and `hover-A-faultd` on Node A, listed under `/dev/name/local/` on the node.
 
 | From → To | Mechanism | Content | Why this mechanism |
 |---|---|---|---|
-| timer → control, health | Periodic timer delivering a **pulse** (`timer_create()` with `SIGEV_PULSE`, or `TimerCreate()`) | tick | QNX idiom for periodic work; no signals |
-| control → iogw | **`MsgSend()`** (send/receive/reply) | request: this cycle's command; reply: latest sensor reading | Synchronous exchange shows QNX message passing; iogw replies immediately from cache |
+| timer → health, control, redundancy, iogw | Periodic timer delivering a **pulse** to the process's own channel every `cycle_ms` (`timer_create()` on `CLOCK_MONOTONIC` with a `SIGEV_PULSE_INIT` event) | tick | QNX idiom for periodic work; no signals. iogw's tick only drives its `ALIVE` pulse |
+| control → iogw | **`MsgSend()`** twice per cycle (send/receive/reply) | first `GET_INPUT`: reply = latest sensor input; then `PUT_OUTPUT`: request = this cycle's command, computed from that input; reply = whether iogw forwarded it to the plant. No `PUT_OUTPUT` while iogw has no sensor reading yet | Synchronous exchange shows QNX message passing; iogw replies immediately. Two calls, so the command is computed from this cycle's reading |
 | control → health | **Pulse** `CHECKIN`, value = cycle number (low 24 bits) and how long the cycle's work took in ms (high 8 bits, saturating at 255) | "cycle k done, took n ms" | Never blocks the control loop; control measures its own cycle time with `CLOCK_MONOTONIC`, so health needs no copy of control's timer |
 | iogw, redundancy → health | **Pulse** `ALIVE` each cycle | liveness | Same ladder watches every process |
 | health → redundancy | **Pulse** `HEALTH`, value = health level (OK, DEGRADED, YIELD) every cycle | node health | Redundancy kicks the heartbeat only while this is fresh |
 | redundancy → iogw | **Pulse** `OUTPUT`, value = enabled flag + epoch | output gate | |
 | redundancy → iogw | **`MsgSend()`** each cycle | reply: plant status (current epoch, owner, last accepted command age, last reject) | Plant "witness" for takeover decisions |
-| faultd → control | **Pulse** `FAULT_DELAY` (value = ms), `FAULT_HANG`, `FAULT_CLEAR` | fault injection | |
+| faultd → control | **Pulse** `FAULT_DELAY` (value = ms), `FAULT_CLEAR` | delay the next cycle; cancel a pending delay | |
+| faultd → control, redundancy, iogw | **Pulse** `FAULT_HANG`, `FAULT_CRASH` | hang: block forever; crash: exit now. For `crash_loop`, faultd first writes that process's crash-loop flag, so every restart exits again | Any monitored process can be the target of `hang` and `crash_loop` (docs/03) |
 | faultd → health | **Pulse** `RECOVER`, `SOFT_RESET` | Health restarts control and redundancy (recover) or every process (soft reset); redundancy comes back in BOOT | Recovery goes through the same parent that does restarts |
 
 The UDP sockets belong to iogw (plant), redundancy (peer heartbeat, rig monitor) and faultd (fault port).

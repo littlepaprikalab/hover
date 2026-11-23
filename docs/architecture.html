@@ -1,0 +1,414 @@
+<title>Hover Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How the hover failover kit is built: two QNX 8.0 nodes, a Python test rig and a web dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Source of docs/architecture.pdf. After changing this file or docs/diagrams/*.svg, run
+   scripts/export_architecture_pdf.py; `make test` fails until the PDF is exported again.
+   Layout: one reading column (68ch) inside a 1100px frame; diagrams use the full frame and scroll sideways on phones.
+   Palette and type: the project's own "Chart" dashboard skin (docs/05), plus a dark variant of it. */
+:root {
+  --page: #EFE8DA;
+  --card: #FBF7EE;
+  --strip: #E6DECD;
+  --ink: #1B2559;
+  --muted: #4F5675;
+  --line: #1B2559;
+  --hair: #C9C3B6;
+  --grid: #7A809D;
+  --alert: #C1351B;
+  --alert-tint: #F8DCD2;
+  --alert-text: #8A2410;
+  --solid: #1B2559;
+  --solid-ink: #FFFFFF;
+  --header-bg: #C1351B;
+  --header-ink: #FFF5EC;
+  --header-sub: #FFE9DF;
+  --font-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #10152E; --card: #182044; --strip: #1E2752; --ink: #ECE5D6; --muted: #B9BFD7;
+    --line: #D8D1C1; --hair: #343D6A; --grid: #6D7499; --alert: #F2785B; --alert-tint: #3D1F27;
+    --alert-text: #F7A891; --solid: #ECE5D6; --solid-ink: #10152E;
+    --header-bg: #B3311A; --header-ink: #FFF5EC; --header-sub: #FFE0D4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #10152E; --card: #182044; --strip: #1E2752; --ink: #ECE5D6; --muted: #B9BFD7;
+  --line: #D8D1C1; --hair: #343D6A; --grid: #6D7499; --alert: #F2785B; --alert-tint: #3D1F27;
+  --alert-text: #F7A891; --solid: #ECE5D6; --solid-ink: #10152E;
+  --header-bg: #B3311A; --header-ink: #FFF5EC; --header-sub: #FFE0D4;
+  color-scheme: dark;
+}
+
+body { background: var(--page); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+
+.masthead {
+  background: var(--header-bg); color: var(--header-ink); border-bottom: 3px solid var(--line);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 32px); padding-bottom: 30px;
+}
+.frame {
+  max-width: 1100px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.masthead h1 { margin: 0; font-family: var(--font-head); font-weight: 900; font-size: clamp(40px, 7vw, 64px); line-height: 1; letter-spacing: -0.02em; }
+.masthead h1 span { font-weight: 600; font-size: 0.42em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--header-sub); margin-left: 0.4em; vertical-align: 0.35em; }
+.masthead p { margin: 14px 0 0; max-width: 62ch; font-size: 18px; line-height: 1.5; color: var(--header-ink); }
+
+main.frame { padding-block: 36px 72px; }
+main > section { margin-top: 72px; }
+main > section:first-child { margin-top: 0; }
+
+h2 { font-family: var(--font-head); font-weight: 800; font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 14px; text-wrap: balance; }
+h3 { font-family: var(--font-head); font-weight: 800; font-size: 19px; margin: 32px 0 8px; text-wrap: balance; }
+p, ul, ol { max-width: 68ch; }
+p { margin: 0 0 14px; }
+ul, ol { padding-left: 1.3em; margin: 0 0 14px; }
+li { margin: 4px 0; }
+li::marker { color: var(--alert); }
+strong { font-weight: 700; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--strip); padding: 1px 5px; border-radius: 4px; }
+a { color: inherit; text-decoration-color: var(--alert); text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--alert); outline-offset: 2px; border-radius: 3px; }
+
+.spec { list-style: none; padding: 0; margin: 22px 0 0; max-width: none; display: flex; flex-wrap: wrap; gap: 10px; }
+.spec li { margin: 0; background: var(--card); border: 2px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 14px; color: var(--muted); }
+.spec b { font-family: var(--font-mono); font-weight: 700; color: var(--ink); margin-right: 6px; }
+
+figure { margin: 26px 0 0; }
+.fig-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.fig-scroll img { display: block; width: 100%; height: auto; }
+.w-xl { min-width: 900px; } .w-lg { min-width: 820px; } .w-md { min-width: 760px; }
+figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 84ch; }
+figcaption b { color: var(--ink); }
+
+
+.tbl { overflow-x: auto; background: var(--card); border: 2px solid var(--line); border-radius: 14px; margin-top: 22px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.5; }
+.tbl table { min-width: 760px; }
+th { text-align: left; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 12px 14px; border-bottom: 2px solid var(--line); vertical-align: bottom; }
+td { padding: 12px 14px; vertical-align: top; border-top: 1px solid var(--hair); }
+tr:first-child td { border-top: none; }
+td:first-child { font-weight: 700; }
+td code { font-size: 0.84em; }
+.tag { display: inline-block; font-family: var(--font-mono); font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); white-space: nowrap; }
+.tag.alert { border-color: var(--alert); background: var(--alert-tint); color: var(--alert-text); }
+.tag.solid { background: var(--solid); border-color: var(--solid); color: var(--solid-ink); }
+
+pre { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.55; margin: 18px 0; max-width: 760px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.c { color: var(--muted); }
+
+.steps { counter-reset: s; list-style: none; padding: 0; max-width: 68ch; }
+.steps > li { counter-increment: s; position: relative; padding-left: 40px; margin: 10px 0; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--solid); color: var(--solid-ink); font-family: var(--font-mono); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+
+.gauntlet { counter-reset: g; list-style: none; padding: 0; margin: 20px 0 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px; }
+.gauntlet li { counter-increment: g; margin: 0; background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px 10px 48px; position: relative; min-width: 0; }
+.gauntlet li::before { content: counter(g); position: absolute; left: 12px; top: 10px; font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--alert); }
+.gauntlet .n { font-weight: 700; display: block; }
+.gauntlet .d { font-size: 14px; color: var(--muted); display: block; }
+.gauntlet .tag { margin-left: 6px; vertical-align: 1px; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px 40px; margin-top: 8px; }
+.two > div { min-width: 0; }
+.files { list-style: none; padding: 0; }
+.files li { margin: 0 0 10px; }
+.files code { font-weight: 700; }
+
+footer { margin-top: 72px; padding-top: 18px; border-top: 2px solid var(--line); font-size: 13.5px; color: var(--muted); }
+
+/* The PDF: A4 landscape, so the wide diagrams print near full size. */
+@page { size: A4 landscape; margin: 12mm 14mm; }
+@media print {
+  body { font-size: 14px; }
+  .masthead { margin-top: 0; padding-top: 22px; padding-bottom: 22px; }
+  .masthead h1 { font-size: 52px; }
+  .masthead p { font-size: 16px; }
+  main.frame { padding-block: 22px 0; }
+  main > section { margin-top: 30px; }
+  h2 { font-size: 26px; }
+  h2, h3 { break-after: avoid; }
+  figure, pre, .gauntlet li, .steps > li, tr { break-inside: avoid; }
+  .fig-scroll, .tbl { overflow: visible; }
+  .fig-scroll img { min-width: 0; width: auto; max-width: 100%; max-height: 150mm; }
+  .tbl table { min-width: 0; }
+  a { text-decoration: none; }
+  footer { margin-top: 30px; }
+}
+</style>
+
+<header class="masthead">
+  <div class="frame">
+    <h1>hover <span>architecture</span></h1>
+    <p>A failover kit for QNX 8.0 control applications. Two QNX computers run the same software: one flies a simulated drone, the other shadows it. When the one in command fails, slowly or all at once, the other takes over within 100&nbsp;ms.</p>
+  </div>
+</header>
+
+<main class="frame">
+
+<section aria-labelledby="s-glance">
+  <h2 id="s-glance">The system at a glance</h2>
+  <p>Everything runs on one Google Cloud VM. Two QEMU guests running QNX 8.0 are the flight computers (Node A and Node B). Beside them, an ordinary Python process called the <strong>rig</strong> plays the drone, injects faults, measures what happened and serves the dashboard. Nodes and rig talk only over UDP on a host bridge.</p>
+  <p>The nodes are real QNX. The drone is simulated: one vertical axis, holding 10.0&nbsp;m. It exists to make failover measurable, because a late command shows up as lost altitude. The <strong>kit</strong> (health monitoring, roles and epochs, the output gate, fault injection) is the product and knows nothing about drones. In the diagrams below, kit components are blue and drone-specific ones amber.</p>
+  <ul class="spec" aria-label="Key numbers">
+    <li><b>2</b>QNX 8.0 nodes on QEMU</li>
+    <li><b>5</b>processes per node</li>
+    <li><b>20 ms</b>control cycle</li>
+    <li><b>74–96 ms</b>detected takeover on QNX (limit 100)</li>
+    <li><b>4</b>recovery levels</li>
+    <li><b>10</b>gauntlet steps</li>
+  </ul>
+
+  <figure>
+    <div class="fig-scroll"><img class="w-xl" src="diagrams/deployment.svg" width="1120" height="738" alt="Deployment: on one Linux VM the Python rig sits between two QEMU guests running QNX 8.0. Each node's iogw exchanges sensor and command packets with the rig's plant; redundancy sends heartbeat copies and every process sends events to the monitor; faultd receives faults; the rig can freeze a whole node; the two nodes exchange heartbeats over the bridge, and that link can be cut. Kit components are blue; drone-specific ones, control on each node and the plant physics in the rig, are amber."></div>
+    <figcaption><b>Deployment.</b> Each flow is drawn once per node. The plant answers every COMMAND with a COMMAND_RESULT on :47002, and every SENSOR packet carries the plant's current epoch, owner and the age of its last accepted command (the <em>witness</em>). Red paths exist only for testing. Both nodes run identical binaries; only <code>target/node-a.conf</code> and <code>node-b.conf</code> differ.</figcaption>
+  </figure>
+
+  <h3>Where the kit is</h3>
+  <p>On both sides. The kit is everything that would stay the same if the drone were swapped for another control application; the drone-specific part is what you would replace.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th></th><th>The kit (the product)</th><th>Drone-specific (the reference app)</th></tr></thead>
+      <tbody>
+        <tr><td>On each node</td><td>The <code>health</code>, <code>redundancy</code>, <code>iogw</code> and <code>faultd</code> processes; <code>control/main.c</code>, the generic cycle loop; everything in <code>node/logic/</code>, <code>node/common/</code>, <code>node/qnx/</code> and <code>node/posix/</code></td><td><code>node/control/app_altitude.c</code> only: <code>app_init()</code> and <code>app_step()</code>, the altitude PID. The <code>control</code> process is the slot the app plugs into</td></tr>
+        <tr><td>In the rig</td><td>The epoch arbiter (<code>arbiter.py</code>), the monitor, fault injection (the faultd client and <code>hosts.py</code>), the scenario runner and checks, run records, the dashboard server and the dashboard</td><td>The drone's physics (<code>plant.py</code>) and its payload format (<code>app_altitude.py</code>)</td></tr>
+        <tr><td>On the wire</td><td>Packet headers, roles, epochs, heartbeats, the witness fields, events, fault commands</td><td>The opaque app payload of up to 64 bytes: altitude and vertical speed in, thrust out</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:14px">The arbiter sits inside the simulated plant only because there is no real actuator. On a real vehicle it would be the actuator-side check that obeys only the current epoch's owner. That is kit logic, so it is blue.</p>
+  <p>The boundary is strict on the nodes: outside <code>app_altitude.c</code> and its tests, no node source file mentions altitude or thrust. It is looser in the rig. The test bench scores every failover by how much altitude the drone lost, so the checks (<code>altitude_dev_m</code>), the step summaries and the dashboard's flight chart read the plant's altitude. Another application would need its own cost measure there.</p>
+
+  <h3>Wire format</h3>
+  <p>Binary packets are little-endian, packed and fixed-size, each starting with a 24-byte header (magic <code>FO</code>, type, sender, sequence, epoch, sender's <code>CLOCK_MONOTONIC</code>). HEARTBEAT is 56 bytes, SENSOR and COMMAND 100, COMMAND_RESULT 36. The application's data rides inside as an opaque payload of up to 64 bytes, which is what keeps the kit drone-agnostic. C (<code>node/common/protocol.h</code>) and Python (<code>rig/rig/protocol.py</code>) both test against the same golden bytes in <code>node/tests/protocol_vectors.txt</code>, so the two sides can't drift. Faults and events are JSON, one object per datagram.</p>
+</section>
+
+<section aria-labelledby="s-stack">
+  <h2 id="s-stack">Tech stack</h2>
+  <p>About 4,200 lines of C, 4,400 of Python and 3,200 of HTML, CSS and JavaScript, plus 3,300 lines of tests. No frameworks anywhere: two Python dependencies, none in C or the browser.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Layer</th><th>Runs on</th><th>Language and tools</th><th>Key technology</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Node processes <span class="tag solid">product</span></td>
+          <td>2 QEMU x86_64 guests (2 vCPU, 1 GB) running QNX 8.0.0, <code>procnto-smp-instr</code></td>
+          <td>C11, <code>qcc</code> (GCC 12.2.0, target <code>gcc_ntox86_64</code>), <code>-Wall -Wextra -Werror</code>, no allocation after startup in the control path</td>
+          <td>QNX native IPC: named channels (<code>name_attach</code>, <code>name_open</code>), <code>MsgSend</code>/<code>MsgReceive</code>/<code>MsgReply</code> bounded by <code>TimerTimeout</code> (10&nbsp;ms), pulses (<code>MsgSendPulse</code>), periodic timers that deliver pulses (<code>timer_create</code> + <code>SIGEV_PULSE_INIT</code>), socket readiness as pulses (<code>ionotify</code> + <code>MsgRegisterEvent</code>), <code>SCHED_FIFO</code> priorities set at spawn (<code>posix_spawn</code> with <code>POSIX_SPAWN_SETSCHEDULER</code>) and by <code>pthread_setschedparam</code>, io-sock BSD sockets</td>
+          <td><code>node/</code></td>
+        </tr>
+        <tr>
+          <td>Decision logic</td>
+          <td>Anywhere; unit-tested on Linux</td>
+          <td>Plain C11, no OS calls</td>
+          <td>Recovery ladder, role and epoch state machine, event list: pure functions over explicit state</td>
+          <td><code>node/logic/</code></td>
+        </tr>
+        <tr>
+          <td>Linux glue <span class="tag">tests only</span></td>
+          <td>Linux host</td>
+          <td>C11, <code>make -C node HOST=linux</code></td>
+          <td>Same interface as the QNX glue, built from AF_UNIX datagram sockets, <code>timerfd</code> and <code>poll</code>; ignores priorities</td>
+          <td><code>node/posix/</code></td>
+        </tr>
+        <tr>
+          <td>Rig</td>
+          <td>Linux host, one process</td>
+          <td>Python 3.11+, <code>asyncio</code>, type hints; <code>websockets</code> 13.1, <code>PyYAML</code> 6.0.3; <code>pytest</code>, <code>ruff</code></td>
+          <td>Plant physics at 1&nbsp;ms steps with seeded noise and gusts, epoch arbiter, monitor on <code>time.monotonic_ns()</code>, YAML scenario runner and checks, run records, dashboard server</td>
+          <td><code>rig/</code></td>
+        </tr>
+        <tr>
+          <td>Dashboard</td>
+          <td>Any browser</td>
+          <td>Static HTML, CSS custom-property skins, ES modules; no build step, no framework</td>
+          <td>One WebSocket: snapshots 10 times a second, events as they arrive, run updates, cycle records</td>
+          <td><code>dashboard/</code></td>
+        </tr>
+        <tr>
+          <td>Infrastructure</td>
+          <td>GCP <code>n2-standard-4</code>, nested virtualization, Ubuntu 24.04</td>
+          <td>Bash; QEMU 8.2.2 with KVM; <code>mkqnximage</code> from QNX SDP 8.0</td>
+          <td>Bridge <code>fobr0</code> via <code>qemu-bridge-helper</code>; nftables bridge rule for the link cut, run through a root-owned helper that one sudoers rule allows; <code>SIGSTOP</code> on the QEMU process to freeze a node; deploy by <code>scp</code> + QNX <code>on -d</code>, stop with <code>slay</code></td>
+          <td><code>scripts/</code>, <code>target/</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="s-node">
+  <h2 id="s-node">Inside one node</h2>
+  <p>Each node runs five processes. <code>health</code> is the parent: it starts the other four with <code>posix_spawn</code>, watches their check-ins, and kills and restarts them. They find each other by name; on QNX that appears as <code>/dev/name/local/hover-A-health</code> and so on. Two QNX mechanisms carry everything:</p>
+  <ul>
+    <li><strong>Pulses</strong> are small, asynchronous and never block the sender. They carry the frequent signals: timer ticks, check-ins, health level, the output gate, fault commands.</li>
+    <li><strong>MsgSend</strong> is synchronous send, receive, reply. It is used only where the caller needs an answer: control fetching the latest sensor reading and handing over its command, redundancy reading the plant's status. A 10&nbsp;ms <code>TimerTimeout</code> keeps a hung iogw from stalling the caller's cycle.</li>
+  </ul>
+
+  <figure>
+    <div class="fig-scroll"><img class="w-lg" src="diagrams/node-ipc.svg" width="1040" height="688" alt="Inside one node. health is the parent of four processes. control and redundancy call iogw with MsgSend. control, redundancy and iogw send pulses to health; health pulses its level to redundancy, which pulses the output gate to iogw. faultd pulses faults to control and recovery commands to health. iogw, redundancy and faultd own the UDP sockets."></div>
+    <figcaption><b>Intra-node IPC.</b> TICK is a QNX timer that delivers a pulse to the process's own channel every 20&nbsp;ms, at the process's own priority; iogw's tick only drives its ALIVE pulse. <code>prio</code> is the process's <code>SCHED_FIFO</code> priority. faultd can also hang or crash redundancy and iogw; those arrows are left out. Every process also sends its JSON events straight to the rig on :47006.</figcaption>
+  </figure>
+
+  <h3>Priorities</h3>
+  <p>Every node process runs under <code>SCHED_FIFO</code>: health at 50, control at 45, redundancy and iogw at 40, faultd at 10. Health outranks control so that a control task stuck in a loop can't starve the process meant to catch it. Health sets its own priority with <code>pthread_setschedparam()</code> and starts each child at its own priority with <code>posix_spawn()</code> and <code>POSIX_SPAWN_SETSCHEDULER</code>, so a restarted process gets its priority back (<code>node/qnx/spawn.c</code>). The values are config keys (<code>prio_&lt;process&gt;</code>).</p>
+  <p>One QNX rule shapes the glue: a thread that receives a pulse runs at the sender's priority until it receives the next one. So each process's timer and socket pulses carry its own priority, set explicitly, and health handles every tick at 50. QNX's network stack, io-sock, runs at 21, below every node process except faultd.</p>
+
+  <h3>One control cycle</h3>
+  <ol class="steps">
+    <li>A timer pulse wakes <code>control</code>.</li>
+    <li><code>control</code> sends <code>GET_INPUT</code> to iogw, which replies at once from its cache of the latest SENSOR packet.</li>
+    <li><code>control</code> runs <code>app_step()</code> (the PID law) and sends <code>PUT_OUTPUT</code>. iogw forwards the command to the plant, stamped with the node's epoch, only if the output gate is open. On the standby the gate is closed, so its control law runs on live data but nothing leaves the node. That is what makes it a hot standby.</li>
+    <li><code>control</code> pulses <code>CHECKIN</code> to health with the cycle number and how long the work took, measured on <code>CLOCK_MONOTONIC</code>.</li>
+    <li>On its own tick, <code>redundancy</code> reads the plant witness from iogw, runs the role state machine, sets the output gate with an <code>OUTPUT</code> pulse, and sends its heartbeat if health allows it.</li>
+  </ol>
+
+  <h3>The health-gated watchdog</h3>
+  <p>The heartbeat is the watchdog kick, and only a node whose monitor says it is sound can kick it. Redundancy sends a heartbeat only if it received a <code>HEALTH</code> pulse in the last 40&nbsp;ms. If health dies or stalls, if redundancy dies, or if the whole node freezes, heartbeats stop and the peer takes over. Output follows the same rule: without fresh health, redundancy closes the gate, and iogw closes it on its own if redundancy stops refreshing it. A node whose monitor has gone quiet can't keep commanding.</p>
+</section>
+
+<section aria-labelledby="s-code">
+  <h2 id="s-code">How the code is layered</h2>
+  <p>Every decision lives in <code>node/logic/</code> as a pure function over explicit state and inputs: no sockets, clocks or IPC. The process mains are thin. They wait on the glue, feed what arrives into the logic, and act on what it decides. The glue has two implementations behind one header, so the same logic runs on QNX and in Linux tests.</p>
+  <figure>
+    <div class="fig-scroll"><img class="w-lg" src="diagrams/code-layers.svg" width="1040" height="452" alt="Code layers. On top, the drone-specific app file beside the five thin process mains. The mains call the pure logic and the glue interface ipc.h. ipc.h is implemented twice: the QNX glue, which is the product, and a POSIX glue used only for Linux tests."></div>
+    <figcaption><b>Code layers</b> under <code>node/</code>. The kit moves the app's input and output as opaque bytes; only <code>app_altitude.c</code> and the rig's plant model interpret them. A second application, say a robot joint, would be one more file implementing <code>app_init()</code> and <code>app_step()</code>. All QNX-specific code is in <code>node/qnx/</code>: <code>glue.c</code> (about 300 lines: channels, messages, pulses, timers) and <code>spawn.c</code> (process start and priorities). Those are the files to point judges at.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="s-roles">
+  <h2 id="s-roles">Who is in command</h2>
+  <p>Redundancy owns the node's role and its <strong>epoch</strong>, a command generation number that goes up by one at every takeover. The plant obeys only the current epoch's owner. That one rule is what guarantees a single node is ever obeyed, even when the two nodes disagree about who is primary.</p>
+  <figure>
+    <div class="fig-scroll"><img class="w-md" src="diagrams/roles.svg" width="1000" height="424" alt="Role state machine. BOOT goes to PRIMARY at epoch 1 if it is the initial primary and nobody is in command, otherwise to STANDBY. STANDBY becomes PRIMARY on a detected takeover or when the peer says it is yielding. PRIMARY stands down to STANDBY when the plant rejects it or the peer has a higher epoch. PRIMARY goes to YIELDING when health reports YIELD, then to HALTED once the peer has taken over. HALTED returns to BOOT only when the rig sends recover."></div>
+    <figcaption><b>Roles</b> (<code>node/logic/redundancy.c</code>). Every takeover also needs the node's own health to be OK, and the new epoch is one more than the highest seen in heartbeats or from the plant. YIELDING can also stand down straight to STANDBY. A recovered node always comes back as standby.</figcaption>
+  </figure>
+
+  <h3>The arbiter, in the plant</h3>
+<pre><code>on COMMAND from node n with epoch e:
+    if crashed:                              reject
+    elif e &gt; current_epoch:                  current_epoch = e; owner = n; accept
+    elif e == current_epoch and n == owner:  accept
+    else:                                    reject   <span class="c"># and tell n the current epoch and owner</span></code></pre>
+  <p>An accepted command is applied for at most 25&nbsp;ms, then thrust drops to zero. So every gap in commands costs real altitude, and with no failover at all the drone hits the ground about 1.6&nbsp;s after its last command.</p>
+
+  <h3>Why the standby asks the plant before taking over</h3>
+  <p>Missing heartbeats alone can't tell a dead primary from a cut link. Without a second opinion, cutting the link causes ping-pong: B promotes to epoch 2, the plant rejects A, A stands down, A now hears nothing from B either, promotes to epoch 3, and so on. So a detected takeover also needs the plant's <strong>witness</strong>, the age of its last accepted command, to be over 40&nbsp;ms. If the primary is still commanding, the standby stays put and reports <code>peer_link_lost</code>. The plant stands in for the actuator-side feedback a real vehicle would give.</p>
+</section>
+
+<section aria-labelledby="s-fail">
+  <h2 id="s-fail">When something fails</h2>
+  <p>QNX's microkernel can kill and restart one process without touching the rest, so switching computers becomes the last step of a recovery ladder instead of the first. Health runs the ladder; level 3 is handled by the peer.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Level</th><th>Trigger</th><th>Response</th><th>Node keeps command?</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag">L0</span></td><td>control checks in more than 15&nbsp;ms after its cycle started</td><td>Log <code>deadline_missed</code> and count it</td><td>Yes</td></tr>
+        <tr><td><span class="tag">L1</span></td><td>No check-in from a process for 3 cycles, or it exited</td><td>Kill and restart that process; it must check in again within 150&nbsp;ms. The plant holds the last command meanwhile</td><td>Yes</td></tr>
+        <tr><td><span class="tag alert">L2</span></td><td>More than 2 restarts of the same process within 2&nbsp;s</td><td>Stop restarting. Report YIELD: hand command to the standby on purpose (planned takeover)</td><td>No, hands over</td></tr>
+        <tr><td><span class="tag alert">L3</span></td><td>Node silent: 3 missed heartbeats</td><td>The <em>peer</em> takes over (detected takeover)</td><td>No, taken over</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:14px">Every number here is a config value (<code>node/common/config.h</code>, <code>target/*.conf</code>), never a literal in code. One subtlety: if health's own tick arrives more than two cycles late, the whole node was frozen, not one process hung, so health gives every process a fresh start instead of restarting them all.</p>
+
+  <h3>A detected takeover, cycle by cycle</h3>
+  <figure>
+    <div class="fig-scroll"><img class="w-lg" src="diagrams/takeover-timeline.svg" width="900" height="352" alt="Cycle-by-cycle illustration: Node A is frozen. Node B counts three missed heartbeats, sees that the plant's last accepted command is older than 40 ms, and takes over at epoch 2 about 60 ms after the freeze. Later A resumes still claiming epoch 1; the plant rejects it and A stands down to standby."></div>
+    <figcaption><b>Primary goes silent, then wakes up stale.</b> One column per 20&nbsp;ms cycle, drawn from the spec's timing. On QNX in QEMU, detected takeovers measured 73.7–92.9&nbsp;ms across the acceptance runs, against a 100&nbsp;ms limit. In one run the takeover came at the fourth missed heartbeat instead of the third (96&nbsp;ms, still inside the limit), because the plant's first "quiet" report arrived 4.2&nbsp;ms after the standby's third-miss tick. That contradicts a claim in <code>docs/02</code> and is with the owner (<code>docs/04</code>, "A late takeover").</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="s-modes">
+  <h2 id="s-modes">Two ways to run it</h2>
+  <p>The QNX build is the product. A Linux build of the same node code exists so the logic and the end-to-end scenarios can run anywhere, including CI. The rig hides the difference behind one host interface (<code>rig/rig/hosts.py</code>).</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th></th><th>QNX mode <span class="tag solid">the product</span></th><th>Linux local mode <span class="tag">tests only</span></th></tr></thead>
+      <tbody>
+        <tr><td>Nodes</td><td>QNX 8.0 binaries built with <code>qcc</code>, inside two QEMU guests</td><td>Linux binaries (<code>HOST=linux</code>), ordinary host processes</td></tr>
+        <tr><td>Glue</td><td><code>node/qnx/glue.c</code></td><td><code>node/posix/glue.c</code></td></tr>
+        <tr><td>Addresses</td><td>10.10.0.11 and .12 on bridge <code>fobr0</code></td><td>127.0.0.11 and .12 on loopback</td></tr>
+        <tr><td>Start</td><td><code>scripts/start_nodes.sh</code>, then <code>scripts/deploy.sh</code> copies to <code>/data/fo/</code> and starts health with <code>on -d</code></td><td><code>python -m rig local</code> starts both nodes</td></tr>
+        <tr><td>Freeze a node</td><td><code>SIGSTOP</code> the QEMU process</td><td><code>SIGSTOP</code> the node's process group</td></tr>
+        <tr><td>Priorities</td><td><code>SCHED_FIFO</code>: health 50, control 45, redundancy and iogw 40, faultd 10</td><td>Ignored: local mode runs unprivileged</td></tr>
+        <tr><td>Cut the link</td><td>nftables bridge rule drops A ⇄ B, through a root-owned helper (<code>/usr/local/sbin/fo-link</code>)</td><td>a small relay in the rig drops heartbeats</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:16px">Each scenario script runs in one of two modes. The <strong>suite</strong> runs each scenario on its own from a reset and records a pass/fail table. The <strong>gauntlet</strong> runs ten steps in one continuous flight with no resets and stops at the first failure, which proves each recovery leaves the system fit for the next fault.</p>
+  <ol class="gauntlet" aria-label="The gauntlet, in order">
+    <li><span class="n">One missed deadline <span class="tag">L0</span></span><span class="d">Control on A runs 30 ms late once. Logged, nothing else.</span></li>
+    <li><span class="n">Control task hangs <span class="tag">L1</span></span><span class="d">Health restarts control; A keeps command.</span></li>
+    <li><span class="n">Control task keeps crashing <span class="tag alert">L2</span></span><span class="d">A yields; B takes over, planned, epoch 2.</span></li>
+    <li><span class="n">Recover Node A</span><span class="d">A rejoins as standby.</span></li>
+    <li><span class="n">Standby goes silent</span><span class="d">A is frozen; B keeps command and raises no_standby.</span></li>
+    <li><span class="n">Recover Node A</span><span class="d">A resumes and is standby again.</span></li>
+    <li><span class="n">Primary goes silent <span class="tag alert">L3</span></span><span class="d">B is frozen; A takes over within 100 ms, epoch 3.</span></li>
+    <li><span class="n">Stale primary wakes up</span><span class="d">B resumes at epoch 2; the plant rejects it and B stands down.</span></li>
+    <li><span class="n">Cut the link</span><span class="d">No takeover: B sees through the plant that A still commands.</span></li>
+    <li><span class="n">Restore the link</span><span class="d">Both nodes hear each other again.</span></li>
+  </ol>
+</section>
+
+<section aria-labelledby="s-measured">
+  <h2 id="s-measured">Measured on QNX</h2>
+  <p>On Nov 23 the acceptance runs passed on two QEMU nodes running QNX 8.0: three suites, ten gauntlets in a row, and the baseline demo. One complete gauntlet record is committed in <code>docs/evidence/</code>, with every event, heartbeat and command the rig received. From that run:</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Gauntlet step</th><th>Measured</th><th>Limit</th></tr></thead>
+      <tbody>
+        <tr><td>2 · Control task hangs</td><td>Back in 26&nbsp;ms; altitude dip 0.073&nbsp;m</td><td>150&nbsp;ms; 0.5&nbsp;m</td></tr>
+        <tr><td>3 · Control keeps crashing (planned, A → B)</td><td>Longest gap between commands 61&nbsp;ms</td><td>160&nbsp;ms</td></tr>
+        <tr><td>7 · Primary goes silent (detected, B → A)</td><td>First command under the new epoch 81&nbsp;ms after the freeze</td><td>100&nbsp;ms</td></tr>
+        <tr><td>8 · Stale primary wakes up</td><td>Stands down 21&nbsp;ms after it resumes</td><td>200&nbsp;ms</td></tr>
+        <tr><td>9 · Cut the link</td><td>No takeover; longest gap 20&nbsp;ms</td><td>40&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:14px">Without failover, in the baseline demo, the drone hit the ground 1.57&nbsp;s after the primary froze. After the priorities went in, 3 suites and 3 of 4 gauntlets passed; the fourth failed at step 7 on the late takeover described under the cycle-by-cycle figure. Every measured range is in <code>docs/04</code>, "Limits used".</p>
+</section>
+
+<section aria-labelledby="s-read">
+  <h2 id="s-read">Where to start reading</h2>
+  <div class="two">
+    <div>
+      <ul class="files">
+        <li><code>node/common/ipc.h</code><br>The glue interface every process uses, and the pulse and message formats.</li>
+        <li><code>node/qnx/glue.c</code>, <code>spawn.c</code><br>Every QNX call: IPC and timers, then process start and priorities.</li>
+        <li><code>node/logic/redundancy.c</code>, <code>health.c</code><br>The decisions: roles, epochs, the ladder.</li>
+        <li><code>node/control/main.c</code>, <code>app_altitude.c</code><br>The application slot and the drone's control law.</li>
+        <li><code>rig/rig/plant.py</code>, <code>arbiter.py</code><br>The drone, and who it obeys.</li>
+        <li><code>rig/rig/runner.py</code>, <code>checks.py</code>, <code>scenarios/gauntlet.yaml</code><br>How a step passes or fails.</li>
+        <li><code>docs/evidence/</code><br>A complete gauntlet run on QNX, as the rig recorded it.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Not done yet</h3>
+      <ul>
+        <li>An open question on the witness timing. <code>docs/02</code> says the plant reports "quiet" before the third missed heartbeat; on QNX it once came 4.2&nbsp;ms after, and the takeover waited a cycle. Raised with the owner; no logic changed yet (<code>docs/04</code>, "A late takeover").</li>
+        <li>Restarts go through health itself. Using QNX's High Availability Manager is a stretch goal.</li>
+        <li>The heartbeat's <code>missed_deadlines</code> and <code>restarts</code> counters are always 0; that information travels as events.</li>
+        <li>The judge-facing README is milestone M4.</li>
+      </ul>
+    </div>
+  </div>
+<pre><code><span class="c"># every test that runs without QNX: node logic, rig, lint</span>
+make test
+<span class="c"># the QNX build</span>
+source ~/qnx800/qnxsdp-env.sh &amp;&amp; make -C node
+<span class="c"># two local nodes plus the dashboard on :8080</span>
+cd rig &amp;&amp; python3 -m rig local --serve</code></pre>
+</section>
+
+<footer>Built from <code>docs/</code> and the code on <code>main</code> at <code>ccd6c2f</code>, Nov 23, 2026. Source: <code>docs/architecture.html</code>, with the diagrams in <code>docs/diagrams/</code>; <code>docs/architecture.pdf</code> is exported from it.</footer>
+</main>

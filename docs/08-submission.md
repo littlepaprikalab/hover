@@ -24,17 +24,18 @@
 
    | What | File | Functions or tools |
    |---|---|---|
-   | Periodic 20 ms cycle | `node/qnx/timer.c` | timer delivering pulses (fill in the actual calls) |
-   | Control ↔ I/O gateway exchange | `node/qnx/ipc.c` | `MsgSend`, `MsgReceive`, `MsgReply` |
-   | Check-ins and health pulses | `node/qnx/ipc.c` | `MsgSendPulse` |
-   | Named channels | `node/qnx/ipc.c` | `name_attach`, `name_open` |
-   | Process start and restart | `node/qnx/spawn.c` | (fill in) |
+   | Periodic 20 ms cycle | `node/qnx/glue.c` (`fo_loop_add_timer`) | `timer_create` on `CLOCK_MONOTONIC` with a `SIGEV_PULSE_INIT` event at the process's own priority (`pthread_getschedparam`), `timer_settime` |
+   | Control ↔ I/O gateway exchange | `node/qnx/glue.c` (`fo_conn_call`, `fo_loop_wait`, `fo_loop_reply`) | `MsgSend` bounded by `TimerTimeout`, `MsgReceive`, `MsgReply` |
+   | Check-ins and health pulses | `node/qnx/glue.c` (`fo_conn_pulse`) | `MsgSendPulse` |
+   | Named channels | `node/qnx/glue.c` (`fo_loop_open`, `fo_conn_open`) | `name_attach`, `name_open` |
+   | Socket readiness as pulses | `node/qnx/glue.c` (`fo_loop_add_fd`) | `ionotify`, `MsgRegisterEvent` |
+   | Process start, restart and priorities | `node/qnx/spawn.c` (`fo_spawn`, `fo_sched_self`), `node/health/main.c` | `posix_spawn` with `POSIX_SPAWN_SETSCHEDULER` and `SCHED_FIFO`, so each process starts at its own priority; `pthread_setschedparam` for health itself; `kill` and `waitpid` to restart; started and stopped on the node with QNX's `on -d` and `slay` (`scripts/deploy.sh`) |
    | Node images | `target/`, `scripts/` | `mkqnximage`, buildfiles |
    | Toolchain | `node/Makefile` | `qcc -V…` |
    | Evidence | `docs/evidence/` | run record produced on QNX 8.0 in QEMU |
 
    Fill the table from the real code at M4; never list a function the code does not call.
-7. **Architecture:** the diagram from docs/02 and the process table.
+7. **Architecture:** the deployment diagram (`docs/diagrams/deployment.svg`) and the process table; the other diagrams in `docs/diagrams/` where they help.
 8. **Build and run:** prerequisites (QNX SDP 8.0, version recorded; Ubuntu 24.04 host; QEMU), exact commands from a fresh clone to a running gauntlet.
 9. **Linux local mode:** one paragraph saying it exists for testing logic only.
 10. **What was built during the hackathon:** all of it, started Nov 2026.

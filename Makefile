@@ -1,8 +1,8 @@
 # Top-level convenience targets. Node builds live in node/Makefile.
 
-.PHONY: test node-test rig-test lint e2e check-env clean
+.PHONY: test node-test rig-test lint docs-check e2e check-env clean
 
-test: node-test rig-test lint
+test: node-test rig-test lint docs-check
 
 node-test:
 	$(MAKE) -C node HOST=linux test
@@ -12,7 +12,12 @@ rig-test:
 
 lint:
 	cd rig && ruff check . && ruff format --check .
-	cd rig && ruff check --config pyproject.toml ../scripts/video && ruff format --config pyproject.toml --check ../scripts/video
+	cd rig && ruff check --config pyproject.toml ../scripts/video ../scripts/export_architecture_pdf.py && ruff format --config pyproject.toml --check ../scripts/video ../scripts/export_architecture_pdf.py
+
+# docs/architecture.pdf must be exported from the current page and diagrams.
+docs-check:
+	@cd docs && sha256sum --quiet --strict -c architecture.sources.sha256 || \
+	  { echo "docs/architecture.pdf is out of date: run scripts/export_architecture_pdf.py and commit the PDF"; exit 1; }
 
 # Full suite, gauntlet and baseline demo against two local (Linux) nodes. About 3 minutes.
 e2e:

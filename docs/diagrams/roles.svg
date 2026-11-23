@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 424" width="1000" height="424" role="img" aria-labelledby="title desc">
+<title id="title">hover: roles and epochs</title>
+<desc id="desc">Role state machine. BOOT goes to PRIMARY at epoch 1 if it is the initial primary and nobody is in command, otherwise to STANDBY. STANDBY becomes PRIMARY on a detected takeover or when the peer says it is yielding. PRIMARY stands down to STANDBY when the plant rejects it or the peer has a higher epoch. PRIMARY goes to YIELDING when health reports YIELD, then to HALTED once the peer has taken over. HALTED returns to BOOT only when the rig sends recover.</desc>
+<style>
+:root { --page: #EFE8DA; --card: #FBF7EE; --strip: #E6DECD; --zone: #E6DECD; --ink: #1B2559; --muted: #4F5675; --line: #1B2559; --grid: #7A809D; --alert: #C1351B; --alert-tint: #F8DCD2; --alert-text: #8A2410; --kit: #D2DBF5; --app: #F3DCA2; --solid: #1B2559; --solid-ink: #FFFFFF;
+--font-body: "Archivo", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+font-family: var(--font-body); }
+@media (prefers-color-scheme: dark) { :root { --page: #10152E; --card: #182044; --strip: #1E2752; --zone: #1A1D2B; --ink: #ECE5D6; --muted: #B9BFD7; --line: #D8D1C1; --grid: #6D7499; --alert: #F2785B; --alert-tint: #3D1F27; --alert-text: #F7A891; --kit: #34489A; --app: #5A4614; --solid: #ECE5D6; --solid-ink: #10152E; } }
+.bg { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+text { fill: var(--ink); font-size: 12px; }
+.zone { fill: var(--zone); stroke: var(--line); stroke-width: 1.5; }
+.zone-host { fill: none; stroke: var(--grid); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box-dash { fill: var(--card); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-app { fill: var(--app); stroke: var(--line); stroke-width: 1.5; }
+.box-kit { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; }
+.box-kit-core { fill: var(--kit); stroke: var(--line); stroke-width: 3; }
+.box-kit-dash { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-kit-fault { fill: var(--kit); stroke: var(--alert); stroke-width: 2.2; }
+.box-core { fill: var(--card); stroke: var(--line); stroke-width: 3; }
+.box-solid { fill: var(--solid); stroke: var(--solid); stroke-width: 1.5; }
+.box-fault { fill: var(--alert-tint); stroke: var(--alert); stroke-width: 1.5; }
+.box-stale { fill: var(--solid); stroke: var(--alert); stroke-width: 3; }
+.box-off { fill: var(--strip); stroke: var(--grid); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.t-head { font-weight: 800; font-size: 15px; }
+.t-name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
+.t-sub { fill: var(--muted); font-size: 11.5px; }
+.t-mono { font-family: var(--font-mono); font-size: 11px; }
+.t-cap { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.t-fault { fill: var(--alert-text); }
+.t-inv { fill: var(--solid-ink); }
+.t-muted { fill: var(--muted); }
+.t-bold { font-weight: 700; }
+.t-legend { fill: var(--muted); font-size: 12px; }
+.wire { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.wire.pulse { stroke-dasharray: 5 4; }
+.wire.fault { stroke: var(--alert); }
+.wire.udp { stroke-width: 2.8; }
+.wire.thin { stroke-width: 1; stroke: var(--grid); }
+.wire.mark { stroke: var(--alert); stroke-width: 2; }
+.ah { fill: var(--ink); }
+.ah-f { fill: var(--alert); }
+</style>
+<rect class="bg" x="0.75" y="0.75" width="998.5" height="422.5" rx="14"/>
+<g transform="translate(20,20)">
+<defs>
+<marker id="f4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<path class="wire" d="M110,120 V56 H780 V120" marker-end="url(#f4-a)"/>
+<text class="t-sub" x="445" y="47" text-anchor="middle">initial_primary, nobody in command, plant epoch 0  →  epoch 1</text>
+<line class="wire" x1="195" y1="150" x2="295" y2="150" marker-end="url(#f4-a)"/>
+<text class="t-sub" x="245" y="142" text-anchor="middle">otherwise</text>
+
+<line class="wire" x1="465" y1="140" x2="695" y2="140" marker-end="url(#f4-a)"/>
+<text class="t-sub" x="580" y="114" text-anchor="middle">detected: 3 missed heartbeats</text>
+<text class="t-sub" x="580" y="130" text-anchor="middle">and plant witness quiet &gt; 40 ms</text>
+<line class="wire" x1="465" y1="164" x2="695" y2="164" marker-end="url(#f4-a)"/>
+<text class="t-sub" x="580" y="182" text-anchor="middle">planned: peer says YIELDING</text>
+
+<path class="wire" d="M740,180 V236 H420 V180" marker-end="url(#f4-a)"/>
+<text class="t-sub" x="580" y="254" text-anchor="middle">stand down: plant rejects, or peer has a higher epoch</text>
+<text class="t-sub" x="580" y="270" text-anchor="middle">(how a stale primary finds out)</text>
+
+<line class="wire" x1="820" y1="180" x2="820" y2="310" marker-end="url(#f4-a)"/>
+<text class="t-sub" x="834" y="244">health: YIELD</text>
+<text class="t-sub" x="834" y="260">(ladder level 2)</text>
+
+<line class="wire" x1="695" y1="340" x2="465" y2="340" marker-end="url(#f4-a)"/>
+<text class="t-sub" x="580" y="316" text-anchor="middle">peer took over at a higher epoch,</text>
+<text class="t-sub" x="580" y="332" text-anchor="middle">or plant rejects</text>
+
+<path class="wire" d="M295,340 H110 V180" marker-end="url(#f4-a)"/>
+<text class="t-sub" x="202" y="358" text-anchor="middle">recover, sent by the rig</text>
+
+<rect class="box" x="25" y="120" width="170" height="60" rx="10"/>
+<text class="t-name" x="110" y="146" text-anchor="middle">BOOT</text>
+<text class="t-sub" x="110" y="164" text-anchor="middle">listens for 200 ms</text>
+
+<rect class="box" x="295" y="120" width="170" height="60" rx="10"/>
+<text class="t-name" x="380" y="146" text-anchor="middle">STANDBY</text>
+<text class="t-sub" x="380" y="164" text-anchor="middle">heartbeats · output off</text>
+
+<rect class="box-solid" x="695" y="120" width="170" height="60" rx="10"/>
+<text class="t-name t-inv" x="780" y="146" text-anchor="middle">PRIMARY</text>
+<text class="t-sub t-inv" x="780" y="164" text-anchor="middle">heartbeats · commands</text>
+
+<rect class="box" x="695" y="310" width="170" height="60" rx="10"/>
+<text class="t-name" x="780" y="336" text-anchor="middle">YIELDING</text>
+<text class="t-sub" x="780" y="354" text-anchor="middle">commands until handed over</text>
+
+<rect class="box" x="295" y="310" width="170" height="60" rx="10"/>
+<text class="t-name" x="380" y="336" text-anchor="middle">HALTED</text>
+<text class="t-sub" x="380" y="354" text-anchor="middle">heartbeats · not eligible</text>
+
+</g>
+</svg>

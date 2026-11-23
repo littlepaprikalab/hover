@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 738" width="1120" height="738" role="img" aria-labelledby="title desc">
+<title id="title">hover: deployment</title>
+<desc id="desc">Deployment: on one Linux VM the Python rig sits between two QEMU guests running QNX 8.0. Each node&#x27;s iogw exchanges sensor and command packets with the rig&#x27;s plant; redundancy sends heartbeat copies and every process sends events to the monitor; faultd receives faults; the rig can freeze a whole node; the two nodes exchange heartbeats over the bridge, and that link can be cut. Kit components are blue; drone-specific ones, control on each node and the plant physics in the rig, are amber.</desc>
+<style>
+:root { --page: #EFE8DA; --card: #FBF7EE; --strip: #E6DECD; --zone: #E6DECD; --ink: #1B2559; --muted: #4F5675; --line: #1B2559; --grid: #7A809D; --alert: #C1351B; --alert-tint: #F8DCD2; --alert-text: #8A2410; --kit: #D2DBF5; --app: #F3DCA2; --solid: #1B2559; --solid-ink: #FFFFFF;
+--font-body: "Archivo", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+font-family: var(--font-body); }
+@media (prefers-color-scheme: dark) { :root { --page: #10152E; --card: #182044; --strip: #1E2752; --zone: #1A1D2B; --ink: #ECE5D6; --muted: #B9BFD7; --line: #D8D1C1; --grid: #6D7499; --alert: #F2785B; --alert-tint: #3D1F27; --alert-text: #F7A891; --kit: #34489A; --app: #5A4614; --solid: #ECE5D6; --solid-ink: #10152E; } }
+.bg { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+text { fill: var(--ink); font-size: 12px; }
+.zone { fill: var(--zone); stroke: var(--line); stroke-width: 1.5; }
+.zone-host { fill: none; stroke: var(--grid); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box-dash { fill: var(--card); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-app { fill: var(--app); stroke: var(--line); stroke-width: 1.5; }
+.box-kit { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; }
+.box-kit-core { fill: var(--kit); stroke: var(--line); stroke-width: 3; }
+.box-kit-dash { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-kit-fault { fill: var(--kit); stroke: var(--alert); stroke-width: 2.2; }
+.box-core { fill: var(--card); stroke: var(--line); stroke-width: 3; }
+.box-solid { fill: var(--solid); stroke: var(--solid); stroke-width: 1.5; }
+.box-fault { fill: var(--alert-tint); stroke: var(--alert); stroke-width: 1.5; }
+.box-stale { fill: var(--solid); stroke: var(--alert); stroke-width: 3; }
+.box-off { fill: var(--strip); stroke: var(--grid); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.t-head { font-weight: 800; font-size: 15px; }
+.t-name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
+.t-sub { fill: var(--muted); font-size: 11.5px; }
+.t-mono { font-family: var(--font-mono); font-size: 11px; }
+.t-cap { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.t-fault { fill: var(--alert-text); }
+.t-inv { fill: var(--solid-ink); }
+.t-muted { fill: var(--muted); }
+.t-bold { font-weight: 700; }
+.t-legend { fill: var(--muted); font-size: 12px; }
+.wire { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.wire.pulse { stroke-dasharray: 5 4; }
+.wire.fault { stroke: var(--alert); }
+.wire.udp { stroke-width: 2.8; }
+.wire.thin { stroke-width: 1; stroke: var(--grid); }
+.wire.mark { stroke: var(--alert); stroke-width: 2; }
+.ah { fill: var(--ink); }
+.ah-f { fill: var(--alert); }
+</style>
+<rect class="bg" x="0.75" y="0.75" width="1118.5" height="736.5" rx="14"/>
+<g transform="translate(20,20)">
+<defs>
+<marker id="f1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="f1-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-f" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+
+<!-- browser -->
+<rect class="box-kit" x="420" y="10" width="240" height="48" rx="8"/>
+<text class="t-name" x="436" y="30">browser</text>
+<text class="t-sub" x="436" y="47">dashboard · HTML, CSS, ES modules</text>
+<line class="wire" x1="610" y1="58" x2="610" y2="190" marker-start="url(#f1-a)" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="622" y="80">WebSocket /ws · :8080</text>
+<text class="t-sub" x="622" y="95">over an SSH tunnel</text>
+
+<!-- host -->
+<rect class="zone-host" x="10" y="104" width="1060" height="548" rx="14"/>
+<text x="26" y="124"><tspan class="t-cap">LINUX HOST</tspan><tspan class="t-sub" dx="10">Google Cloud VM qnx-dev · Ubuntu 24.04 · n2-standard-4 with nested KVM</tspan></text>
+
+<!-- Node A -->
+<rect class="zone" x="30" y="136" width="220" height="436" rx="12"/>
+<text class="t-head" x="46" y="160">Node A</text>
+<text class="t-mono t-muted" x="46" y="178">QNX 8.0 · QEMU · 10.10.0.11</text>
+<rect class="box-kit" x="46" y="190" width="188" height="36" rx="7"/><text class="t-name" x="58" y="213">health</text><text class="t-sub" x="222" y="212" text-anchor="end">parent · ladder</text>
+<rect class="box-app" x="46" y="236" width="188" height="36" rx="7"/><text class="t-name" x="58" y="259">control</text><text class="t-sub" x="222" y="258" text-anchor="end">app slot · PID</text>
+<rect class="box-kit" x="46" y="282" width="188" height="52" rx="7"/><text class="t-name" x="58" y="312">iogw</text><text class="t-sub" x="222" y="311" text-anchor="end">plant I/O · gate</text>
+<rect class="box-kit" x="46" y="350" width="188" height="36" rx="7"/><text class="t-name" x="58" y="373">redundancy</text><text class="t-sub" x="222" y="372" text-anchor="end">role · epoch</text>
+<rect class="box-kit-fault" x="46" y="468" width="188" height="36" rx="7"/><text class="t-name" x="58" y="491">faultd</text><text class="t-sub" x="222" y="490" text-anchor="end">test only</text>
+<text class="t-sub" x="58" y="542">IPC between them: next figure</text>
+
+<!-- rig -->
+<rect class="zone" x="420" y="136" width="240" height="436" rx="12"/>
+<text class="t-head" x="436" y="160">rig</text>
+<text class="t-sub" x="436" y="178">Python 3.11 · asyncio</text>
+<rect class="box-kit" x="440" y="190" width="200" height="36" rx="7"/><text class="t-name" x="452" y="213">server</text><text class="t-sub" x="628" y="212" text-anchor="end">HTTP + WebSocket</text>
+<rect class="box-kit" x="440" y="236" width="200" height="36" rx="7"/><text class="t-name" x="452" y="259">runner</text><text class="t-sub" x="628" y="258" text-anchor="end">scripts · checks</text>
+<rect class="box-app" x="440" y="282" width="200" height="24" rx="6"/><text class="t-name" x="452" y="299">plant</text><text class="t-sub" x="628" y="298" text-anchor="end">drone physics</text>
+<rect class="box-kit" x="440" y="310" width="200" height="24" rx="6"/><text class="t-name" x="452" y="327">arbiter</text><text class="t-sub" x="628" y="326" text-anchor="end">obeys one epoch</text>
+<rect class="box-kit" x="440" y="350" width="200" height="100" rx="7"/>
+<text class="t-name" x="452" y="373">monitor</text>
+<text class="t-sub" x="452" y="395">stamps each arrival</text>
+<text class="t-sub" x="452" y="411">with rx_ns (monotonic);</text>
+<text class="t-sub" x="452" y="427">all metrics use it</text>
+<rect class="box-kit-fault" x="440" y="468" width="200" height="36" rx="7"/><text class="t-name" x="452" y="491">faults</text><text class="t-sub" x="628" y="490" text-anchor="end">client for faultd</text>
+<rect class="box-kit-fault" x="440" y="520" width="200" height="36" rx="7"/><text class="t-name" x="452" y="543">hosts.py</text><text class="t-sub" x="628" y="542" text-anchor="end">freeze · cut link</text>
+
+<!-- Node B -->
+<rect class="zone" x="830" y="136" width="220" height="436" rx="12"/>
+<text class="t-head" x="846" y="160">Node B</text>
+<text class="t-mono t-muted" x="846" y="178">QNX 8.0 · QEMU · 10.10.0.12</text>
+<rect class="box-kit" x="846" y="190" width="188" height="36" rx="7"/><text class="t-name" x="858" y="213">health</text><text class="t-sub" x="1022" y="212" text-anchor="end">parent · ladder</text>
+<rect class="box-app" x="846" y="236" width="188" height="36" rx="7"/><text class="t-name" x="858" y="259">control</text><text class="t-sub" x="1022" y="258" text-anchor="end">app slot · PID</text>
+<rect class="box-kit" x="846" y="282" width="188" height="52" rx="7"/><text class="t-name" x="858" y="312">iogw</text><text class="t-sub" x="1022" y="311" text-anchor="end">plant I/O · gate</text>
+<rect class="box-kit" x="846" y="350" width="188" height="36" rx="7"/><text class="t-name" x="858" y="373">redundancy</text><text class="t-sub" x="1022" y="372" text-anchor="end">role · epoch</text>
+<rect class="box-kit-fault" x="846" y="468" width="188" height="36" rx="7"/><text class="t-name" x="858" y="491">faultd</text><text class="t-sub" x="1022" y="490" text-anchor="end">test only</text>
+<text class="t-sub" x="858" y="542">same binaries as Node A</text>
+
+<!-- A side flows -->
+<line class="wire" x1="440" y1="294" x2="234" y2="294" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="337" y="288" text-anchor="middle">SENSOR :47002</text>
+<line class="wire" x1="234" y1="322" x2="440" y2="322" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="337" y="340" text-anchor="middle">COMMAND :47003</text>
+<line class="wire" x1="234" y1="368" x2="440" y2="368" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="337" y="362" text-anchor="middle">heartbeat copy :47005</text>
+<line class="wire" x1="250" y1="432" x2="440" y2="432" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="345" y="426" text-anchor="middle">events JSON :47006</text>
+<line class="wire fault" x1="440" y1="486" x2="234" y2="486" marker-end="url(#f1-f)"/>
+<text class="t-mono t-fault" x="337" y="480" text-anchor="middle">fault JSON :47004</text>
+<line class="wire fault pulse" x1="440" y1="538" x2="250" y2="538" marker-end="url(#f1-f)"/>
+<text class="t-mono t-fault" x="345" y="532" text-anchor="middle">SIGSTOP / SIGCONT</text>
+
+<!-- B side flows -->
+<line class="wire" x1="640" y1="294" x2="846" y2="294" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="743" y="288" text-anchor="middle">SENSOR :47002</text>
+<line class="wire" x1="846" y1="322" x2="640" y2="322" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="743" y="340" text-anchor="middle">COMMAND :47003</text>
+<line class="wire" x1="846" y1="368" x2="640" y2="368" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="743" y="362" text-anchor="middle">heartbeat copy :47005</text>
+<line class="wire" x1="830" y1="432" x2="640" y2="432" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="735" y="426" text-anchor="middle">events JSON :47006</text>
+<line class="wire fault" x1="640" y1="486" x2="846" y2="486" marker-end="url(#f1-f)"/>
+<text class="t-mono t-fault" x="743" y="480" text-anchor="middle">fault JSON :47004</text>
+<line class="wire fault pulse" x1="640" y1="538" x2="830" y2="538" marker-end="url(#f1-f)"/>
+<text class="t-mono t-fault" x="735" y="532" text-anchor="middle">SIGSTOP / SIGCONT</text>
+
+<!-- node to node heartbeat -->
+<path class="wire" d="M140,572 V604 H940 V572" marker-start="url(#f1-a)" marker-end="url(#f1-a)"/>
+<text class="t-mono" x="540" y="597" text-anchor="middle">HEARTBEAT 56 B · every 20 ms · :47001</text>
+<path class="wire mark" d="M752,596 L768,612 M768,596 L752,612"/>
+<text class="t-sub t-fault" x="778" y="628">cut_link: nftables drops A ⇄ B</text>
+<text class="t-sub" x="26" y="640">All UDP crosses the host bridge fobr0, 10.10.0.0/24 (the rig is 10.10.0.1)</text>
+<rect class="box-kit" x="0" y="679" width="22" height="14" rx="4"/>
+<text class="t-legend" x="30" y="690">the kit: the product</text>
+<rect class="box-app" x="182" y="679" width="22" height="14" rx="4"/>
+<text class="t-legend" x="212" y="690">drone-specific: the reference app</text>
+<rect class="box-kit-fault" x="447" y="679" width="22" height="14" rx="4"/>
+<text class="t-legend" x="477" y="690">kit fault injection, tests only (red)</text>
+<rect class="zone" x="738" y="679" width="22" height="14" rx="4"/>
+<text class="t-legend" x="768" y="690">the machine or process they run in</text>
+</g>
+</svg>

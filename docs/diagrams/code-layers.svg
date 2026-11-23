@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 452" width="1040" height="452" role="img" aria-labelledby="title desc">
+<title id="title">hover: code layers</title>
+<desc id="desc">Code layers. On top, the drone-specific app file beside the five thin process mains. The mains call the pure logic and the glue interface ipc.h. ipc.h is implemented twice: the QNX glue, which is the product, and a POSIX glue used only for Linux tests.</desc>
+<style>
+:root { --page: #EFE8DA; --card: #FBF7EE; --strip: #E6DECD; --zone: #E6DECD; --ink: #1B2559; --muted: #4F5675; --line: #1B2559; --grid: #7A809D; --alert: #C1351B; --alert-tint: #F8DCD2; --alert-text: #8A2410; --kit: #D2DBF5; --app: #F3DCA2; --solid: #1B2559; --solid-ink: #FFFFFF;
+--font-body: "Archivo", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+font-family: var(--font-body); }
+@media (prefers-color-scheme: dark) { :root { --page: #10152E; --card: #182044; --strip: #1E2752; --zone: #1A1D2B; --ink: #ECE5D6; --muted: #B9BFD7; --line: #D8D1C1; --grid: #6D7499; --alert: #F2785B; --alert-tint: #3D1F27; --alert-text: #F7A891; --kit: #34489A; --app: #5A4614; --solid: #ECE5D6; --solid-ink: #10152E; } }
+.bg { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+text { fill: var(--ink); font-size: 12px; }
+.zone { fill: var(--zone); stroke: var(--line); stroke-width: 1.5; }
+.zone-host { fill: none; stroke: var(--grid); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box-dash { fill: var(--card); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-app { fill: var(--app); stroke: var(--line); stroke-width: 1.5; }
+.box-kit { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; }
+.box-kit-core { fill: var(--kit); stroke: var(--line); stroke-width: 3; }
+.box-kit-dash { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-kit-fault { fill: var(--kit); stroke: var(--alert); stroke-width: 2.2; }
+.box-core { fill: var(--card); stroke: var(--line); stroke-width: 3; }
+.box-solid { fill: var(--solid); stroke: var(--solid); stroke-width: 1.5; }
+.box-fault { fill: var(--alert-tint); stroke: var(--alert); stroke-width: 1.5; }
+.box-stale { fill: var(--solid); stroke: var(--alert); stroke-width: 3; }
+.box-off { fill: var(--strip); stroke: var(--grid); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.t-head { font-weight: 800; font-size: 15px; }
+.t-name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
+.t-sub { fill: var(--muted); font-size: 11.5px; }
+.t-mono { font-family: var(--font-mono); font-size: 11px; }
+.t-cap { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.t-fault { fill: var(--alert-text); }
+.t-inv { fill: var(--solid-ink); }
+.t-muted { fill: var(--muted); }
+.t-bold { font-weight: 700; }
+.t-legend { fill: var(--muted); font-size: 12px; }
+.wire { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.wire.pulse { stroke-dasharray: 5 4; }
+.wire.fault { stroke: var(--alert); }
+.wire.udp { stroke-width: 2.8; }
+.wire.thin { stroke-width: 1; stroke: var(--grid); }
+.wire.mark { stroke: var(--alert); stroke-width: 2; }
+.ah { fill: var(--ink); }
+.ah-f { fill: var(--alert); }
+</style>
+<rect class="bg" x="0.75" y="0.75" width="1038.5" height="450.5" rx="14"/>
+<g transform="translate(20,20)">
+<defs>
+<marker id="f3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<text class="t-cap" x="20" y="18">DRONE-SPECIFIC</text>
+<text class="t-cap" x="340" y="18">THE KIT: KNOWS NOTHING ABOUT DRONES</text>
+<line class="wire thin pulse" x1="330" y1="6" x2="330" y2="104"/>
+
+<rect class="box-app" x="20" y="30" width="300" height="74" rx="10"/>
+<text class="t-name" x="36" y="56">control/app_altitude.c</text>
+<text class="t-sub" x="36" y="76">app_init() · app_step(in, out)</text>
+<text class="t-sub" x="36" y="93">called by control/main.c each cycle</text>
+
+<rect class="box-kit" x="340" y="30" width="640" height="74" rx="10"/>
+<text class="t-name" x="356" y="56">health/ control/ redundancy/ iogw/ faultd/   main.c</text>
+<text class="t-sub" x="356" y="76">one thin main per process: wait on the glue, feed what arrives to the logic,</text>
+<text class="t-sub" x="356" y="93">then act on what it decided (send, pulse, gate output, spawn, restart)</text>
+
+<line class="wire" x1="440" y1="104" x2="440" y2="140" marker-end="url(#f3-a)"/>
+<text class="t-mono" x="452" y="127">fo_health_tick() · fo_red_tick()</text>
+<line class="wire" x1="880" y1="104" x2="880" y2="250" marker-end="url(#f3-a)"/>
+<text class="t-mono" x="890" y="172">fo_loop_wait()</text>
+<text class="t-mono" x="890" y="188">fo_conn_call()</text>
+
+<rect class="box-kit-core" x="20" y="140" width="540" height="74" rx="10"/>
+<text class="t-name" x="36" y="166">logic/   health.c · redundancy.c · events.c</text>
+<text class="t-sub" x="36" y="186">pure state machines over explicit state and inputs:</text>
+<text class="t-sub" x="36" y="203">no clocks, sockets or IPC, so they unit-test on Linux</text>
+
+<rect class="box-kit" x="580" y="140" width="200" height="74" rx="10"/>
+<text class="t-name" x="596" y="166">common/</text>
+<text class="t-sub" x="596" y="186">protocol · config</text>
+<text class="t-sub" x="596" y="203">emit (events) · util</text>
+
+<rect class="box-kit" x="20" y="250" width="960" height="54" rx="10"/>
+<text class="t-name" x="36" y="274">common/ipc.h</text>
+<text class="t-sub" x="36" y="293">the glue interface: fo_loop_open · add_timer · add_fd · wait · reply   |   fo_conn_open · pulse · call   |   fo_spawn · fo_sched_self</text>
+
+<line class="wire" x1="250" y1="304" x2="250" y2="342" marker-end="url(#f3-a)"/>
+<line class="wire" x1="750" y1="304" x2="750" y2="342" marker-end="url(#f3-a)"/>
+<text class="t-sub" x="500" y="327" text-anchor="middle">implemented twice</text>
+
+<rect class="box-solid" x="20" y="342" width="460" height="60" rx="10"/>
+<text class="t-name t-inv" x="36" y="366">qnx/glue.c + spawn.c · the product</text>
+<text class="t-sub t-inv" x="36" y="386">channels · MsgSend · pulses · timers · ionotify · SCHED_FIFO spawn</text>
+
+<rect class="box-kit-dash" x="520" y="342" width="460" height="60" rx="10"/>
+<text class="t-name" x="536" y="366">posix/glue.c + spawn.c · Linux tests only</text>
+<text class="t-sub" x="536" y="386">AF_UNIX datagram sockets · timerfd · poll · no priorities</text>
+
+</g>
+</svg>
