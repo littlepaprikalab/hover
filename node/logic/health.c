@@ -42,7 +42,7 @@ static void prune(fo_health_t *h, fo_proc_t *p, uint64_t now_ns)
     uint32_t kept = 0;
 
     for (uint32_t i = 0; i < p->n_restarts; i++)
-        if (now_ns - p->restarts_ns[i] <= window)
+        if (fo_since(now_ns, p->restarts_ns[i]) <= window)
             p->restarts_ns[kept++] = p->restarts_ns[i];
     p->n_restarts = kept;
 }
@@ -83,7 +83,7 @@ void fo_health_checkin(fo_health_t *h, fo_proc_id proc, uint32_t cycle, uint32_t
     if (p->state == FO_PS_STARTING) {
         p->state = FO_PS_RUNNING;
         fo_events_push(out, FO_EV_PROCESS_STARTED, proc,
-                       (int32_t)((now_ns - p->started_ns) / FO_NS_PER_MS), 0);
+                       (int32_t)(fo_since(now_ns, p->started_ns) / FO_NS_PER_MS), 0);
     }
     p->last_seen_ns = now_ns;
     if (proc == FO_PROC_CONTROL && elapsed_ms > h->t.control_deadline_ms)
@@ -109,7 +109,7 @@ void fo_health_tick(fo_health_t *h, uint64_t now_ns, fo_events_t *out)
      * the host stalled), every process looks silent. That is not a process
      * failure: give everyone a fresh start instead of restarting them all.
      */
-    if (now_ns - h->last_tick_ns > 2 * fo_ms_to_ns(h->t.cycle_ms)) {
+    if (fo_since(now_ns, h->last_tick_ns) > 2 * fo_ms_to_ns(h->t.cycle_ms)) {
         for (int i = 0; i < FO_PROC_COUNT; i++) {
             h->p[i].last_seen_ns = now_ns;
             if (h->p[i].state == FO_PS_STARTING)
@@ -122,9 +122,9 @@ void fo_health_tick(fo_health_t *h, uint64_t now_ns, fo_events_t *out)
 
     for (int i = 0; i < FO_PROC_COUNT; i++) {
         fo_proc_t *p = &h->p[i];
-        if (p->state == FO_PS_RUNNING && now_ns - p->last_seen_ns >= hang)
+        if (p->state == FO_PS_RUNNING && fo_since(now_ns, p->last_seen_ns) >= hang)
             fail(h, (fo_proc_id)i, FO_RESTART_HANG, now_ns, out);
-        else if (p->state == FO_PS_STARTING && now_ns - p->started_ns > budget)
+        else if (p->state == FO_PS_STARTING && fo_since(now_ns, p->started_ns) > budget)
             fail(h, (fo_proc_id)i, FO_RESTART_BUDGET, now_ns, out);
     }
     update_level(h, out);

@@ -1,0 +1,106 @@
+# The gauntlet (docs/04): ten faults and recoveries in one continuous flight.
+# Fixed order; ask before changing it (CLAUDE.md, rule 9). Stops at the first failed step.
+name: gauntlet
+description: Ten faults and recoveries in one continuous flight.
+mode: gauntlet
+stop_on_failure: true
+settle_s: 2.0
+precondition_timeout_s: 5
+step_timeout_s: 8
+limits: {takeover_ms: 100, restart_ms: 150, altitude_dev_m: 0.5}
+start: {primary: A, standby: B}
+
+steps:
+  - id: 1
+    name: One missed deadline
+    requires: {primary: A, standby: B}
+    inject: {op: delay_cycle, target: primary, ms: 30}
+    expect:
+      - {event: deadline_missed, node: primary, within_ms: 100}
+      - {no_event: role_change, node: any, for_ms: 1000}
+      - {metric: altitude_dev_m, max: 0.1}
+
+  - id: 2
+    name: Control task hangs
+    requires: {primary: A, standby: B}
+    inject: {op: hang, target: primary, process: control}
+    expect:
+      - {event: process_restart, node: primary, where: {process: control, reason: hang}, within_ms: 100}
+      - {event: process_started, node: primary, where: {process: control}, within_ms: 300}
+      - {metric: restart_ms}
+      - {no_event: role_change, node: any, for_ms: 1000}
+      - {metric: altitude_dev_m}
+
+  - id: 3
+    name: Control task keeps crashing
+    requires: {primary: A, standby: B}
+    inject: {op: crash_loop, target: primary, process: control}
+    expect:
+      - {event: yield_requested, node: A, within_ms: 3000}
+      - {event: takeover, node: B, where: {kind: planned}, within_ms: 3000}
+      - {role: {A: HALTED, B: PRIMARY}, by_ms: 3000}
+      - {epoch: 2}
+      - {metric: command_gap_ms, max: 160}
+
+  - id: 4
+    name: Recover Node A
+    requires: {primary: B}
+    inject: {op: recover, target: A}
+    expect:
+      - {role: {A: STANDBY}, by_ms: 1000}
+      - {no_event: takeover, node: A, for_ms: 2000}
+      - {event: no_standby, node: B, where: {"on": false}, within_ms: 1000}
+
+  - id: 5
+    name: Standby goes silent
+    requires: {primary: B, standby: A}
+    inject: {op: freeze_node, target: standby}
+    expect:
+      - {event: no_standby, node: B, where: {"on": true}, within_ms: 100}
+      - {no_event: role_change, node: any, for_ms: 1000}
+      - {metric: altitude_dev_m, max: 0.1}
+
+  - id: 6
+    name: Recover Node A
+    requires: {primary: B}
+    inject: {op: resume_node, target: A}
+    expect:
+      - {role: {A: STANDBY}, by_ms: 1000}
+      - {event: no_standby, node: B, where: {"on": false}, within_ms: 1000}
+
+  - id: 7
+    name: Primary goes silent
+    requires: {primary: B, standby: A}
+    inject: {op: freeze_node, target: primary}
+    expect:
+      - {event: takeover, node: A, where: {kind: detected, peer_misses: 3}, within_ms: 500}
+      - {metric: takeover_ms}
+      - {role: {A: PRIMARY}, by_ms: 1000}
+      - {epoch: 3}
+
+  - id: 8
+    name: Stale primary wakes up
+    requires: {primary: A}
+    inject: {op: resume_node, target: B}
+    expect:
+      - {event: stand_down, node: B, within_ms: 200}
+      - {role: {A: PRIMARY, B: STANDBY}, by_ms: 500}
+      - {epoch: 3}
+
+  - id: 9
+    name: Cut the link
+    requires: {primary: A, standby: B}
+    inject: {op: cut_link}
+    expect:
+      - {event: peer_link_lost, node: B, where: {"on": true}, within_ms: 200}
+      - {no_event: takeover, node: any, for_ms: 2000}
+      - {epoch: 3}
+      - {metric: command_gap_ms, max: 30}
+
+  - id: 10
+    name: Restore the link
+    requires: {primary: A, standby: B}
+    inject: {op: restore_link}
+    expect:
+      - {event: peer_link_lost, node: B, where: {"on": false}, within_ms: 500}
+      - {final_state: {primary: A, standby: B, epoch: 3, all_healthy: true}, by_ms: 1000}

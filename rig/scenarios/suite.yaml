@@ -1,0 +1,119 @@
+# The suite (docs/04): each catalogue scenario on its own, with a reset before each one.
+# Failures are recorded and the suite carries on. Scenario ids are fixed (CLAUDE.md, rule 9).
+# After a reset Node A is primary at epoch 1, so "+1" means epoch 2.
+name: suite
+description: Every catalogue scenario, each from a clean start.
+mode: suite
+stop_on_failure: false
+settle_s: 2.0
+precondition_timeout_s: 5
+step_timeout_s: 8
+limits: {takeover_ms: 100, restart_ms: 150, altitude_dev_m: 0.5}
+start: {primary: A, standby: B}
+
+scenarios:
+  - id: missed_deadline
+    name: One missed deadline
+    steps:
+      - id: 1
+        name: Delay one control cycle by 30 ms
+        requires: {primary: A, standby: B}
+        inject: {op: delay_cycle, target: primary, ms: 30}
+        expect:
+          - {event: deadline_missed, node: primary, within_ms: 100}
+          - {no_event: process_restart, node: any, for_ms: 1000}
+          - {no_event: role_change, node: any, for_ms: 1000}
+          - {metric: altitude_dev_m, max: 0.1}
+
+  - id: control_hang
+    name: Control task hangs
+    steps:
+      - id: 1
+        name: Hang the control task on the primary
+        requires: {primary: A, standby: B}
+        inject: {op: hang, target: primary, process: control}
+        expect:
+          - {event: process_restart, node: primary, where: {process: control, reason: hang}, within_ms: 100}
+          - {event: process_started, node: primary, where: {process: control}, within_ms: 300}
+          - {metric: restart_ms}
+          - {no_event: role_change, node: any, for_ms: 1000}
+          - {metric: altitude_dev_m}
+
+  - id: control_crash_loop
+    name: Control task keeps crashing
+    steps:
+      - id: 1
+        name: Crash the control task on every start
+        requires: {primary: A, standby: B}
+        inject: {op: crash_loop, target: primary, process: control}
+        expect:
+          - {event: yield_requested, node: primary, within_ms: 3000}
+          - {event: takeover, node: standby, where: {kind: planned}, within_ms: 3000}
+          - {role: {A: HALTED, B: PRIMARY}, by_ms: 3000}
+          - {epoch: "+1"}
+          - {metric: command_gap_ms, max: 160}
+
+  - id: primary_silent
+    name: Primary goes silent
+    steps:
+      - id: 1
+        name: Freeze the primary node
+        requires: {primary: A, standby: B}
+        inject: {op: freeze_node, target: primary}
+        expect:
+          - {event: takeover, node: standby, where: {kind: detected}, within_ms: 500}
+          - {metric: takeover_ms}
+          - {role: {B: PRIMARY, A: SILENT}, by_ms: 1000}
+          - {epoch: "+1"}
+
+  - id: standby_silent
+    name: Standby goes silent
+    steps:
+      - id: 1
+        name: Freeze the standby node
+        requires: {primary: A, standby: B}
+        inject: {op: freeze_node, target: standby}
+        expect:
+          - {event: no_standby, node: primary, where: {"on": true}, within_ms: 100}
+          - {no_event: role_change, node: any, for_ms: 1000}
+          - {epoch: "+0"}
+          - {metric: altitude_dev_m, max: 0.1}
+
+  - id: stale_primary
+    name: Stale primary wakes up
+    steps:
+      - id: 1
+        name: Freeze the primary node
+        requires: {primary: A, standby: B}
+        inject: {op: freeze_node, target: primary}
+        expect:
+          - {event: takeover, node: B, where: {kind: detected}, within_ms: 500}
+          - {epoch: 2}
+      - id: 2
+        name: Resume it
+        requires: {primary: B}
+        inject: {op: resume_node, target: A}
+        expect:
+          - {event: stand_down, node: A, within_ms: 200}
+          - {role: {A: STANDBY, B: PRIMARY}, by_ms: 500}
+          - {epoch: 2}
+
+  - id: link_cut
+    name: Cut the link between nodes
+    steps:
+      - id: 1
+        name: Cut the link
+        requires: {primary: A, standby: B}
+        inject: {op: cut_link}
+        expect:
+          - {event: peer_link_lost, node: standby, where: {"on": true}, within_ms: 200}
+          - {no_event: takeover, node: any, for_ms: 2000}
+          - {epoch: "+0"}
+          - {metric: command_gap_ms, max: 30}
+      - id: 2
+        name: Restore the link
+        requires: {primary: A, standby: B}
+        inject: {op: restore_link}
+        expect:
+          - {event: peer_link_lost, node: B, where: {"on": false}, within_ms: 500}
+          - {final_state: {primary: A, standby: B, epoch: 1, all_healthy: true}, by_ms: 1000}

@@ -1,0 +1,29 @@
+# What happens without failover (docs/04, baseline_no_failover). Demo only: not part of the
+# suite's pass/fail totals. It "passes" when the drone hits the ground.
+name: demo_baseline
+description: Freeze both nodes and watch the drone fall.
+mode: suite
+stop_on_failure: true
+settle_s: 0
+precondition_timeout_s: 5
+step_timeout_s: 8
+reset_after: true
+start: {primary: A, standby: B}
+
+scenarios:
+  - id: baseline_no_failover
+    name: What happens without failover (demo only)
+    steps:
+      - id: 1
+        name: Standby goes silent
+        requires: {primary: A, standby: B}
+        inject: {op: freeze_node, target: standby}
+        expect:
+          - {event: no_standby, node: primary, where: {"on": true}, within_ms: 200}
+      - id: 2
+        name: Primary goes silent, with no standby left
+        requires: {primary: A}
+        inject: {op: freeze_node, target: primary}
+        expect:
+          - {event: plant_crashed, node: rig, within_ms: 3000}
+          - {no_event: takeover, node: any, for_ms: 2500}

@@ -95,11 +95,13 @@ sudo nft delete table bridge fo
 
 Verify that node-to-node pings stop while node-to-host traffic (plant, rig) continues. The rig needs permission to run these: use a small root-owned helper script allowed through `sudoers` for exactly these commands, not a general sudo grant.
 
+The rig calls `sudo -n scripts/fo-link.sh cut` and `sudo -n scripts/fo-link.sh restore` (`rig/rig/hosts.py`, `QemuHost`). Install it root-owned and allow only it, for example in `/etc/sudoers.d/fo-link`: `<user> ALL=(root) NOPASSWD: /home/<user>/hover/scripts/fo-link.sh`. The script and its rules are unverified until M0 checks them.
+
 ## Getting the node software onto the nodes
 
 Two options; pick the first that works and record it here.
 
-1. **Copy over the network** (simplest during development): `scripts/deploy.sh` copies `node/build/qnx/*` and the node's config to `/data/fo/` on each node with `scp`, then starts `health -c /data/fo/node.conf` over `ssh`. Check that the generated image includes an SSH server and which user to log in as (verify).
+1. **Copy over the network** (simplest during development): `scripts/deploy.sh` copies `node/build/qnx/*` and the node's config to `/data/fo/` on each node with `scp`, then starts `/data/fo/health /data/fo/node.conf` over `ssh` (health takes the config path as its only argument). Check that the generated image includes an SSH server and which user to log in as (verify).
 2. **Bake into the image**: stage binaries and a startup script in a directory and pass it to mkqnximage through `--repos` so the node starts the software at boot (verify the mechanism for adding a startup command).
 
 Node config file (`target/node-a.conf`, `target/node-b.conf`): `node_id`, `initial_primary`, own address, peer address, rig address, ports, and every timing parameter from docs/02.
@@ -113,7 +115,7 @@ make -C node HOST=linux            # builds node processes with node/posix glue
 python -m rig local                 # starts plant, rig, and two local nodes on 127.0.0.x
 ```
 
-Local mode uses the config files `target/node-a.local.conf` and `target/node-b.local.conf`: loopback addresses (Node A 127.0.0.11, Node B 127.0.0.12, host 127.0.0.1), freezes nodes with `SIGSTOP` on their processes, and simulates the link cut by dropping heartbeats in a small relay. **It is for testing only;** the README and video show the QNX build.
+Local mode uses the config files `target/node-a.local.conf` and `target/node-b.local.conf`: loopback addresses (Node A 127.0.0.11, Node B 127.0.0.12, host 127.0.0.1), freezes nodes with `SIGSTOP` on their process group (health and everything it spawned), and simulates the link cut by dropping heartbeats in a small relay. Each node sends its heartbeats to the relay's address for its peer (127.0.0.112 for B, 127.0.0.111 for A), and the rig forwards them unless the link is cut. **It is for testing only;** the README and video show the QNX build.
 
 ## Host toolchain summary (for the README)
 

@@ -74,7 +74,7 @@ static void act(fo_health_t *h, fo_events_t *ev)
     fo_emit_events(&em, ev);
 }
 
-static void reap(fo_health_t *h, fo_events_t *ev)
+static void reap(fo_health_t *h, uint64_t now, fo_events_t *ev)
 {
     pid_t pid;
 
@@ -86,7 +86,7 @@ static void reap(fo_health_t *h, fo_events_t *ev)
         for (int p = 0; p < FO_PROC_COUNT; p++)
             if (pid_of[p] == pid) {
                 pid_of[p] = -1;
-                fo_health_exited(h, (fo_proc_id)p, fo_now_ns(), ev);
+                fo_health_exited(h, (fo_proc_id)p, now, ev);
             }
     }
 }
@@ -142,7 +142,7 @@ int main(int argc, char **argv)
         uint64_t now = fo_now_ns();
         switch (in.code) {
         case FO_CODE_TICK:
-            reap(&h, &ev);
+            reap(&h, now, &ev);
             fo_health_tick(&h, now, &ev);
             if (fo_conn_get(&red, cfg.node_id, "redundancy") &&
                 fo_conn_pulse(red, FO_CODE_HEALTH, h.level) != 0)

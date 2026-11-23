@@ -110,11 +110,11 @@ Health level: **DEGRADED** while any process is starting or restarting (includin
 
 ### Transitions
 
-- **BOOT → PRIMARY** if `initial_primary` is set, no peer heartbeat was heard during `boot_listen_ms`, and the plant reports no owner (epoch 0). Epoch becomes 1.
+- **BOOT → PRIMARY** if `initial_primary` is set, no peer heartbeat claiming command (PRIMARY or YIELDING) was heard during `boot_listen_ms`, and the plant reports no owner (epoch 0). Epoch becomes 1. A peer already up as STANDBY or HALTED does not block this; otherwise a peer that finished booting first would leave both nodes on standby.
 - **BOOT → STANDBY** in every other case. **A recovered node always comes back as standby.**
 - **STANDBY → PRIMARY (detected takeover)** when all hold:
   1. no heartbeat from the peer for `takeover_misses` consecutive cycles, **and**
-  2. the plant reports its last accepted command is older than `witness_quiet_ms` (the primary really is not commanding), **and**
+  2. the plant reports its last accepted command is older than `witness_quiet_ms` (the primary really is not commanding), **and** the plant has accepted at least one command since its reset. A plant that has never been commanded is not evidence of a failed primary: at a cold boot it would let the standby race the initial primary. If the initial primary never comes up, the drone stays on its stand, unarmed. **And**
   3. own health is OK.
   New epoch = highest epoch seen (from heartbeats or plant) + 1.
 - **STANDBY → PRIMARY (planned takeover)** immediately when a peer heartbeat says role=YIELDING and own health is OK. New epoch = peer epoch + 1.
