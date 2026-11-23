@@ -35,7 +35,7 @@
    | Evidence | `docs/evidence/` | run record produced on QNX 8.0 in QEMU |
 
    Fill the table from the real code at M4; never list a function the code does not call.
-7. **Architecture:** the diagram from docs/02 and the process table.
+7. **Architecture:** the deployment diagram (`docs/diagrams/deployment.svg`) and the process table; the other diagrams in `docs/diagrams/` where they help.
 8. **Build and run:** prerequisites (QNX SDP 8.0, version recorded; Ubuntu 24.04 host; QEMU), exact commands from a fresh clone to a running gauntlet.
 9. **Linux local mode:** one paragraph saying it exists for testing logic only.
 10. **What was built during the hackathon:** all of it, started Nov 2026.

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 688" width="1040" height="688" role="img" aria-labelledby="title desc">
+<title id="title">hover: inside one node</title>
+<desc id="desc">Inside one node. health is the parent of four processes. control and redundancy call iogw with MsgSend. control, redundancy and iogw send pulses to health; health pulses its level to redundancy, which pulses the output gate to iogw. faultd pulses faults to control and recovery commands to health. iogw, redundancy and faultd own the UDP sockets.</desc>
+<style>
+:root { --page: #EFE8DA; --card: #FBF7EE; --strip: #E6DECD; --zone: #E6DECD; --ink: #1B2559; --muted: #4F5675; --line: #1B2559; --grid: #7A809D; --alert: #C1351B; --alert-tint: #F8DCD2; --alert-text: #8A2410; --kit: #D2DBF5; --app: #F3DCA2; --solid: #1B2559; --solid-ink: #FFFFFF;
+--font-body: "Archivo", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+font-family: var(--font-body); }
+@media (prefers-color-scheme: dark) { :root { --page: #10152E; --card: #182044; --strip: #1E2752; --zone: #1A1D2B; --ink: #ECE5D6; --muted: #B9BFD7; --line: #D8D1C1; --grid: #6D7499; --alert: #F2785B; --alert-tint: #3D1F27; --alert-text: #F7A891; --kit: #34489A; --app: #5A4614; --solid: #ECE5D6; --solid-ink: #10152E; } }
+.bg { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+text { fill: var(--ink); font-size: 12px; }
+.zone { fill: var(--zone); stroke: var(--line); stroke-width: 1.5; }
+.zone-host { fill: none; stroke: var(--grid); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box-dash { fill: var(--card); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-app { fill: var(--app); stroke: var(--line); stroke-width: 1.5; }
+.box-kit { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; }
+.box-kit-core { fill: var(--kit); stroke: var(--line); stroke-width: 3; }
+.box-kit-dash { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-kit-fault { fill: var(--kit); stroke: var(--alert); stroke-width: 2.2; }
+.box-core { fill: var(--card); stroke: var(--line); stroke-width: 3; }
+.box-solid { fill: var(--solid); stroke: var(--solid); stroke-width: 1.5; }
+.box-fault { fill: var(--alert-tint); stroke: var(--alert); stroke-width: 1.5; }
+.box-stale { fill: var(--solid); stroke: var(--alert); stroke-width: 3; }
+.box-off { fill: var(--strip); stroke: var(--grid); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.t-head { font-weight: 800; font-size: 15px; }
+.t-name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
+.t-sub { fill: var(--muted); font-size: 11.5px; }
+.t-mono { font-family: var(--font-mono); font-size: 11px; }
+.t-cap { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.t-fault { fill: var(--alert-text); }
+.t-inv { fill: var(--solid-ink); }
+.t-muted { fill: var(--muted); }
+.t-bold { font-weight: 700; }
+.t-legend { fill: var(--muted); font-size: 12px; }
+.wire { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.wire.pulse { stroke-dasharray: 5 4; }
+.wire.fault { stroke: var(--alert); }
+.wire.udp { stroke-width: 2.8; }
+.wire.thin { stroke-width: 1; stroke: var(--grid); }
+.wire.mark { stroke: var(--alert); stroke-width: 2; }
+.ah { fill: var(--ink); }
+.ah-f { fill: var(--alert); }
+</style>
+<rect class="bg" x="0.75" y="0.75" width="1038.5" height="686.5" rx="14"/>
+<g transform="translate(20,20)">
+<defs>
+<marker id="f2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="f2-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-f" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+
+<rect class="zone" x="30" y="48" width="940" height="480" rx="14"/>
+<text class="t-sub" x="46" y="514">Node A · QNX 8.0 · same binaries on Node B</text>
+
+<!-- UDP stubs -->
+<line class="wire fault udp" x1="170" y1="10" x2="170" y2="80" marker-end="url(#f2-f)"/>
+<text class="t-mono t-fault" x="182" y="26">UDP :47004 ← rig faults</text>
+<line class="wire udp" x1="900" y1="10" x2="900" y2="240" marker-start="url(#f2-a)" marker-end="url(#f2-a)"/>
+<text class="t-mono" x="888" y="26" text-anchor="end">heartbeats ⇄ peer :47001 · copy → rig :47005</text>
+<line class="wire udp" x1="500" y1="480" x2="500" y2="574" marker-start="url(#f2-a)" marker-end="url(#f2-a)"/>
+<text class="t-mono" x="512" y="566">UDP ⇄ plant · SENSOR in :47002 · COMMAND out :47003</text>
+
+<!-- pulses -->
+<path class="wire pulse" d="M280,280 H440 V160" marker-end="url(#f2-a)"/>
+<text class="t-mono" x="292" y="298">CHECKIN</text>
+<text class="t-sub" x="292" y="313">cycle no. + ms taken</text>
+<path class="wire pulse" d="M610,100 H860 V240" marker-end="url(#f2-a)"/>
+<text class="t-mono" x="626" y="92">HEALTH: ok · degraded · yield</text>
+<path class="wire pulse" d="M800,240 V132 H610" marker-end="url(#f2-a)"/>
+<text class="t-mono" x="626" y="126">ALIVE</text>
+<path class="wire pulse" d="M500,400 V160" marker-end="url(#f2-a)"/>
+<text class="t-mono" x="510" y="236">ALIVE</text>
+<path class="wire pulse" d="M880,320 V455 H610" marker-end="url(#f2-a)"/>
+<text class="t-mono" x="626" y="472">OUTPUT: gate on/off + epoch</text>
+
+<!-- messages -->
+<path class="wire" d="M170,320 V440 H390" marker-end="url(#f2-a)"/>
+<text class="t-mono" x="186" y="414">MsgSend × 2 per cycle</text>
+<text class="t-sub" x="186" y="430">GET_INPUT, then PUT_OUTPUT</text>
+<path class="wire" d="M800,320 V425 H610" marker-end="url(#f2-a)"/>
+<text class="t-mono" x="626" y="400">MsgSend GET_PLANT</text>
+<text class="t-sub" x="626" y="415">reply: the plant witness</text>
+
+<!-- faults -->
+<path class="wire fault pulse" d="M170,160 V240" marker-end="url(#f2-f)"/>
+<text class="t-mono t-fault" x="182" y="194">DELAY · HANG</text>
+<text class="t-mono t-fault" x="182" y="209">CRASH · CLEAR</text>
+<path class="wire fault pulse" d="M280,120 H390" marker-end="url(#f2-f)"/>
+<text class="t-mono t-fault" x="288" y="99">RECOVER</text>
+<text class="t-mono t-fault" x="288" y="112">SOFT_RESET</text>
+
+<!-- processes -->
+<rect class="box-kit-fault" x="60" y="80" width="220" height="80" rx="10"/>
+<text class="t-name" x="76" y="106">faultd</text>
+<text class="t-sub" x="76" y="126">applies faults from the rig</text>
+<text class="t-mono t-muted" x="76" y="144">test only · prio 10</text>
+
+<rect class="box-kit-core" x="390" y="80" width="220" height="80" rx="10"/>
+<text class="t-name" x="406" y="106">health</text>
+<text class="t-sub" x="406" y="126">parent; runs the recovery ladder</text>
+<text class="t-mono t-muted" x="406" y="144">TICK 20 ms · prio 50</text>
+
+<rect class="box-app" x="60" y="240" width="220" height="80" rx="10"/>
+<text class="t-name" x="76" y="266">control</text>
+<text class="t-sub" x="76" y="286">app_step(): altitude PID</text>
+<text class="t-mono t-muted" x="76" y="304">TICK 20 ms · prio 45</text>
+
+<rect class="box-kit" x="720" y="240" width="220" height="80" rx="10"/>
+<text class="t-name" x="736" y="266">redundancy</text>
+<text class="t-sub" x="736" y="286">roles, epochs, heartbeats</text>
+<text class="t-mono t-muted" x="736" y="304">TICK 20 ms · prio 40</text>
+
+<rect class="box-kit" x="390" y="400" width="220" height="80" rx="10"/>
+<text class="t-name" x="406" y="426">iogw</text>
+<text class="t-sub" x="406" y="446">only plant talker · output gate</text>
+<text class="t-mono t-muted" x="406" y="464">TICK 20 ms · prio 40</text>
+<line class="wire" x1="0" y1="612" x2="36" y2="612"/>
+<text class="t-legend" x="44" y="616">MsgSend: caller blocks until iogw replies</text>
+<line class="wire pulse" x1="330" y1="612" x2="366" y2="612"/>
+<text class="t-legend" x="374" y="616">pulse: one-way, never blocks</text>
+<line class="wire udp" x1="578" y1="612" x2="614" y2="612"/>
+<text class="t-legend" x="622" y="616">UDP to another machine</text>
+<line class="wire fault pulse" x1="0" y1="636" x2="36" y2="636"/>
+<text class="t-legend" x="44" y="640">fault injection (tests only)</text>
+<rect class="box-kit" x="247" y="629" width="22" height="14" rx="4"/>
+<text class="t-legend" x="277" y="640">kit</text>
+<rect class="box-app" x="320" y="629" width="22" height="14" rx="4"/>
+<text class="t-legend" x="350" y="640">drone app</text>
+</g>
+</svg>

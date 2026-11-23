@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 352" width="900" height="352" role="img" aria-labelledby="title desc">
+<title id="title">hover: a detected takeover, cycle by cycle</title>
+<desc id="desc">Cycle-by-cycle illustration: Node A is frozen. Node B counts three missed heartbeats, sees that the plant&#x27;s last accepted command is older than 40 ms, and takes over at epoch 2 about 60 ms after the freeze. Later A resumes still claiming epoch 1; the plant rejects it and A stands down to standby.</desc>
+<style>
+:root { --page: #EFE8DA; --card: #FBF7EE; --strip: #E6DECD; --zone: #E6DECD; --ink: #1B2559; --muted: #4F5675; --line: #1B2559; --grid: #7A809D; --alert: #C1351B; --alert-tint: #F8DCD2; --alert-text: #8A2410; --kit: #D2DBF5; --app: #F3DCA2; --solid: #1B2559; --solid-ink: #FFFFFF;
+--font-body: "Archivo", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+font-family: var(--font-body); }
+@media (prefers-color-scheme: dark) { :root { --page: #10152E; --card: #182044; --strip: #1E2752; --zone: #1A1D2B; --ink: #ECE5D6; --muted: #B9BFD7; --line: #D8D1C1; --grid: #6D7499; --alert: #F2785B; --alert-tint: #3D1F27; --alert-text: #F7A891; --kit: #34489A; --app: #5A4614; --solid: #ECE5D6; --solid-ink: #10152E; } }
+.bg { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+text { fill: var(--ink); font-size: 12px; }
+.zone { fill: var(--zone); stroke: var(--line); stroke-width: 1.5; }
+.zone-host { fill: none; stroke: var(--grid); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box-dash { fill: var(--card); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-app { fill: var(--app); stroke: var(--line); stroke-width: 1.5; }
+.box-kit { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; }
+.box-kit-core { fill: var(--kit); stroke: var(--line); stroke-width: 3; }
+.box-kit-dash { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-kit-fault { fill: var(--kit); stroke: var(--alert); stroke-width: 2.2; }
+.box-core { fill: var(--card); stroke: var(--line); stroke-width: 3; }
+.box-solid { fill: var(--solid); stroke: var(--solid); stroke-width: 1.5; }
+.box-fault { fill: var(--alert-tint); stroke: var(--alert); stroke-width: 1.5; }
+.box-stale { fill: var(--solid); stroke: var(--alert); stroke-width: 3; }
+.box-off { fill: var(--strip); stroke: var(--grid); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.t-head { font-weight: 800; font-size: 15px; }
+.t-name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
+.t-sub { fill: var(--muted); font-size: 11.5px; }
+.t-mono { font-family: var(--font-mono); font-size: 11px; }
+.t-cap { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.t-fault { fill: var(--alert-text); }
+.t-inv { fill: var(--solid-ink); }
+.t-muted { fill: var(--muted); }
+.t-bold { font-weight: 700; }
+.t-legend { fill: var(--muted); font-size: 12px; }
+.wire { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.wire.pulse { stroke-dasharray: 5 4; }
+.wire.fault { stroke: var(--alert); }
+.wire.udp { stroke-width: 2.8; }
+.wire.thin { stroke-width: 1; stroke: var(--grid); }
+.wire.mark { stroke: var(--alert); stroke-width: 2; }
+.ah { fill: var(--ink); }
+.ah-f { fill: var(--alert); }
+</style>
+<rect class="bg" x="0.75" y="0.75" width="898.5" height="350.5" rx="14"/>
+<g transform="translate(20,20)">
+<!-- header -->
+<text class="t-sub" x="16" y="40">ms from the fault</text>
+<text class="t-mono t-muted" x="210" y="40" text-anchor="middle">−40</text>
+<text class="t-mono t-muted" x="270" y="40" text-anchor="middle">−20</text>
+<text class="t-mono t-muted" x="330" y="40" text-anchor="middle">0</text>
+<text class="t-mono t-muted" x="390" y="40" text-anchor="middle">+20</text>
+<text class="t-mono t-muted" x="450" y="40" text-anchor="middle">+40</text>
+<text class="t-mono t-muted" x="510" y="40" text-anchor="middle">+60</text>
+<text class="t-mono t-muted" x="570" y="40" text-anchor="middle">+80</text>
+<text class="t-sub" x="620" y="40" text-anchor="middle">later</text>
+<text class="t-mono t-muted" x="670" y="40" text-anchor="middle">0</text>
+<text class="t-mono t-muted" x="730" y="40" text-anchor="middle">+20</text>
+<text class="t-mono t-muted" x="790" y="40" text-anchor="middle">+40</text>
+
+<line class="wire mark" x1="300" y1="22" x2="300" y2="256"/>
+<text class="t-mono t-fault t-bold" x="306" y="16">freeze A</text>
+<line class="wire mark" x1="640" y1="22" x2="640" y2="256"/>
+<text class="t-mono t-fault t-bold" x="646" y="16">resume A</text>
+<text class="t-sub" x="620" y="157" text-anchor="middle">⋯</text>
+
+<!-- row labels -->
+<text class="t-sub" x="16" y="72">Node A heartbeat</text>
+<text class="t-sub" x="16" y="114">Node B heartbeat</text>
+<text class="t-sub" x="16" y="156">B: A missing for</text>
+<text class="t-sub" x="16" y="198">plant obeys</text>
+<text class="t-sub" x="16" y="240">plant epoch</text>
+
+<!-- row 1: A heartbeat -->
+<rect class="box-solid" x="183" y="50" width="54" height="34" rx="6"/><text class="t-mono t-inv" x="210" y="72" text-anchor="middle">PRI·1</text>
+<rect class="box-solid" x="243" y="50" width="54" height="34" rx="6"/><text class="t-mono t-inv" x="270" y="72" text-anchor="middle">PRI·1</text>
+<rect class="box-off" x="303" y="50" width="54" height="34" rx="6"/><text class="t-mono t-muted" x="330" y="72" text-anchor="middle">—</text>
+<rect class="box-off" x="363" y="50" width="54" height="34" rx="6"/><text class="t-mono t-muted" x="390" y="72" text-anchor="middle">—</text>
+<rect class="box-off" x="423" y="50" width="54" height="34" rx="6"/><text class="t-mono t-muted" x="450" y="72" text-anchor="middle">—</text>
+<rect class="box-off" x="483" y="50" width="54" height="34" rx="6"/><text class="t-mono t-muted" x="510" y="72" text-anchor="middle">—</text>
+<rect class="box-off" x="543" y="50" width="54" height="34" rx="6"/><text class="t-mono t-muted" x="570" y="72" text-anchor="middle">—</text>
+<rect class="box-stale" x="643" y="50" width="54" height="34" rx="6"/><text class="t-mono t-inv" x="670" y="72" text-anchor="middle">PRI·1</text>
+<rect class="box" x="703" y="50" width="54" height="34" rx="6"/><text class="t-mono" x="730" y="72" text-anchor="middle">STBY</text>
+<rect class="box" x="763" y="50" width="54" height="34" rx="6"/><text class="t-mono" x="790" y="72" text-anchor="middle">STBY</text>
+
+<!-- row 2: B heartbeat -->
+<rect class="box" x="183" y="92" width="54" height="34" rx="6"/><text class="t-mono" x="210" y="114" text-anchor="middle">STBY</text>
+<rect class="box" x="243" y="92" width="54" height="34" rx="6"/><text class="t-mono" x="270" y="114" text-anchor="middle">STBY</text>
+<rect class="box" x="303" y="92" width="54" height="34" rx="6"/><text class="t-mono" x="330" y="114" text-anchor="middle">STBY</text>
+<rect class="box" x="363" y="92" width="54" height="34" rx="6"/><text class="t-mono" x="390" y="114" text-anchor="middle">STBY</text>
+<rect class="box-solid" x="423" y="92" width="54" height="34" rx="6"/><text class="t-mono t-inv" x="450" y="114" text-anchor="middle">PRI·2</text>
+<rect class="box-solid" x="483" y="92" width="54" height="34" rx="6"/><text class="t-mono t-inv" x="510" y="114" text-anchor="middle">PRI·2</text>
+<rect class="box-solid" x="543" y="92" width="54" height="34" rx="6"/><text class="t-mono t-inv" x="570" y="114" text-anchor="middle">PRI·2</text>
+<rect class="box-solid" x="643" y="92" width="54" height="34" rx="6"/><text class="t-mono t-inv" x="670" y="114" text-anchor="middle">PRI·2</text>
+<rect class="box-solid" x="703" y="92" width="54" height="34" rx="6"/><text class="t-mono t-inv" x="730" y="114" text-anchor="middle">PRI·2</text>
+<rect class="box-solid" x="763" y="92" width="54" height="34" rx="6"/><text class="t-mono t-inv" x="790" y="114" text-anchor="middle">PRI·2</text>
+
+<!-- row 3: missed count -->
+<text class="t-mono t-fault t-bold" x="330" y="156" text-anchor="middle">1</text>
+<text class="t-mono t-fault t-bold" x="390" y="156" text-anchor="middle">2</text>
+<text class="t-mono t-fault t-bold" x="450" y="156" text-anchor="middle">3</text>
+
+<!-- row 4: plant obeys -->
+<rect class="box" x="183" y="176" width="54" height="34" rx="6"/><text class="t-mono" x="210" y="198" text-anchor="middle">A·1</text>
+<rect class="box" x="243" y="176" width="54" height="34" rx="6"/><text class="t-mono" x="270" y="198" text-anchor="middle">A·1</text>
+<rect class="box-fault" x="303" y="176" width="54" height="34" rx="6"/><text class="t-mono t-fault" x="330" y="198" text-anchor="middle">hold</text>
+<rect class="box-fault" x="363" y="176" width="54" height="34" rx="6"/><text class="t-mono t-fault" x="390" y="198" text-anchor="middle">none</text>
+<rect class="box" x="423" y="176" width="54" height="34" rx="6"/><text class="t-mono" x="450" y="198" text-anchor="middle">B·2</text>
+<rect class="box" x="483" y="176" width="54" height="34" rx="6"/><text class="t-mono" x="510" y="198" text-anchor="middle">B·2</text>
+<rect class="box" x="543" y="176" width="54" height="34" rx="6"/><text class="t-mono" x="570" y="198" text-anchor="middle">B·2</text>
+<rect class="box" x="643" y="176" width="54" height="34" rx="6"/><text class="t-mono" x="670" y="191" text-anchor="middle">B·2</text><text class="t-mono t-fault" x="670" y="204" text-anchor="middle" style="font-size:9.5px">rej A·1</text>
+<rect class="box" x="703" y="176" width="54" height="34" rx="6"/><text class="t-mono" x="730" y="198" text-anchor="middle">B·2</text>
+<rect class="box" x="763" y="176" width="54" height="34" rx="6"/><text class="t-mono" x="790" y="198" text-anchor="middle">B·2</text>
+
+<!-- row 5: epoch -->
+<text class="t-mono" x="210" y="240" text-anchor="middle">1</text>
+<text class="t-mono" x="270" y="240" text-anchor="middle">1</text>
+<text class="t-mono" x="330" y="240" text-anchor="middle">1</text>
+<text class="t-mono" x="390" y="240" text-anchor="middle">1</text>
+<text class="t-mono t-bold" x="450" y="240" text-anchor="middle">2</text>
+<text class="t-mono" x="510" y="240" text-anchor="middle">2</text>
+<text class="t-mono" x="570" y="240" text-anchor="middle">2</text>
+<text class="t-mono" x="670" y="240" text-anchor="middle">2</text>
+<text class="t-mono" x="730" y="240" text-anchor="middle">2</text>
+<text class="t-mono" x="790" y="240" text-anchor="middle">2</text>
+
+<!-- annotations -->
+<line class="wire thin" x1="450" y1="250" x2="450" y2="270"/>
+<text class="t-sub" x="450" y="286" text-anchor="middle">3rd miss, witness quiet &gt; 40 ms:</text>
+<text class="t-sub" x="450" y="302" text-anchor="middle">B takes over at epoch 2</text>
+<line class="wire thin" x1="670" y1="250" x2="670" y2="270"/>
+<text class="t-sub" x="646" y="286">A wakes still PRIMARY at epoch 1;</text>
+<text class="t-sub" x="646" y="302">plant rejects it, A stands down</text>
+
+</g>
+</svg>
