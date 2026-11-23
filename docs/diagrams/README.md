@@ -10,6 +10,8 @@ Architecture diagrams for the README and the submission (docs/08). Each is a han
 | [`roles.svg`](roles.svg) | The role state machine that redundancy runs: BOOT, STANDBY, PRIMARY, YIELDING, HALTED |
 | [`takeover-timeline.svg`](takeover-timeline.svg) | A detected takeover cycle by cycle, then a stale primary standing down. Drawn from the spec's timing; measured values are in docs/04, "Limits used" |
 
+There is no generator: these SVG files are the source, so edit them directly. Each file carries its own copy of the colours and styles, so a palette change is the same edit in all five.
+
 They are drawn from docs/02–04 and the code at commit `ccd6c2f`. When a change to the design alters what one shows, update it in the same commit, as for the docs. An SVG shown as an image cannot load web fonts, so the text falls back to system faces; keep labels short enough to fit with a wider fallback font.
 
 ![Deployment](deployment.svg)
