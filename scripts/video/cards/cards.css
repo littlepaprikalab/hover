@@ -48,6 +48,7 @@ body.clear { background: transparent; }
 .term .prompt { color: #F2A28F; }
 .term .out { color: #F4EEE2; }
 .term .hot { color: #FFD27A; font-weight: 700; }
+.term .note { color: #A9B1D6; font-style: italic; margin-top: 10px; }
 .cursor { display: inline-block; width: 0.6em; height: 1.05em; vertical-align: -0.15em; background: #F4EEE2; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
@@ -106,7 +107,8 @@ body.clear { background: transparent; }
 .kara .w.said { color: #FFFFFF; }
 .kara .w.now { color: #FFD27A; }
 .badge {
-  position: absolute; top: 24px; left: 36px; padding: 10px 22px; border-radius: 999px;
+  /* Top right of the dashboard (it is 1536 px wide in the video), over the skin switcher. */
+  position: absolute; top: 24px; right: 420px; padding: 10px 22px; border-radius: 999px;
   background: var(--alert); color: var(--alert-ink); border: 3px solid #FFFFFF;
   font: 800 34px var(--font-head); letter-spacing: 0.04em;
 }

@@ -34,7 +34,7 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 ## It really runs on QNX
 
-**On screen:** a terminal on the VM: `ssh node-a uname -a` (QNX node-a 8.0.0 … x86_64), then `pidin -F "%N %p %J"` (health 50f, control 45f, redundancy 40f, iogw 40f).
+**On screen:** a terminal on the VM: `ssh node-a uname -a` (QNX node-a 8.0.0 … x86_64), then `pidin -F "%N %p %J"` (control 45f, redundancy 40f, iogw 40f, faultd 10f). A comment line under it explains health: it runs at 50, but while idle `pidin` shows the priority of the last message it handled (usually 40).
 
 **Narration:**
 > These are real Q-N-X eight computers. Each part is its own program, and the urgent ones go first.
