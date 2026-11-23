@@ -33,7 +33,7 @@ static pid_t spawn(const char *name, int rejoin)
     char *argv[4] = {(char *)name, (char *)cfg_path, rejoin ? "--rejoin" : NULL, NULL};
 
     snprintf(path, sizeof path, "%s/%s", bin_dir, name);
-    pid_t pid = fo_spawn(path, argv);
+    pid_t pid = fo_spawn(path, argv, fo_nodecfg_prio(&cfg, name));
     if (pid < 0) {
         char f[96];
         snprintf(f, sizeof f, "\"process\":\"%s\"", name);
@@ -125,6 +125,12 @@ int main(int argc, char **argv)
                  slash ? argv[0] : ".");
     }
     fo_emit_init(&em, &cfg, "health");
+
+    /* Highest of the node's processes (docs/02), before the loop's pulses are
+     * set up: they carry this priority. On failure, run on and say so. */
+    int r = fo_sched_self(cfg.prio.health);
+    if (r != 0)
+        fprintf(stderr, "health: cannot run at priority %d: %s\n", cfg.prio.health, strerror(r));
 
     fo_loop_t *loop = fo_loop_open(cfg.node_id, "health");
     if (!loop || fo_loop_add_timer(loop, cfg.timing.cycle_ms, FO_CODE_TICK) != 0)

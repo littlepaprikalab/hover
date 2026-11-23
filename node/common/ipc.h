@@ -9,6 +9,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <sys/types.h>
 
 #include "protocol.h"
 
@@ -109,6 +110,16 @@ typedef struct {
     size_t len;    /* messages */
     uint8_t msg[FO_MSG_MAX];
 } fo_input_t;
+
+/* Scheduling and process start (docs/02, "Node processes"). Priorities are
+ * FIFO; 0 means "leave it as it is". The Linux glue ignores them. */
+
+/* Run the calling thread at prio. Returns 0 or an errno value. Call it
+ * before fo_loop_open(): the loop's own pulses carry the priority the
+ * thread has then. */
+int fo_sched_self(int prio);
+/* Start a child process at prio. Returns its pid, or -1. */
+pid_t fo_spawn(const char *path, char *const argv[], int prio);
 
 /* The calling process's channel, registered under "<node>/<name>". */
 fo_loop_t *fo_loop_open(char node, const char *name);

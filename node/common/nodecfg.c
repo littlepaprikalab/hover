@@ -49,6 +49,43 @@ static int set_u32(const char *key, const char *val, fo_timing_t *t)
     return 0;
 }
 
+static const struct {
+    const char *name;
+    size_t off;
+} prio_keys[] = {
+    {"health", offsetof(fo_prio_t, health)},
+    {"control", offsetof(fo_prio_t, control)},
+    {"redundancy", offsetof(fo_prio_t, redundancy)},
+    {"iogw", offsetof(fo_prio_t, iogw)},
+    {"faultd", offsetof(fo_prio_t, faultd)},
+};
+
+/* prio_<process> = 0..255. Returns 1 if set, 0 if not a prio_ key, -1 if
+ * the value is malformed. */
+static int set_prio(const char *key, const char *val, fo_prio_t *p)
+{
+    if (strncmp(key, "prio_", 5) != 0)
+        return 0;
+    for (size_t i = 0; i < sizeof prio_keys / sizeof prio_keys[0]; i++)
+        if (strcmp(key + 5, prio_keys[i].name) == 0) {
+            char *end;
+            long n = strtol(val, &end, 10);
+            if (end == val || *end || n < 0 || n > 255)
+                return -1;
+            *(int *)((char *)p + prio_keys[i].off) = (int)n;
+            return 1;
+        }
+    return 0;
+}
+
+int fo_nodecfg_prio(const fo_nodecfg_t *cfg, const char *proc)
+{
+    for (size_t i = 0; i < sizeof prio_keys / sizeof prio_keys[0]; i++)
+        if (strcmp(proc, prio_keys[i].name) == 0)
+            return *(const int *)((const char *)&cfg->prio + prio_keys[i].off);
+    return 0;
+}
+
 int fo_nodecfg_load(const char *path, fo_nodecfg_t *cfg, char *err, size_t err_cap)
 {
     FILE *f = fopen(path, "r");
@@ -57,6 +94,9 @@ int fo_nodecfg_load(const char *path, fo_nodecfg_t *cfg, char *err, size_t err_c
 
     memset(cfg, 0, sizeof *cfg);
     fo_timing_defaults(&cfg->timing);
+    /* docs/02, "Node processes": health highest, faultd lowest. */
+    cfg->prio = (fo_prio_t){
+        .health = 50, .control = 45, .redundancy = 40, .iogw = 40, .faultd = 10};
     copy(cfg->state_dir, sizeof cfg->state_dir, "/tmp");
     cfg->port_heartbeat = FO_PORT_HEARTBEAT;
     cfg->port_plant_in = FO_PORT_PLANT_IN;
@@ -108,7 +148,10 @@ int fo_nodecfg_load(const char *path, fo_nodecfg_t *cfg, char *err, size_t err_c
             cfg->port_monitor = (uint16_t)n;
         else if (strcmp(key, "port_events") == 0)
             cfg->port_events = (uint16_t)n;
-        else if (!set_u32(key, val, &cfg->timing))
+        else if (strncmp(key, "prio_", 5) == 0) {
+            if (set_prio(key, val, &cfg->prio) != 1)
+                goto bad;
+        } else if (!set_u32(key, val, &cfg->timing))
             goto bad;
     }
     fclose(f);

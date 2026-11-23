@@ -18,9 +18,8 @@ int fo_udp_send(int fd, const char *ip, uint16_t port, const void *buf, size_t l
 ssize_t fo_udp_recv(int fd, void *buf, size_t cap, char *from_ip, size_t ip_cap,
                     uint16_t *from_port);
 
-/* Start a child process; returns its pid or -1. */
-pid_t fo_spawn(const char *path, char *const argv[]);
-/* Returns the pid of an exited child (reaped), 0 if none, -1 if no children. */
+/* Children are started by the glue's fo_spawn() (ipc.h), at their priority.
+ * Returns the pid of an exited child (reaped), 0 if none, -1 if no children. */
 pid_t fo_reap(void);
 
 #endif

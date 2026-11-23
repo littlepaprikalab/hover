@@ -105,7 +105,7 @@ The mockups (made before this spec) show nine steps. This spec has ten: step 8 (
 
 ## Limits used
 
-Measured in Linux local mode (Nov 22, 2026; the link-cut gap again on Nov 23), and on QNX 8.0 in QEMU (Nov 23: the M2 acceptance runs, 3 suites and 10 gauntlets in a row, all passed; the step a value comes from is in brackets). No limit needed loosening for QEMU.
+Measured in Linux local mode (Nov 22, 2026; the link-cut gap again on Nov 23), and on QNX 8.0 in QEMU (Nov 23: the M2 acceptance runs, 3 suites and 10 gauntlets in a row, all passed; the step a value comes from is in brackets). No limit needed loosening for QEMU. After the process priorities (docs/02) went in, 3 suites and 4 gauntlets ran on QNX (Nov 23). The 3 suites and 3 gauntlets passed, with values inside the ranges below (detected takeover 75.2–92.9 ms, restart 25–27 ms, planned gap 72.1–79.2 ms in gauntlets and 81.8–100.0 ms in suites, link-cut gap 20.2–20.6 ms). One gauntlet failed at step 7 on timing ("A late takeover" below).
 
 | Limit | Value | Measured, local | Measured, QNX in QEMU | Why |
 |---|---|---|---|---|
@@ -114,6 +114,12 @@ Measured in Linux local mode (Nov 22, 2026; the link-cut gap again on Nov 23), a
 | `command_gap_ms` (link cut) | 40 ms (was 30) | 20.2–21.8 ms over 13 runs; 30.7 and 33.5 ms in two more (Nov 23) | 20.3–21.9 ms over 10 gauntlets (step 9); 20.2–20.9 ms over 3 suites | Commands keep flowing; only jitter. The gap is whole 20 ms cycles plus jitter, so a single late command makes it up to 40 ms, and 30 ms left about 10 ms of headroom. Two of 15 local runs failed on one late arrival: 30.7 ms in a plain `make e2e`, and 33.5 ms with a browser redrawing on the same 4-core host (before the dashboard was throttled to 10 redraws a second); in the second, the rig's own plant loop also stalled for 42 ms. In local mode the rig and both nodes share the host and none is real-time scheduled, so host load shows up here whichever side is late. Two more runs after the change: 20.2 and 22.4 ms. At 40 ms one late command passes and a missed one sits right at the limit. Split brain is caught by the step's other checks (no takeover for 2 s, epoch unchanged), not by this one |
 | `restart_ms` | 150 ms | — | 24–26 ms over 13 runs (gauntlet step 2, suite `control_hang`) | `ms_to_checkin` of the restarted control: spawn plus its first cycle |
 | `altitude_dev_m` | 0.5 m (0.1 m where a step says so) | — | at most 0.076 m (gauntlet step 2, the control hang); 0.019–0.021 m for a missed deadline; 0.004–0.008 m with the standby frozen | The dip while the primary's control is restarted is the largest; handovers cost less |
+
+### A late takeover (gauntlet, Nov 23, QNX)
+
+In `20261123T092926Z-gauntlet`, step 7 failed: Node A took over at its **fourth** missed heartbeat, not the third (`peer_misses=4`; the check asks for 3). The takeover itself was correct and its `takeover_ms` was 96 ms, under the 100 ms limit. The cause is the plant witness (docs/02, condition 2), not the priorities change. The plant stamps an accepted command at its own 20 ms cycle, and the cycle that accepted B's last command ran 0.7 ms after the freeze. Its next two sensor packets reported ages of 19 and 39 ms, so only the third (59.6 ms after the freeze) passed `witness_quiet_ms` (> 40). That came 4.2 ms after A's third-miss tick (55.4 ms), so A waited one more cycle.
+
+Over the 35 detected takeovers in the QNX records so far, the first "quiet" report arrived between 2.8 and 34.3 ms before the third-miss tick, and 4.2 ms after it in this run. The closest earlier call was +2.8 ms, in a suite before the priorities change. Where the freeze falls in the cycle decides it. This contradicts docs/02 ("Why condition 2 exists"), which says the reported age passes `witness_quiet_ms` before the standby has counted `takeover_misses` missed heartbeats. Raised with the owner; no limit and no logic changed.
 
 ## Suite reset between scenarios
 
