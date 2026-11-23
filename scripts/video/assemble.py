@@ -491,7 +491,8 @@ def main() -> None:
         help="x264 quality for the parts; the final pass uses crf+2 (default %(default)s)",
     )
     args = ap.parse_args()
-    out = Path(args.out)
+    # Absolute: ffmpeg reads the paths in a concat list relative to the list's own folder.
+    out = Path(args.out).resolve()
     edit = Edit(out, args.crf)
     edit.build()
     (out / "edit.json").write_text(
