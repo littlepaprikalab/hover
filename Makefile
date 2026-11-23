@@ -12,6 +12,7 @@ rig-test:
 
 lint:
 	cd rig && ruff check . && ruff format --check .
+	cd rig && ruff check --config pyproject.toml ../scripts/video && ruff format --config pyproject.toml --check ../scripts/video
 
 # Full suite, gauntlet and baseline demo against two local (Linux) nodes. About 3 minutes.
 e2e:

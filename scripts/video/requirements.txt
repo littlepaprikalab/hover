@@ -1,0 +1,4 @@
+# For record.py (scripts/video/README.md). assemble.py and narration.py need only ffmpeg.
+playwright==1.56.0
+PyYAML==6.0.3
+websockets==13.1

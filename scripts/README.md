@@ -12,5 +12,6 @@ Host scripts for the Google Cloud VM `qnx-dev` (docs/06-environment.md).
 | `install_fo_link.sh [user]` | (root) install `fo-link.sh` as root-owned `/usr/local/sbin/fo-link` and a sudoers rule allowing only it; rerun after changing `fo-link.sh` |
 | `check_env.sh` | M0 acceptance: PASS or FAIL for every environment item (docs/07) |
 | `envcheck/udpcheck.c` | hello-world and UDP tool for `check_env.sh` (the QNX image has no `nc`) |
+| `video/` | record the demo video from the running rig and cut it to the narration (`video/README.md`) |
 
 Freezing and resuming a node is `SIGSTOP`/`SIGCONT` to the PID in `qemu.pid`; the rig does it itself (`rig/rig/hosts.py`).
