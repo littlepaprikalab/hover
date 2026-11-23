@@ -62,6 +62,15 @@ Use QNX channels and connections located by name (`name_attach()` / `name_open()
 
 The UDP sockets belong to iogw (plant), redundancy (peer heartbeat, rig monitor) and faultd (fault port).
 
+Implementation notes (from the Linux build, which the QNX glue must match):
+
+- Every process talks through one glue interface (`node/common/ipc.h`): a named channel with a periodic timer, readable-socket notifications, pulses and send/receive/reply. `node/posix/` implements it for local testing; `node/qnx/` implements it with native QNX channels, pulses, timers and `MsgSend`/`MsgReceive`/`MsgReply`.
+- Connections are opened lazily and reopened after an error, because the process at the other end may be restarting.
+- A message call (control or redundancy to iogw) must not stall the caller's cycle if iogw is hung: the Linux glue times out after 10 ms; the QNX glue needs an equivalent bound.
+- iogw stops forwarding commands if redundancy has not refreshed the output gate within `health_fresh_ms`, so a dead or hung redundancy process cannot leave output enabled.
+- When health restarts redundancy, or recovers the node, the new redundancy process is started with `--rejoin` and never claims initial primary; after a soft reset it starts without it.
+- Crash-loop flags live in the node's `state_dir` (default `/tmp`) as `hover-<node>-crashloop-<process>`; faultd writes them and every monitored process checks its own at startup.
+
 ## Health-gated watchdog
 
 Redundancy sends a heartbeat every cycle **only if** it received a `HEALTH` pulse within `health_fresh_ms` and that pulse says OK, DEGRADED or YIELD. Health reports DEGRADED while a restart is in progress or after recent deadline misses, and YIELD from the moment it decides to hand over until the node is recovered; a yielding or halted node therefore keeps sending heartbeats (role YIELDING or HALTED), so the peer knows it is alive but not eligible. So:
