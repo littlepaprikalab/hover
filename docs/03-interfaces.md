@@ -135,7 +135,7 @@ Request:
 
 Reply (to the sender's address): `{"id": "f-0007", "ok": true, "error": null}`.
 
-The crash-loop flag must survive the process restart, so faultd keeps it in a file under `/tmp` (or another RAM-backed path, verify on QNX 8.0) that `control` checks at startup.
+The crash-loop flag must survive the process restart, so faultd keeps it in a file in the node's `state_dir` that `control` checks at startup: `/dev/shmem` (RAM-backed) on the QEMU nodes, `/tmp` by default and in Linux local mode.
 
 Faults the rig applies on the host, not through faultd:
 

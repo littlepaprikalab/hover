@@ -69,7 +69,7 @@ Implementation notes (from the Linux build, which the QNX glue must match):
 - A message call (control or redundancy to iogw) must not stall the caller's cycle if iogw is hung: the Linux glue times out after 10 ms; the QNX glue needs an equivalent bound.
 - iogw stops forwarding commands if redundancy has not refreshed the output gate within `health_fresh_ms`, so a dead or hung redundancy process cannot leave output enabled.
 - When health restarts redundancy, or recovers the node, the new redundancy process is started with `--rejoin` and never claims initial primary; after a soft reset it starts without it.
-- Crash-loop flags live in the node's `state_dir` (default `/tmp`) as `hover-<node>-crashloop-<process>`; faultd writes them and every monitored process checks its own at startup.
+- Crash-loop flags live in the node's `state_dir` (default `/tmp`; `/dev/shmem` on the QEMU nodes, because `/tmp` is on disk there) as `hover-<node>-crashloop-<process>`; faultd writes them and every monitored process checks its own at startup.
 
 ## Health-gated watchdog
 

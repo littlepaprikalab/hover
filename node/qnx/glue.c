@@ -17,12 +17,12 @@
  * Checked against the QNX SDP 8.0 C Library Reference (qnx.com/developers/
  * docs/8.0): name_attach, name_open, MsgSendPulse, MsgSend, MsgReply,
  * MsgError, _msg_info, TimerTimeout, timer_create, ionotify,
- * MsgRegisterEvent; and "Conforming to standards" for _QNX_SOURCE.
- * Anything not confirmed there is marked TODO(verify-qnx).
+ * MsgRegisterEvent, sigevent; and "Conforming to standards" for _QNX_SOURCE.
  *
- * Not compiled in the Linux sandbox: the first qcc build on the VM is the
- * real check. Compare its behaviour with node/posix/glue.c, which the
- * end-to-end tests exercise.
+ * Built with qcc (SDP 8.0.0, gcc_ntox86_64) and run on QNX 8.0 in QEMU since
+ * Nov 23, 2026. What the reference left open was settled on the running
+ * nodes (docs/06, "First QNX build"). node/posix/glue.c implements the same
+ * interface for Linux local mode.
  */
 #include <errno.h>
 #include <signal.h>
@@ -49,7 +49,7 @@
 _Static_assert(PULSE_CODE(FO_CODE_SOFT_RESET) <= _PULSE_CODE_MAXAVAIL,
                "fo_code values must fit the application pulse range");
 /* Our message types sit above the reserved system range 0.._IO_MAX. */
-_Static_assert(FO_MSG_GET_INPUT > _IO_MAX, "message types must be above _IO_MAX");
+_Static_assert((int)FO_MSG_GET_INPUT > (int)_IO_MAX, "message types must be above _IO_MAX");
 
 struct fd_slot {
     int fd;
@@ -90,9 +90,10 @@ fo_loop_t *fo_loop_open(char node, const char *name)
     channel_name(node, name, path, sizeof path);
     /* NULL dispatch: name_attach() creates the channel, with
      * _NTO_CHF_DISCONNECT, _NTO_CHF_UNBLOCK and _NTO_CHF_COID_DISCONNECT, so
-     * fo_loop_wait() handles the resulting pulses.
-     * TODO(verify-qnx): a public channel needs PROCMGR_AID_PUBLIC_CHANNEL;
-     * check that the node processes have it on the QEMU image (root does). */
+     * fo_loop_wait() handles the resulting pulses. The channel is public, which
+     * needs PROCMGR_AID_PUBLIC_CHANNEL; sys/procmgr.h allows it to root and
+     * non-root by default. Verified on the QEMU image: every process attaches
+     * and appears in /dev/name/local. */
     l->attach = name_attach(NULL, path, 0);
     if (!l->attach) {
         fprintf(stderr, "name_attach(%s): %s\n", path, strerror(errno));
@@ -160,11 +161,10 @@ int fo_loop_add_fd(fo_loop_t *l, int fd, int code)
     s->ready = 0;
     SIGEV_PULSE_INIT(&s->ev, l->self_coid, SIGEV_PULSE_PRIO_INHERIT, PULSE_CODE(code), fd);
     /* QNX 8.0: an event delivered by a server must be registered first,
-     * against the fd passed to ionotify(). Updateable, so io-sock may set
-     * the condition bits in the value (we identify the fd by its code).
-     * TODO(verify-qnx): confirm io-sock needs SIGEV_MAKE_UPDATEABLE, or
-     * works without it. */
-    SIGEV_MAKE_UPDATEABLE(&s->ev);
+     * against the fd passed to ionotify(). Not updateable: the fd is told by
+     * the pulse code, so io-sock has nothing to fill in. Verified on the QEMU
+     * image: io-sock delivers these pulses, with the value unchanged, with or
+     * without SIGEV_MAKE_UPDATEABLE. */
     if (MsgRegisterEvent(&s->ev, fd) == -1) {
         fprintf(stderr, "MsgRegisterEvent(fd %d): %s\n", fd, strerror(errno));
         return -1;
@@ -205,19 +205,15 @@ int fo_loop_wait(fo_loop_t *l, fo_input_t *in)
                 continue; /* other kernel pulses (unblock, coid death): we reply at once anyway */
             in->kind = FO_IN_PULSE;
             in->code = msg.pulse.code - _PULSE_CODE_MINAVAIL;
-            /* TODO(verify-qnx): struct _pulse's value member is a union sigval. */
+            /* struct _pulse's value is a union sigval (sys/neutrino.h). */
             in->value = (int32_t)msg.pulse.value.sival_int;
             return 0;
         }
         if (msg.type <= _IO_MAX) {
-            /* A system message. name_open() may send _IO_CONNECT, which must
-             * be answered EOK; refuse anything else.
-             * TODO(verify-qnx): whether 8.0's name_open() sends _IO_CONNECT
-             * to a local name (the 8.0 example only refuses system messages). */
-            if (msg.type == _IO_CONNECT)
-                MsgReply(rcvid, EOK, NULL, 0);
-            else
-                MsgError(rcvid, ENOSYS);
+            /* A system message: refuse it, as the name_attach() example does.
+             * name_open() of a local name sends none (checked on the QEMU
+             * image: no system message over two full suites of opens). */
+            MsgError(rcvid, ENOSYS);
             continue;
         }
         size_t len = info.msglen > 0 ? (size_t)info.msglen : 0;
