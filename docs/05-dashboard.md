@@ -35,6 +35,12 @@ Top to bottom:
    - **Handover close-up:** one button per handover so far ("step 3 · A to B, planned · 23 ms"); a generated sentence; the cycle grid for the selected handover.
 4. Right column, **Gauntlet:** progress bar of ten segments; the ten steps, each with number, name, target tag ("primary · B"), expected outcome, and result chip. The running step is outlined and expanded with its live checks. Buttons: "Pause after this step", "Stop and reset". A note: a failed check stops the run and keeps the drone flying.
 
+### Readiness and where the buttons are (as built)
+
+A status chip says in words whether a run can start: "Ready to run", "Running · step 3 of 10", "Resetting both nodes", "Paused after step 2 of 10", "Ready · Node B frozen; a run's reset resumes it", "Not ready · Node B silent", or "Not connected". It has a glyph as well as a colour. A second, dashed chip shows while the rig runs with overridden limits ("Limits overridden: takeover_ms = 10"), so a forced-failure run is visibly armed. Both appear at the top of the Gauntlet / Test suite panel and of the Console's "Inject a fault" panel.
+
+On the Gauntlet / Test suite panel the buttons (Run, Pause after this step / Continue, Stop and reset, Download run record) sit right under the chip, above the ten steps. Below the steps they were off-screen on a normal window. On the Console they stay after "What should happen", as in the mockup, because you read the checklist before you run.
+
 ### Test suite view
 
 The same screen with the switch on "Test suite": one row per suite scenario (numbered, with its ladder level and its key measurement once it passes), the running or failed scenario expanded with its checks, and "Run the test suite". Each scenario flies from its own reset, so the timeline shows the scenario under way (or the last one) and the handover close-up names handovers by scenario.

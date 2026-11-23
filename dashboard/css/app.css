@@ -822,3 +822,34 @@ body.stale .screen { filter: grayscale(0.7); opacity: 0.55; transition: opacity 
   .step-checks { padding-left: 0; }
   .step-why { margin-left: 0; }
 }
+
+/* ----- readiness: one chip says whether a run can start --------------------------------- */
+
+.ready-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.status-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px 4px 6px;
+  border: var(--bw) solid var(--line);
+  border-radius: var(--pill);
+  background: var(--strip);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  transition: background-color 300ms ease, color 300ms ease;
+}
+.status-mark {
+  width: 24px; height: 24px; flex: 0 0 24px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card);
+  font-size: 12px;
+  line-height: 1;
+}
+.status-chip.ok { background: var(--ok); color: var(--ok-ink); border-color: var(--ok); }
+.status-chip.ok .status-mark { background: var(--ok-ink); color: var(--ok); }
+.status-chip.busy { background: var(--alert-tint); color: var(--alert-text); border-color: var(--alert); }
+.status-chip.busy .status-mark { background: var(--alert); color: var(--alert-ink); }
+.status-chip.alert { background: var(--alert); color: var(--alert-ink); border-color: var(--alert); }
+.status-chip.alert .status-mark { background: var(--alert-ink); color: var(--alert); }
+.status-chip.override { padding-left: 14px; border-style: dashed; border-color: var(--alert); background: var(--card); color: var(--alert-text); }
