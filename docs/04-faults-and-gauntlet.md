@@ -129,7 +129,7 @@ The gauntlet runs the same reset once before step 1 (`reset_first`, default true
 2. Wait until both nodes send heartbeats (a node that was just started needs a moment).
 3. Reset the plant (altitude 10.0 m, speed 0, epoch 0, no owner) and **hold** it: no sensor packets, commands ignored.
 4. `soft_reset` both nodes, wait for the `boot` event from each, then release the plant. Node A's boot listen ends after that, so it finds the plant unowned at epoch 0 and becomes primary at epoch 1; B becomes standby.
-5. Wait until heartbeats **sent after the reboot** show A PRIMARY and B STANDBY, both healthy, and the drone is flying under A. (Heartbeats from the old processes stay fresh for up to `hb_fresh_ms`; counting them would end the reset before the new processes are up.)
+5. Wait until heartbeats **sent after the reboot** show A PRIMARY and B STANDBY, both healthy, and a plant report **received after the reset began** shows the drone flying under A. (Heartbeats from the old processes stay fresh for up to `hb_fresh_ms`, and the held plant sends no reports, so its last one still shows the old A flying; counting either would end the reset before the new processes are up.)
 6. `restore_link`; wait until A no longer reports `no_standby` and B no longer reports `peer_link_lost`.
 7. Settle (`settle_s`), then start the scenario.
 

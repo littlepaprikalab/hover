@@ -215,3 +215,11 @@ def test_altitude_deviation_fails_early_and_otherwise_passes_at_the_end() -> Non
     c = ck.build(MetricSpec("altitude_dev_m", 0.1), ctx(), 10.0)
     c.on_obs(plant(40, 9.85))
     assert c.state == ck.FAILED and c.measured > 0.14
+
+
+def test_flying_under_counts_only_plant_reports_since() -> None:
+    # A reset holds the plant quiet, so its last report predates the reset (runner._reset).
+    v = view_with(plant(0, 10.0))
+    assert v.flying_under("A") and v.flying_under("A", since=at(0))
+    assert not v.flying_under("A", since=at(1))
+    assert not v.flying_under("B")

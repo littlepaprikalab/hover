@@ -214,8 +214,10 @@ class Runner:
             sys.plant.release()
 
         # Only heartbeats from the new processes count: the old ones stay fresh for a moment.
+        # Likewise the plant: it sent nothing while held, so its last report shows the drone
+        # flying under the old processes.
         def rebooted(now: int) -> bool:
-            return self.requires_hold(START, now, since=t) and view.flying_under("A")
+            return self.requires_hold(START, now, since=t) and view.flying_under("A", since=t)
 
         if not await self._wait(rebooted, timeout):
             found = view.describe(self.now())
