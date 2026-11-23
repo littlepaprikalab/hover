@@ -83,3 +83,4 @@ The coding session may run on a machine without QNX. So:
 - Builds for QNX (`make -C node`) and Linux (`make -C node HOST=linux`) without warnings.
 - Logic tests and rig tests pass.
 - If behaviour changed, the matching doc in `docs/` is updated in the same commit.
+- If the architecture explainer changed (`docs/architecture.html` or `docs/diagrams/*.svg`), `docs/architecture.pdf` is exported again with `scripts/export_architecture_pdf.py` and committed with it. `make test` fails until it is.

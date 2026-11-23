@@ -12,6 +12,8 @@ Architecture diagrams for the README and the submission (docs/08). Each is a han
 
 There is no generator: these SVG files are the source, so edit them directly. Each file carries its own copy of the colours and styles, so a palette change is the same edit in all five.
 
+The architecture explainer, [`../architecture.html`](../architecture.html), shows them, and [`../architecture.pdf`](../architecture.pdf) is exported from it. After changing a diagram or the page, run `scripts/export_architecture_pdf.py` and commit the new PDF with the change; `make test` fails until you do.
+
 They are drawn from docs/02–04 and the code at commit `ccd6c2f`. When a change to the design alters what one shows, update it in the same commit, as for the docs. An SVG shown as an image cannot load web fonts, so the text falls back to system faces; keep labels short enough to fit with a wider fallback font.
 
 ![Deployment](deployment.svg)
