@@ -29,6 +29,7 @@ Entry for the QNX Global Hackathon 2026 (Devpost). Category: **Robotics & Medica
 
 ```
 CLAUDE.md
+Makefile                  `make test`: Linux unit tests, rig tests and lint in one command
 README.md                 judge-facing; written in milestone M4 (see docs/08)
 LICENSE                   MIT, unless the owner says otherwise
 docs/                     these specs
@@ -38,6 +39,7 @@ node/                     C11 code that runs on QNX
   qnx/                    QNX glue: channels, pulses, timers, spawn, HAM
   posix/                  Linux glue for local testing only (see "Testing without QNX")
   control/ health/ redundancy/ iogw/ faultd/   one directory per process
+  tests/                  unit tests for common/ and logic/, run on Linux
   Makefile                builds with qcc for x86_64 QNX 8.0; `make HOST=linux` for local
 target/                   QNX image additions, startup script, node-a.conf, node-b.conf
 rig/                      Python 3.11+ test rig
