@@ -16,7 +16,7 @@ from typing import Any
 from rig import checks as ck
 from rig.obs import EventObs, Obs, PlantObs
 from rig.protocol import HeartbeatFlag, Role
-from rig.records import Recorder, write_results
+from rig.records import Recorder, repo_path, write_results
 from rig.scenario import Scenario, Script, Step
 from rig.system import System
 from rig.view import NODES
@@ -45,7 +45,7 @@ class Runner:
         self.results: dict[str, Any] = {
             "script": script.name,
             "mode": script.mode,
-            "path": str(script.path) if script.path else None,
+            "path": repo_path(script.path),
             "target": target,
             "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "state": "pending",
@@ -389,21 +389,36 @@ class Runner:
                 ok = ok and passed
                 if not passed and self.script.stop_on_failure:
                     break
-            if self.script.reset_after and not (self.script.mode == "gauntlet" and not ok):
+            final_reset = self.script.reset_after and not (
+                self.script.mode == "gauntlet" and not ok
+            )
+            if final_reset:
                 if err := await self.reset():
                     self.results["message"] = f"final reset failed: {err}"
+            # Stopped on a failure, with nothing reset: the drone keeps flying (docs/04).
+            stopped_on_failure = (
+                not ok
+                and self.script.stop_on_failure
+                and not self.stop_requested
+                and not final_reset
+            )
             ok = ok and all(sc["state"] == "passed" for sc in self.results["scenarios"])
             self.results["state"] = "passed" if ok else "failed"
             if self.stop_requested:
                 self.results["state"] = "stopped"
             hub.rig_event(self.now(), "run_finished", state=self.results["state"])
+            if stopped_on_failure and recorder and self.system.rig.record_after_failure_s > 0:
+                # The verdict is out; keep recording what the nodes do next, then write it all.
+                self._update()
+                await asyncio.sleep(self.system.rig.record_after_failure_s)
         except asyncio.CancelledError:
-            for sc in self.results["scenarios"]:
-                for st in [sc, *sc["steps"]]:
-                    if st["state"] == "running":
-                        st["state"], st["message"] = "failed", "stopped by request"
-            self.results["state"] = "stopped"
-            hub.rig_event(self.now(), "run_finished", state="stopped")
+            if self.results["state"] == "running":  # cancelled before the verdict
+                for sc in self.results["scenarios"]:
+                    for st in [sc, *sc["steps"]]:
+                        if st["state"] == "running":
+                            st["state"], st["message"] = "failed", "stopped by request"
+                self.results["state"] = "stopped"
+                hub.rig_event(self.now(), "run_finished", state="stopped")
             raise
         finally:
             if self.results["state"] == "running":

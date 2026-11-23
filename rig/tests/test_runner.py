@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from pathlib import Path
 from typing import Any
 
@@ -224,3 +225,105 @@ def test_stop_cancels_the_run_and_marks_it_stopped(tmp_path: Path) -> None:
     assert step["state"] == "failed" and step["message"] == "stopped by request"
     assert ops(system, "freeze_node") == 0
     assert json.loads((tmp_path / "results.json").read_text())["state"] == "stopped"
+
+
+def failing_at_the_takeover() -> dict:
+    """Step 2 fails 10 ms in; the fake standby takes over 60 ms in, after the verdict."""
+    script = json.loads(json.dumps(SCRIPT))
+    script["steps"][1]["expect"] = [{"metric": "takeover_ms", "max": 10}]
+    return script
+
+
+def test_a_gauntlet_stopped_on_failure_keeps_recording_what_followed(tmp_path: Path) -> None:
+    seen: list[str] = []
+
+    async def go() -> tuple[dict, float]:
+        system = FakeSystem()
+        system.start()
+        try:
+            runner = Runner(
+                system,  # type: ignore[arg-type]
+                parse(failing_at_the_takeover()),
+                "fake",
+                tmp_path,
+                lambda r: seen.append(r["state"]),
+            )
+            t = time.monotonic()
+            results = await runner.run()
+            return results, time.monotonic() - t
+        finally:
+            system.close()
+
+    results, took = asyncio.run(go())
+    assert results["state"] == "failed"
+    assert seen.count("failed") >= 2  # announced at the verdict, and again once written
+    events = [json.loads(line) for line in (tmp_path / "events.jsonl").open()]
+    failed = next(e["rx_ns"] for e in events if e["type"] == "step_failed")
+    after = [e["type"] for e in events if e["rx_ns"] > failed]
+    assert "takeover" in after  # what the standby did after the check failed is on record
+    assert [e["type"] for e in events].count("run_finished") == 1
+    assert took >= 0.3
+    assert json.loads((tmp_path / "results.json").read_text())["state"] == "failed"
+
+
+def test_cancelling_while_recording_after_a_failure_keeps_the_verdict(tmp_path: Path) -> None:
+    async def go() -> dict:
+        system = FakeSystem()
+        system.start()
+        try:
+            runner = Runner(system, parse(failing_at_the_takeover()), "fake", tmp_path)  # type: ignore[arg-type]
+            task = asyncio.create_task(runner.run())
+            while runner.results["state"] != "failed":
+                await asyncio.sleep(0.01)
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            return runner.results
+        finally:
+            system.close()
+
+    results = asyncio.run(go())
+    assert results["state"] == "failed"
+    assert json.loads((tmp_path / "results.json").read_text())["state"] == "failed"
+
+
+def test_records_name_the_script_relative_to_the_repository() -> None:
+    from rig.records import ROOT
+    from rig.scenario import load
+
+    script = load(ROOT / "rig" / "scenarios" / "gauntlet.yaml")
+    runner = Runner(FakeSystem(), script, "fake")  # type: ignore[arg-type]
+    assert runner.results["path"] == "rig/scenarios/gauntlet.yaml"
+
+
+def test_summary_says_a_failure_once_and_marks_unchecked_checks() -> None:
+    from rig.records import summary_markdown
+
+    message = "takeover_ms ≤ 10: no command under a new epoch within 10 ms"
+    step = {
+        "id": 7,
+        "name": "Primary goes silent",
+        "state": "failed",
+        "message": message,
+        "checks": [
+            {"text": "takeover on A", "state": "pending", "measured": None, "message": ""},
+            {
+                "text": "takeover_ms ≤ 10",
+                "state": "failed",
+                "measured": None,
+                "message": "no command under a new epoch within 10 ms",
+            },
+        ],
+    }
+    results = {
+        "script": "gauntlet",
+        "state": "failed",
+        "started_utc": "2026-11-23T09:10:03Z",
+        "target": "qemu",
+        "path": "rig/scenarios/gauntlet.yaml",
+        "mode": "gauntlet",
+        "scenarios": [{"id": "gauntlet", "name": "", "steps": [step]}],
+    }
+    row = next(line for line in summary_markdown(results).splitlines() if line.startswith("| 7 "))
+    assert row.count("no command under a new epoch within 10 ms") == 1
+    assert "· takeover on A (not checked)" in row

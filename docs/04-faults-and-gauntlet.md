@@ -5,7 +5,7 @@
 | Mode | What it does | On a failed check | Purpose |
 |---|---|---|---|
 | **Suite** | Runs each scenario on its own, resetting between them | Records the failure, continues with the next scenario | Correctness evidence: a full pass/fail table |
-| **Gauntlet** | Ten steps in one continuous flight, no resets | **Stops.** Injects nothing more, does not reset, keeps flying, saves the last 10 s of data | The demo, and proof that recovery leaves the system fit for the next failure |
+| **Gauntlet** | Ten steps in one continuous flight, no resets | **Stops.** Injects nothing more, does not reset, keeps flying, and keeps recording for `record_after_failure_s` (5 s) after the verdict, so the record shows what the nodes did next | The demo, and proof that recovery leaves the system fit for the next failure |
 
 Both read a YAML script from `rig/scenarios/` and run from the command line (`python -m rig run scenarios/gauntlet.yaml`) or from the dashboard. Same engine, same results format.
 
@@ -144,7 +144,7 @@ Every run writes `runs/<UTC timestamp>-<script name>/`:
 
 `events.jsonl` also holds the rig's own events, with `"node": "rig"`: `run_started`, `run_finished`, `reset_started`, `reset_done`, `step_started`, `step_passed`, `step_failed`, `inject` (every fault, with its target), `plant_reset`, `plant_crashed`, and `run_paused` / `run_resumed` (the dashboard's "Pause after this step").
 
-A run's `state` in `results.json` is `passed`, `failed`, or `stopped` when the dashboard's "Stop and reset" ended it. Expectations can name them: `{event: plant_crashed, node: rig, within_ms: 3000}`.
+A run's `state` in `results.json` is `passed`, `failed`, or `stopped` when the dashboard's "Stop and reset" ended it. A run that stops on a failure announces its verdict (`run_finished`) at once and writes `results.json` and `summary.md` once the extra recording ends. `results.json` and `summary.md` name the script by its path in the repository (`rig/scenarios/gauntlet.yaml`). In `summary.md`, a failed step's checks that never ran are marked "(not checked)". Expectations can name them: `{event: plant_crashed, node: rig, within_ms: 3000}`.
 
 ## Running
 

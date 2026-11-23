@@ -77,6 +77,7 @@ def normalize_origin(origin: str) -> str:
 
 
 NEXT_THING = {"step_started", "reset_started", "run_paused"}  # where a step's story ends
+FINAL = {"passed", "failed", "stopped"}  # a run's verdict
 
 
 def _ms(ns: int) -> int:
@@ -405,9 +406,19 @@ class DashboardServer:
         if to:
             broadcast(to, json.dumps(msg, separators=(",", ":")))
 
+    def finishing(self) -> bool:
+        """The run has its verdict but is still recording what followed (record_after_failure_s)."""
+        return self.runner is not None and bool(self.results) and self.results["state"] in FINAL
+
+    def record_url(self) -> str | None:
+        """The run record's download, once its files are all written."""
+        return f"/runs/{self.run_dir.name}.zip" if self.run_dir and self.runner is None else None
+
     def status(self) -> str:
         if self.reset_task and not self.reset_task.done():
             return "resetting"
+        if self.results and self.results["state"] in FINAL:
+            return str(self.results["state"])  # decided, even while the record is finishing
         if self.runner is not None:
             return "paused" if self.results and self.results.get("paused") else "running"
         if self.results:
@@ -434,7 +445,9 @@ class DashboardServer:
             checks_passed=sum(c["state"] == "passed" for c in checks),
             checks_failed=sum(c["state"] == "failed" for c in checks),
             checks_total=sum(len(self._step_spec(sc["id"], st["id"]) or ()) for sc, st in steps),
-            record_url=f"/runs/{self.run_dir.name}.zip" if self.run_dir else None,
+            run_id=self.run_dir.name if self.run_dir else None,
+            record_url=self.record_url(),
+            finishing=self.finishing(),
             flight_start_ns=self.flight.start_ns if self.flight else None,
         )
         return info
@@ -491,7 +504,9 @@ class DashboardServer:
         return {
             "type": "run_update",
             **{k: r.get(k) for k in keys},
-            "record_url": f"/runs/{self.run_dir.name}.zip" if self.run_dir else None,
+            "run_id": self.run_dir.name if self.run_dir else None,
+            "record_url": self.record_url(),
+            "finishing": self.finishing(),
             "scenarios": scenarios,
         }
 
@@ -534,6 +549,8 @@ class DashboardServer:
         return apply_limits(load(self.scripts_dir / f"{name}.yaml"), self.limits)
 
     def busy(self) -> str | None:
+        if self.finishing():
+            return "The last run is still recording what followed its failure. Ready in a moment."
         if self.runner is not None:
             return "A run is in progress. Stop it first."
         if self.reset_task and not self.reset_task.done():

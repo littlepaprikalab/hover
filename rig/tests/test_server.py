@@ -269,7 +269,13 @@ def test_forced_failure_stops_the_gauntlet_and_offers_the_record(tmp_path: Path)
             assert "took command at +" in "".join(
                 x[0] for x in told["scenarios"][0]["steps"][1]["story"]
             )
-            status, headers, data = await http_get(server.port, done["record_url"])
+            # While the rig keeps recording after the failure, the record is not offered yet.
+            assert done["record_url"] is None or not done["finishing"]
+            busy = await b.wait("snapshot", lambda m: m["run"].get("finishing"))
+            assert busy["run"]["status"] == "failed" and busy["run"]["record_url"] is None
+            written = await b.wait("run_update", lambda m: m["record_url"])
+            assert written["run_id"] == done["run_id"] and not written["finishing"]
+            status, headers, data = await http_get(server.port, written["record_url"])
             assert status == 200 and headers["Content-Type"] == "application/zip"
             names = zipfile.ZipFile(io.BytesIO(data)).namelist()
             assert any(n.endswith("/results.json") for n in names)
