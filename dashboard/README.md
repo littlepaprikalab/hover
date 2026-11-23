@@ -17,6 +17,7 @@ The dashboard only displays and sends commands. Every pass/fail, measurement and
 | `css/app.css` | Layout and components, using only the tokens; motion off under `prefers-reduced-motion` |
 | `js/store.js` | The WebSocket (retries every 2 s) and everything the rig has sent |
 | `js/console.js` | Console screen: status line, system row, how did it go, cycle grid, event log, inject panel |
+| `js/scenarios.js` | Scenarios screen (`#scenarios/gauntlet`, `#scenarios/suite`): flight timeline, totals, handover close-up, steps with live checks, pause, stop |
 | `js/grid.js` | The cycle grid, from a `cycle_record` |
 | `js/format.js` | Units, relative times, and how each event reads in the log |
 | `js/dom.js` | DOM helpers; text always goes in as text, never as HTML |

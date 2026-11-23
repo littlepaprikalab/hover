@@ -35,6 +35,12 @@ Top to bottom:
    - **Handover close-up:** one button per handover so far ("step 3 · A to B, planned · 23 ms"); a generated sentence; the cycle grid for the selected handover.
 4. Right column, **Gauntlet:** progress bar of ten segments; the ten steps, each with number, name, target tag ("primary · B"), expected outcome, and result chip. The running step is outlined and expanded with its live checks. Buttons: "Pause after this step", "Stop and reset". A note: a failed check stops the run and keeps the drone flying.
 
+### Test suite view
+
+The same screen with the switch on "Test suite": one row per suite scenario (numbered, with its ladder level and its key measurement once it passes), the running or failed scenario expanded with its checks, and "Run the test suite". Each scenario flies from its own reset, so the timeline shows the scenario under way (or the last one) and the handover close-up names handovers by scenario.
+
+As built (M3): the timeline's time scale covers the whole expected flight (what has been flown, plus the remaining steps at the pace of those done), so step markers do not pile up early in a run; steps not flown after a failure sit under "not flown: the run stopped". A failed gauntlet shows a banner saying where it stopped and that the drone is still flying. A check that failed on time before anything was measured shows "> limit".
+
 ## The cycle grid
 
 Built from `cycle_record` (docs/03). 11 columns, one per 20 ms cycle, labelled in ms from the fault (−60 to +140). Four rows, depending on the handover kind:

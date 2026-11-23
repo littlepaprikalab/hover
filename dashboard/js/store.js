@@ -28,8 +28,11 @@ export function subscribe(fn) {
   return () => listeners.delete(fn);
 }
 
-function changed() {
-  if (pending) return;
+// Screens redraw on each snapshot (10 times a second) and at once for discrete news (a run
+// update, a cycle record, a notice, the connection). Events and altitude samples wait for
+// the next snapshot: redrawing on every message would cost the host CPU the nodes need.
+function changed(urgent = true) {
+  if (!urgent || pending) return;
   pending = true;
   requestAnimationFrame(() => {
     pending = false;
@@ -68,12 +71,14 @@ function onMessage(m) {
       store.events.push(m.event);
       store.lastEventSeq += 1;
       if (store.events.length > MAX_EVENTS) store.events.splice(0, store.events.length - MAX_EVENTS);
-      break;
+      changed(false);
+      return;
     case "altitude":
       if (m.replace) store.alt = m.samples.slice();
       else store.alt.push(...m.samples);
       if (store.alt.length > MAX_ALT) store.alt.splice(0, store.alt.length - MAX_ALT);
-      break;
+      changed(false);
+      return;
     case "notice":
       notify(m.text, m.level);
       return;

@@ -1,6 +1,7 @@
 // Entry point: connect to the rig, route between screens, keep the header and banners current.
 
 import { mountConsole } from "./console.js";
+import { mountScenarios } from "./scenarios.js";
 import { h, list, setAttr, setClass, setText } from "./dom.js";
 import { connect, store, subscribe } from "./store.js";
 
@@ -146,7 +147,7 @@ function boot() {
   for (const el of document.querySelectorAll(".screen")) screens[el.dataset.screen] = el;
   setSkin(stored(SKIN_KEY) || SKINS[0].id);
   updaters.console = mountConsole(screens.console);
-  mountStub(screens.scenarios, "Scenarios", h("p", { text: "The gauntlet and test suite views are coming next." }));
+  updaters.scenarios = mountScenarios(screens.scenarios);
   mountStub(screens.timeline, "Timeline", h("p", { text: "Not built yet. The gauntlet view's flight timeline covers a whole run." }));
   updaters.settings = mountSettings(screens.settings);
   subscribe((st) => {

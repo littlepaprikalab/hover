@@ -64,7 +64,7 @@ export function lastTest(snapRun) {
   }
 }
 
-export function statusLine() {
+export function statusLine({ compact = false } = {}) {
   const caption = h("span", { class: "caption" });
   const title = h("h1", { class: "headline" });
   const epoch = h("span", { class: "epoch-circle", "aria-hidden": "true" });
@@ -78,8 +78,8 @@ export function statusLine() {
     { class: "status", "aria-label": "Status" },
     h("div", { class: "status-main" }, caption, title),
     h("div", { class: "epoch" }, epoch, h("div", { class: "stat" }, h("span", { class: "stat-label", text: "Epoch" }), epochNote, epochText)),
-    h("div", { class: "stat" }, h("span", { class: "stat-label", text: "Cycle" }), cycle),
-    h("div", { class: "stat" }, h("span", { class: "stat-label", text: "Last test" }), test),
+    compact ? null : h("div", { class: "stat" }, h("span", { class: "stat-label", text: "Cycle" }), cycle),
+    compact ? null : h("div", { class: "stat" }, h("span", { class: "stat-label", text: "Last test" }), test),
     extra,
   );
   let lastEpoch = null;
