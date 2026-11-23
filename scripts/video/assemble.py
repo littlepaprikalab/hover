@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan as P  # noqa: E402
 
 SPEEDS = (2, 3, 4, 5, 6, 8, 10, 12, 16)
+DIP = 0.25  # seconds of fade to the page colour on each side of a scene change
 
 
 def run(cmd: list[str]) -> None:
@@ -127,7 +128,10 @@ class Edit:
         cue = p.at("baseline", "It") - 0.25
         run_from = max(base.marks.get("reset_done", freeze - 2.5) + 0.15, freeze - 2.5)
         cut = cue - (freeze - run_from)
-        calm = base.mark("run") - 0.4 - cut
+        # Calm flight from where the recorder started the beat (its highlights are timed to it).
+        calm = base.marks.get("calm_from", base.mark("run") - 0.4 - cut)
+        if calm + cut > base.mark("run") - 0.2:
+            sys.exit("baseline: the calm flight runs into the demo; record it again")
         if calm < 0:
             sys.exit("baseline: not enough calm flight before the run; record it again")
         self.part(b, 0.0, cut, "baseline", calm)
@@ -173,9 +177,17 @@ class Edit:
         b = p.beat("results")
         self.part(b, 0.0, b.dur, "card_results", 0.0)
         self.parts.sort(key=lambda part: part["start"])  # chapters were added first
+        # A short dip to the page colour where one take gives way to another (a scene change),
+        # and at the very start and end; continuous footage (the gauntlet's beats) runs on.
+        for prev, part in zip([None, *self.parts], self.parts, strict=False):
+            if prev is None or prev["take"] != part["take"]:
+                part["fade_in"] = True
+                if prev is not None:
+                    prev["fade_out"] = True
+        self.parts[-1]["fade_out"] = True
 
     def step(self, b: P.Beat, g: Take, step: int) -> None:
-        src = g.mark(f"s{step}") - 0.4
+        src = g.mark(f"s{step}") - P.STEP_LEAD_IN
         resumed = g.marks.get(f"r{step}", g.end)
         if src + b.dur > resumed:
             print(
@@ -210,6 +222,17 @@ class Edit:
         lst.write_text("\n".join(lines) + "\n")
         return lst
 
+    @staticmethod
+    def dips(part: dict) -> str:
+        """Fade filters for a scene change: from and to the page colour, DIP seconds each."""
+        colour = "0x" + P.BACKGROUND.lstrip("#")
+        out = ""
+        if part.get("fade_in"):
+            out += f",fade=t=in:st=0:d={DIP}:color={colour}"
+        if part.get("fade_out"):
+            out += f",fade=t=out:st={max(0.0, part['dur'] - DIP):.3f}:d={DIP}:color={colour}"
+        return out
+
     def render_part(self, i: int, part: dict) -> Path:
         """One part as video. Dashboard takes with a drone view (record.py) are laid out as
         the dashboard (top left, 80%) beside the drone (right strip), above the subtitle band;
@@ -239,11 +262,15 @@ class Edit:
                 f"[0:v]fps={P.FPS},scale={P.DASH_W}:{P.HEIGHT_DASH}:flags=lanczos,{hold}[m];"
                 f"[1:v]fps={P.FPS},scale={P.DRONE_W}:{P.HEIGHT_DASH}:flags=lanczos,{hold}[d];"
                 f"color=c={P.BACKGROUND}:s={P.WIDTH}x{P.HEIGHT}:r={P.FPS}[bg];"
-                f"[bg][m]overlay=0:0:shortest=1[x];[x][d]overlay={P.DASH_W}:0:shortest=1,format=yuv420p[v]"
+                f"[bg][m]overlay=0:0:shortest=1[x];[x][d]overlay={P.DASH_W}:0:shortest=1"
+                f"{self.dips(part)},format=yuv420p[v]"
             )
         else:
             size = f"{P.WIDTH}:{P.HEIGHT}"
-            graph = f"[0:v]fps={P.FPS},scale={size}:flags=lanczos,{hold},format=yuv420p[v]"
+            graph = (
+                f"[0:v]fps={P.FPS},scale={size}:flags=lanczos,{hold}"
+                f"{self.dips(part)},format=yuv420p[v]"
+            )
         run(
             [
                 "ffmpeg",
@@ -392,7 +419,9 @@ class Edit:
             graph.append(f"[{n0 + j}:a]aresample=48000,adelay={ms}|{ms}[a{j}]")
         graph.append(
             "".join(f"[a{j}]" for j in range(len(clips)))
-            + f"amix=inputs={len(clips)}:normalize=0,apad[aud]"
+            # Levelled to the loudness YouTube plays at, so the voice is neither quiet nor loud.
+            + f"amix=inputs={len(clips)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,"
+            + "aresample=48000,apad[aud]"
         )
         final = self.out / "hover-demo.mp4"
         cmd += [

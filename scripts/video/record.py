@@ -67,6 +67,65 @@ SPEEDS = (2, 3, 4, 5, 6, 8, 10, 12, 16)  # speed badges; assemble.py rounds up t
 # transform (with a transition, so it glides). The page itself is never scrolled, and the
 # transform keeps the text sharp, unlike scaling the recorded frames. `bottom` keeps the
 # framed elements above the captions.
+# Highlights (plan.RINGS): a ring drawn into the page around an element, so it moves with the
+# camera. It eases in, holds and fades; quiet enough to guide the eye, not to decorate.
+RING_JS = """
+window.__ring = (target, ms) => {
+  const root = document.documentElement, z = parseFloat(root.style.zoom || '1');
+  const grid = () => {
+    const t = [...document.querySelectorAll('.panel-title')]
+      .find((e) => e.textContent.trim() === 'Handover close-up');
+    return t && t.closest('.card');
+  };
+  let el = null;
+  if (target.startsWith('miss:')) {
+    const row = [...(grid()?.querySelectorAll('.cgrid-row') || [])]
+      .find((r) => /counts misses/.test(r.textContent));
+    const sq = [...(row?.querySelectorAll('.sq') || [])]
+      .find((q) => q.textContent.trim() === target.slice(5));
+    el = sq && sq.closest('.cgrid-cell');
+  } else if (target === 'takeover') {
+    el = grid()?.querySelectorAll('.col-take');
+  } else if (target.startsWith('panel:')) {
+    const t = [...document.querySelectorAll('.panel-title')]
+      .find((e) => e.textContent.trim() === target.slice(6));
+    el = t && t.closest('.card');
+  } else {
+    el = document.querySelector(target);
+  }
+  const els = !el ? [] : el instanceof NodeList ? [...el] : [el];
+  if (!els.length) return false;
+  // Measure without the camera's transform: the ring lives in page coordinates.
+  const prev = root.style.transform, tr = root.style.transition;
+  root.style.transition = 'none'; root.style.transform = '';
+  const rs = els.map((e) => e.getBoundingClientRect());
+  root.style.transform = prev; void root.offsetHeight; root.style.transition = tr;
+  const pad = 8;
+  const x0 = Math.min(...rs.map((r) => r.left)) - pad, y0 = Math.min(...rs.map((r) => r.top)) - pad;
+  const x1 = Math.max(...rs.map((r) => r.right)) + pad;
+  const y1 = Math.max(...rs.map((r) => r.bottom)) + pad;
+  const ring = document.createElement('div');
+  Object.assign(ring.style, {
+    position: 'absolute', left: `${x0 / z}px`, top: `${y0 / z}px`,
+    width: `${(x1 - x0) / z}px`, height: `${(y1 - y0) / z}px`,
+    border: '4px solid #F2B705', borderRadius: '14px', zIndex: 9999, pointerEvents: 'none',
+    boxShadow: '0 0 0 2px rgba(27,37,89,0.85), 0 0 22px 4px rgba(242,183,5,0.55)',
+  });
+  document.body.appendChild(ring);
+  const fade = 280;
+  ring.animate(
+    [
+      { opacity: 0, transform: 'scale(1.08)' },
+      { opacity: 1, transform: 'scale(1)', offset: fade / ms },
+      { opacity: 1, transform: 'scale(1)', offset: 1 - fade / ms },
+      { opacity: 0, transform: 'scale(1)' },
+    ],
+    { duration: ms, easing: 'ease-out', fill: 'forwards' },
+  ).finished.then(() => ring.remove());
+  return true;
+};
+"""
+
 CAMERA_JS = """
 window.__camera = (sels, opts) => {
   opts = opts || {};
@@ -265,7 +324,9 @@ class Recorder:
             f"try {{ localStorage.setItem('hover.skin', {json.dumps(self.args.skin)}) }}"
             " catch (e) {}\n"
             "document.addEventListener('DOMContentLoaded', () => {"
-            f" document.documentElement.style.zoom = '{self.args.zoom}'; }});\n" + CAMERA_JS
+            f" document.documentElement.style.zoom = '{self.args.zoom}'; }});\n"
+            + CAMERA_JS
+            + RING_JS
         )
         page = await ctx.new_page()
         await page.goto(f"{self.args.url.rstrip('/')}/#/{hash_}")
@@ -273,6 +334,21 @@ class Recorder:
         await page.wait_for_timeout(1500)
         await self.camera(page, None)
         return page
+
+    def rings(self, page: Page, beat: str, beat_start: float, marks: dict) -> None:
+        """Draw the beat's highlights (plan.RINGS) when its words are spoken: `beat_start` is
+        the take time (monotonic) at which the edit starts the beat."""
+
+        async def ring(at: float, target: str, dur: float, key: str) -> None:
+            await asyncio.sleep(max(0.0, at - time.monotonic()))
+            marks[key] = time.monotonic()
+            if not await page.evaluate(
+                "([t, ms]) => window.__ring(t, ms)", [target, int(dur * 1000)]
+            ):
+                log(f"highlight {key}: {target!r} not found on the page")
+
+        for k, (t, target, dur) in enumerate(P.rings(self.plan, beat)):
+            asyncio.ensure_future(ring(beat_start + t, target, dur, f"ring_{beat}_{k}"))
 
     async def camera(self, page: Page, shot: P.Shot) -> None:
         """Frame a shot (plan.py): elements to fit, and the most the camera may zoom."""
@@ -340,10 +416,10 @@ class Recorder:
         await asyncio.sleep(1.2)  # let the camera settle before recording
         cast = Screencast(page, d, self.args.quality)
         t0 = await cast.start()
-        marks: dict[str, float] = {}
-        await asyncio.sleep(
-            self.plan.beat("baseline").dur + 1.0
-        )  # calm flight, for the start of the beat
+        # The edit starts the beat here (calm flight), so the highlights land on their words.
+        marks: dict[str, float] = {"calm_from": t0 + 1.0}
+        self.rings(page, "baseline", marks["calm_from"], marks)
+        await asyncio.sleep(self.plan.beat("baseline").dur + 1.5)
         marks["run"] = time.monotonic()
         await self.rig.send({"type": "run_scenario", "scenario": "baseline_no_failover"})
         freezes: list[float] = []
@@ -452,6 +528,8 @@ class Recorder:
                 n = step = int(e.get("step"))
                 marks[f"s{n}"] = t
                 await self.camera(page, P.STEP_SHOTS.get(n))
+                if n in P.NARRATED_STEPS:
+                    self.rings(page, P.NARRATED_STEPS[n], t - P.STEP_LEAD_IN, marks)
                 if n in holds:
                     await self.rig.send({"type": "pause_after_step"})
             elif kind == "inject" and step:
@@ -668,6 +746,7 @@ class Recorder:
             {
                 "tagline": "a failover kit for QNX 8.0",
                 "small": "for robots, medical devices and drones that can't just stop",
+                "byline": f"{P.AUTHOR} · QNX Global Hackathon 2026 · December 2026",
             },
             [],
             idea["title"][1] + 0.6,
@@ -762,7 +841,7 @@ class Recorder:
             "closing": {
                 "tagline": "Keep machines running when a computer fails.",
                 "repo": "github.com/littlepaprikalab/hover",
-                "credit": "Built with Claude Code · voice by ElevenLabs",
+                "credit": f"{P.AUTHOR} · built with Claude Code · voice by ElevenLabs",
             },
         }
         await self.card(

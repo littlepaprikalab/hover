@@ -28,7 +28,8 @@
       h("div", { class: "rule rise" }),
       h("div", { class: "tagline rise", text: d.tagline || "a failover kit for QNX 8.0" }),
       h("div", { class: "small rise", text: d.small || "" }),
-    ];
+      d.byline ? h("div", { class: "byline rise", text: d.byline }) : null,
+    ].filter(Boolean);
     root.append(h("div", { class: "band" }), h("div", { class: "title-wrap" }, parts));
     return { start: () => parts.forEach((p, i) => later(150 + i * 220, () => p.classList.add("in"))) };
   }
