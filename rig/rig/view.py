@@ -53,9 +53,11 @@ class View:
         hb = self.fresh(node, now_ns, since)
         return hb is not None and bool(hb.hb.flags & flag)
 
-    def flying_under(self, node: str) -> bool:
-        """The drone is armed and the plant's owner is this node."""
-        return self.plant is not None and self.plant.armed and self.plant.owner == node
+    def flying_under(self, node: str, since: int = 0) -> bool:
+        """The drone is armed and the plant's owner is this node, by a plant report received
+        at or after `since` (a held plant sends none, so the last one can predate a reset)."""
+        p = self.plant
+        return p is not None and p.rx_ns >= since and p.armed and p.owner == node
 
     def with_role(self, role: Role, now_ns: int) -> list[str]:
         return [n for n in NODES if self.role(n, now_ns) == role]
