@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-skin="chart">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>failover · flight computer console</title>
+<meta name="description" content="Dashboard for the hover failover kit: two QNX flight computers, one simulated drone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/skins.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <span class="rivet tl" aria-hidden="true"></span><span class="rivet tr" aria-hidden="true"></span>
+  <span class="rivet bl" aria-hidden="true"></span><span class="rivet br" aria-hidden="true"></span>
+  <div class="masthead-inner">
+    <div class="wordmark">
+      <span class="wordmark-name">failover</span>
+      <span class="wordmark-sub">flight computer console</span>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <a class="nav-btn" href="#console" data-screen="console" aria-label="Console" title="Console">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 13h7v7H4z"/></svg>
+      </a>
+      <a class="nav-btn" href="#scenarios" data-screen="scenarios" aria-label="Scenarios: gauntlet and test suite" title="Scenarios">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></svg>
+      </a>
+      <a class="nav-btn" href="#timeline" data-screen="timeline" aria-label="Timeline" title="Timeline">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      </a>
+      <a class="nav-btn" href="#settings" data-screen="settings" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M15 4v4M4 12h3M11 12h9M9 10v4M4 18h11M19 18h1M17 16v4"/></svg>
+      </a>
+    </nav>
+    <div class="skin-picker">
+      <span class="skin-label" id="skin-label">Skin</span>
+      <div class="segmented on-header" role="group" aria-labelledby="skin-label" id="skins"></div>
+    </div>
+  </div>
+</header>
+
+<div class="notices" id="notices" aria-live="polite"></div>
+
+<main id="main">
+  <div class="conn-banner" id="conn" role="status" aria-live="polite" hidden></div>
+  <section class="screen" id="screen-console" data-screen="console" aria-label="Console"></section>
+  <section class="screen" id="screen-scenarios" data-screen="scenarios" aria-label="Scenarios" hidden></section>
+  <section class="screen" id="screen-timeline" data-screen="timeline" aria-label="Timeline" hidden></section>
+  <section class="screen" id="screen-settings" data-screen="settings" aria-label="Settings" hidden></section>
+</main>
+
+<noscript><p class="noscript">The dashboard needs JavaScript to talk to the rig.</p></noscript>
+</body>
+</html>

@@ -129,7 +129,7 @@ class NodeTracker:
 class Flight:
     """One run's flight for the gauntlet timeline: who held command, the standby, the totals."""
 
-    def __init__(self, start_ns: int, target_m: float) -> None:
+    def __init__(self, start_ns: int, target_m: float, last_accept_ns: int | None = None) -> None:
         self.start_ns = start_ns
         self.end_ns: int | None = None
         self.target_m = target_m
@@ -137,7 +137,9 @@ class Flight:
         self.standby: list[list[Any]] = []  # [t_ns, node or None] at every change
         self.handovers: list[dict[str, Any]] = []
         self.step: Any = None  # the step under way (gaps and dips count only during steps)
-        self.last_accept_ns: int | None = None
+        # The last accepted command before the flight started: a fault injected right after
+        # the reset still measures its gap from the command before it.
+        self.last_accept_ns = last_accept_ns
         self.gap: tuple[int, Any] = (0, None)  # (ms, step)
         self.dip: tuple[float, Any] = (0.0, None)  # (m, step)
 
@@ -323,10 +325,14 @@ class DashboardServer:
             if obs.node == "rig" and obs.type == "inject":
                 self._on_inject(obs.data)
             elif obs.node == "rig" and obs.type == "reset_done" and self._starting_flight():
-                self.flight = Flight(obs.rx_ns, self.target_m)
+                self.flight = self._new_flight(obs.rx_ns)
             event = {**obs.data, "rx_ns": obs.rx_ns}
             self.events.append(event)
             self._send({"type": "event", "event": event})
+
+    def _new_flight(self, start_ns: int) -> Flight:
+        last = self.system.view.last_accept
+        return Flight(start_ns, self.target_m, last.rx_ns if last else None)
 
     def _starting_flight(self) -> bool:
         """A reset that starts a flight: before a scenario, not the one after the run ends.
@@ -514,7 +520,7 @@ class DashboardServer:
         self.runner = Runner(self.system, script, self.target, self.run_dir, self._on_update)
         self.results = self.runner.results  # shown from the start, before the first update
         if not (script.reset_first or script.mode == "suite"):
-            self.flight = Flight(self.system.clock(), self.target_m)
+            self.flight = self._new_flight(self.system.clock())
         self.run_task = asyncio.create_task(self._run(self.runner))
         return None
 
