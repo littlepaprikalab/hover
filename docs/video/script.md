@@ -4,9 +4,9 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 - **Voice:** British female narration, generated with ElevenLabs (`eleven_multilingual_v2`), one clip per row below, so each can be retimed or regenerated on its own. The narration is written for the voice: "Q-N-X" spelled out, units in words.
 - **Captions:** short on-screen text per beat, plus closed captions for YouTube made from the narration.
-- **Recording:** 1920×1080, Chart skin, dashboard tab in full screen (hides the address and bookmarks bars), against the QNX nodes. Record each scene as its own take; speed up waits in the edit.
+- **Recording:** `scripts/video/` records and cuts it from the running rig on `qnx-dev` (its README has the commands): 1920×1080, Chart skin, headless Chromium, so no browser bar is ever in frame. Each scene is its own take. The recorder clicks and pauses on the narration's cues, and the edit labels any speed-up on screen.
 - **Rules (docs/01):** no music unless you hold the rights; no third-party logos or trademarks on screen (full screen keeps the browser's own bar out of frame).
-- **Narration as generated (ElevenLabs, voice Lily):** 12 clips, 2:38 with 1.2 s pauses. Clip lengths: 12.1, 22.3, 7.2, then the gauntlet's seven beats (8.8, 10.4, 8.1, 12.9, 6.2, 11.1, 1.9), 24.1 and 19.3 s. docs/08's slots for "The idea" and "It really runs on QNX" moved by three seconds to fit them.
+- **Narration as generated (ElevenLabs, voice Lily):** `docs/video/narration/`, with estimated word timings in `narration.json`. 12 clips, 2:38 with 1.2 s pauses. Clip lengths: 12.1, 22.3, 7.2, then the gauntlet's seven beats (8.8, 10.4, 8.1, 12.9, 6.2, 11.1, 1.9), 24.1 and 19.3 s. docs/08's slots for "The idea" and "It really runs on QNX" moved by three seconds to fit them.
 - **Numbers:** the narration uses rounded figures that hold across all QNX runs (docs/04, "Limits used"; docs/07, M2). The exact values of the take are on screen; captions can quote them.
 
 ## 0:00–0:15 · No failover: the drone falls
@@ -38,7 +38,7 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 ## 0:46–1:55 · The gauntlet, live on QNX
 
-**On screen:** Scenarios → Gauntlet → Run the gauntlet. Record the whole run (about 30 s with the reset). In the edit, hold on each step below and speed up the rest. For step 7, cut to the Handover close-up: the misses tick 1, 2, 3 and the takeover column lights up.
+**On screen:** Scenarios → Gauntlet → Run the gauntlet. The recorder pauses the run after each step below for as long as its narration (the dashboard's "pause after step"), so the footage stays live. Steps 4–6 and 10 play at ×2 or more, labelled. The page scrolls with the run: the top (headline, flight, progress) for steps 1–4, 9 and 10, and the step's own row beside the Handover close-up for steps 5–8. Under step 7 the close-up shows the misses 1, 2, 3 and the takeover column.
 
 | Beat | Narration | Caption |
 |---|---|---|

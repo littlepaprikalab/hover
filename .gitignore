@@ -5,6 +5,9 @@ node/build/
 # Run records (one example run is committed under docs/evidence/)
 runs/
 
+# Demo video output (scripts/video/README.md)
+/video/
+
 # Python
 __pycache__/
 *.pyc

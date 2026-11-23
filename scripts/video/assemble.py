@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""Cut the recorded footage to the narration: the demo video and its YouTube captions.
+
+    python3 scripts/video/assemble.py --out video
+
+Reads what record.py wrote to --out (takes, captions, facts) and the narration in
+docs/video/narration, and writes:
+
+    hover-demo.mp4   1920×1080, 30 fps, H.264 + AAC
+    hover-demo.srt   closed captions from the narration (QNX written, not spelled)
+    edit.json        every cut: which take, from where, how fast
+
+Footage plays at its real speed except where a part says "×N speed" on screen. Holds are
+live: the recorder paused the gauntlet after each narrated step for as long as its beat.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plan as P  # noqa: E402
+
+SPEEDS = (2, 3, 4, 5, 6, 8, 10, 12, 16)
+
+
+def run(cmd: list[str]) -> None:
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"ffmpeg failed: {' '.join(cmd[:8])} …\n{r.stderr[-3000:]}")
+
+
+class Take:
+    def __init__(self, folder: Path) -> None:
+        self.dir = folder
+        self.data = json.loads((folder / "take.json").read_text())
+        self.frames: list[tuple[float, str]] = [(t, f) for t, f in self.data["frames"]]
+        self.marks: dict[str, float] = self.data.get("marks", {})
+        if not self.frames:
+            sys.exit(f"{folder}: no frames")
+
+    def mark(self, name: str) -> float:
+        if name not in self.marks:
+            sys.exit(f"{self.dir.name}: no mark {name!r} (marks: {', '.join(self.marks)})")
+        return self.marks[name]
+
+    @property
+    def end(self) -> float:
+        return self.frames[-1][0]
+
+
+class Edit:
+    def __init__(self, out: Path, crf: int) -> None:
+        self.out, self.crf = out, crf
+        self.plan = P.Plan()
+        self.takes: dict[str, Take] = {}
+        self.parts: list[dict] = []  # in video order
+        self.badges: list[tuple[float, float, int]] = []
+        (out / "parts").mkdir(exist_ok=True)
+
+    def take(self, name: str) -> Take:
+        if name not in self.takes:
+            folder = self.out / "takes" / name
+            if not (folder / "take.json").exists():
+                sys.exit(f"missing take {name!r}: run record.py first (it writes {folder})")
+            self.takes[name] = Take(folder)
+        return self.takes[name]
+
+    def part(
+        self,
+        beat: P.Beat,
+        at: float,
+        dur: float,
+        take: str,
+        src: float,
+        speed: float = 1.0,
+        until: float | None = None,
+    ) -> None:
+        """Footage of `take` from `src`, at `speed`, for `dur` seconds from `at` in the beat;
+        with `until`, the frame on screen at that moment holds for the rest."""
+        start = round(beat.start + at, 3)
+        part = {
+            "beat": beat.id,
+            "start": start,
+            "dur": round(dur, 3),
+            "take": take,
+            "src": round(src, 3),
+            "speed": speed,
+        }
+        if until is not None:
+            part["until"] = round(until, 3)
+        self.parts.append(part)
+        if speed > 1:
+            self.badges.append((start, start + dur, int(speed)))
+
+    def fit(
+        self, beat: P.Beat, at: float, dur: float, take: str, a: float, b: float, head: float = 0.0
+    ) -> None:
+        """Footage from a to b into dur seconds: real speed if it fits (starting earlier if
+        there is room), else `head` seconds at real speed and the rest at a whole speed-up."""
+        if b - a <= dur:
+            self.part(beat, at, dur, take, max(0.0, b - dur))
+            return
+        if head:
+            self.part(beat, at, head, take, a)
+        rest = dur - head
+        k = next((s for s in SPEEDS if (b - a - head) / s <= rest), SPEEDS[-1])
+        self.part(beat, at + head, rest, take, max(0.0, b - k * rest), k)
+
+    # ----- the edit, beat by beat ----------------------------------------------------------
+
+    def build(self) -> None:
+        p = self.plan
+        # No failover: calm flight, then the demo from just after its reset; the primary
+        # freezes as the narration says "It falls".
+        b = p.beat("baseline")
+        base = self.take("baseline")
+        freeze = base.mark("freeze_primary")
+        cue = p.at("baseline", "It") - 0.25
+        run_from = max(base.marks.get("reset_done", freeze - 2.5) + 0.15, freeze - 2.5)
+        cut = cue - (freeze - run_from)
+        calm = base.mark("run") - 0.4 - cut
+        if calm < 0:
+            sys.exit("baseline: not enough calm flight before the run; record it again")
+        self.part(b, 0.0, cut, "baseline", calm)
+        # The demo resets the drone soon after the crash: hold the crash until the beat ends.
+        self.part(
+            b,
+            cut,
+            b.dur - cut,
+            "baseline",
+            run_from,
+            until=base.marks.get("reset_after", base.end) - 0.05,
+        )
+
+        # The idea: title card, the system row, the recovery ladder (picks timed by record.py).
+        b = p.beat("idea")
+        parts = {n: (x, y) for n, x, y in P.idea_parts(p)}
+        con = self.take("console")
+        x, y = parts["title"]
+        self.part(b, x, y - x, "card_title", 0.0)
+        x, y = parts["system"]
+        self.part(b, x, y - x, "console", con.mark("system_from"))
+        x, y = parts["ladder"]
+        self.part(b, x, y - x, "console", con.mark("ladder_from"))
+
+        b = p.beat("terminal")
+        self.part(b, 0.0, b.dur, "card_terminal", 0.0)
+
+        # The gauntlet: the click and the start, sped up if the reset is long.
+        g = self.take("gauntlet")
+        b = p.beat("g_start")
+        self.fit(b, 0.0, b.dur, "gauntlet", 0.3, g.mark("s2") - 0.4, head=3.0)
+        for step in (2, 3):
+            b = p.beat(P.NARRATED_STEPS[step])
+            self.step(b, g, step)
+        b = p.beat("g_steps4to6")
+        self.fit(b, 0.0, b.dur, "gauntlet", g.mark("r3"), g.mark("s7") - 0.4)
+        for step in (7, 8, 9):
+            b = p.beat(P.NARRATED_STEPS[step])
+            self.step(b, g, step)
+        b = p.beat("g_end")
+        fast = b.lead - 0.3
+        self.fit(b, 0.0, fast, "gauntlet", g.mark("r9") - 0.2, g.mark("end") + 0.3)
+        self.part(b, fast, b.dur - fast, "gauntlet", g.mark("end") + 0.3)
+
+        b = p.beat("why")
+        self.part(b, 0.0, b.dur, "card_code", 0.0)
+        b = p.beat("results")
+        self.part(b, 0.0, b.dur, "card_results", 0.0)
+
+    def step(self, b: P.Beat, g: Take, step: int) -> None:
+        src = g.mark(f"s{step}") - 0.4
+        resumed = g.marks.get(f"r{step}", g.end)
+        if src + b.dur > resumed:
+            print(
+                f"warning: step {step} resumed {src + b.dur - resumed:.1f} s before its beat ended",
+                file=sys.stderr,
+            )
+        self.part(b, 0.0, b.dur, "gauntlet", src)
+
+    # ----- rendering -----------------------------------------------------------------------
+
+    def render_part(self, i: int, part: dict) -> Path:
+        take = self.take(part["take"])
+        a, speed, dur = part["src"], part["speed"], part["dur"]
+        b = min(a + dur * speed, part.get("until", math.inf))
+        frames = take.frames
+        # The frame on screen at `a`, then every frame until `b`, each shown until the next.
+        first = max([k for k, (t, _) in enumerate(frames) if t <= a] or [0])
+        chosen = [(max(a, frames[first][0]), frames[first][1])] + [
+            (t, f) for t, f in frames[first + 1 :] if t < b
+        ]
+        lines = []
+        for k, (t, f) in enumerate(chosen):
+            t_next = (
+                chosen[k + 1][0] if k + 1 < len(chosen) else a + dur * speed
+            )  # the last one holds
+            lines += [
+                f"file '{(take.dir / f).as_posix()}'",
+                f"duration {max(0.001, (t_next - t) / speed):.4f}",
+            ]
+        lines.append(f"file '{(take.dir / chosen[-1][1]).as_posix()}'")
+        lst = self.out / "parts" / f"part{i:02d}.txt"
+        lst.write_text("\n".join(lines) + "\n")
+        mp4 = self.out / "parts" / f"part{i:02d}.mp4"
+        run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(lst),
+                "-vf",
+                f"fps={P.FPS},scale={P.WIDTH}:{P.HEIGHT}:flags=lanczos,tpad=stop_mode=clone:stop_duration=2,format=yuv420p",
+                "-t",
+                f"{dur:.3f}",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "medium",
+                "-crf",
+                str(self.crf),
+                "-r",
+                str(P.FPS),
+                str(mp4),
+            ]
+        )
+        return mp4
+
+    def render(self) -> Path:
+        files = [self.render_part(i, part) for i, part in enumerate(self.parts, 1)]
+        lst = self.out / "parts" / "video.txt"
+        lst.write_text("".join(f"file '{f.as_posix()}'\n" for f in files))
+        raw = self.out / "parts" / "video.mp4"
+        run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(lst),
+                "-c",
+                "copy",
+                str(raw),
+            ]
+        )
+        return raw
+
+    def overlays(self) -> list[tuple[str, int, int, float, float]]:
+        """(png, x, y, from, to) in video time: captions, speed badges, the preview label."""
+        info = json.loads((self.out / "captions" / "captions.json").read_text())
+        out = []
+        for c in info["captions"]:
+            beat = self.plan.beat(c["beat"])
+            out.append((c["file"], c["x"], c["y"], beat.start + c["from"], beat.start + c["to"]))
+        for a, b, k in self.badges:
+            badge = info["speed"][str(k)]
+            out.append((badge["file"], badge["x"], badge["y"], a, b))
+        rec = json.loads((self.out / "recording.json").read_text())
+        if rec.get("preview"):
+            label = info["preview"]
+            out.append((label["file"], label["x"], label["y"], 0.0, self.plan.total))
+        return out
+
+    def audio_inputs(self) -> list[tuple[Path, float]]:
+        return [
+            (P.NARRATION / self.plan.clips[b.clip]["file"], b.start + b.lead)
+            for b in self.plan.beats
+            if b.clip
+        ]
+
+    def finish(self, raw: Path) -> Path:
+        overlays = self.overlays()
+        clips = self.audio_inputs()
+        cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(raw)]
+        for png, *_ in overlays:
+            cmd += ["-loop", "1", "-framerate", str(P.FPS), "-i", str(self.out / png)]
+        for mp3, _ in clips:
+            cmd += ["-i", str(mp3)]
+        graph, last = [], "[0:v]"
+        for i, (_, x, y, a, b) in enumerate(overlays, 1):
+            fade = 0.25
+            graph.append(
+                f"[{i}:v]format=rgba,trim=duration={b + fade:.3f},"
+                f"fade=t=in:st={a:.3f}:d={fade}:alpha=1,"
+                f"fade=t=out:st={b - fade:.3f}:d={fade}:alpha=1[o{i}]"
+            )
+            graph.append(
+                f"{last}[o{i}]overlay=x={x}:y={y}:enable='between(t,{a:.3f},{b:.3f})':eof_action=pass[v{i}]"
+            )
+            last = f"[v{i}]"
+        n0 = 1 + len(overlays)
+        for j, (_, at) in enumerate(clips):
+            ms = int(round(at * 1000))
+            graph.append(f"[{n0 + j}:a]aresample=48000,adelay={ms}|{ms}[a{j}]")
+        graph.append(
+            "".join(f"[a{j}]" for j in range(len(clips)))
+            + f"amix=inputs={len(clips)}:normalize=0,apad[aud]"
+        )
+        final = self.out / "hover-demo.mp4"
+        cmd += [
+            "-filter_complex",
+            ";".join(graph),
+            "-map",
+            last,
+            "-map",
+            "[aud]",
+            "-t",
+            f"{self.plan.total:.3f}",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "slow",
+            "-crf",
+            str(self.crf + 2),
+            "-pix_fmt",
+            "yuv420p",
+            "-r",
+            str(P.FPS),
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-ac",
+            "2",
+            "-movflags",
+            "+faststart",
+            str(final),
+        ]
+        run(cmd)
+        return final
+
+    # ----- closed captions -----------------------------------------------------------------
+
+    def srt(self) -> Path:
+        cues = []
+        for b in self.plan.beats:
+            if not b.clip:
+                continue
+            words = self.plan.clips[b.clip]["words"]
+            chunk: list[dict] = []
+            for k, w in enumerate(words):
+                chunk.append(w)
+                text = " ".join(x["w"] for x in chunk)
+                ends = w["w"][-1] in ".?!…:" or (w["w"][-1] in ",;" and len(text) > 28)
+                if ends or len(text) > 64 or k == len(words) - 1:
+                    a = b.start + b.lead + chunk[0]["start"]
+                    z = b.start + b.lead + chunk[-1]["end"] + 0.25
+                    cues.append([a, z, caption_text(text)])
+                    chunk = []
+        for c, nxt in zip(cues, cues[1:], strict=False):
+            c[1] = min(c[1], nxt[0] - 0.05)
+        path = self.out / "hover-demo.srt"
+        path.write_text(
+            "".join(
+                f"{i}\n{ts(a)} --> {ts(z)}\n{text}\n\n" for i, (a, z, text) in enumerate(cues, 1)
+            )
+        )
+        return path
+
+
+def caption_text(text: str) -> str:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from narration import caption_form  # noqa: E402
+
+    return caption_form(text).replace("QNX eight", "QNX 8")
+
+
+def ts(t: float) -> str:
+    ms = int(round(t * 1000))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--out", default="video", help="record.py's output folder (default %(default)s)"
+    )
+    ap.add_argument(
+        "--crf",
+        type=int,
+        default=16,
+        help="x264 quality for the parts; the final pass uses crf+2 (default %(default)s)",
+    )
+    args = ap.parse_args()
+    out = Path(args.out)
+    edit = Edit(out, args.crf)
+    edit.build()
+    (out / "edit.json").write_text(
+        json.dumps({"total": edit.plan.total, "parts": edit.parts}, indent=1) + "\n"
+    )
+    raw = edit.render()
+    final = edit.finish(raw)
+    srt = edit.srt()
+    dur = float(
+        subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "csv=p=0",
+                str(final),
+            ],
+            capture_output=True,
+            text=True,
+        ).stdout
+        or 0
+    )
+    print(f"{final} ({dur:.1f} s, {math.ceil(final.stat().st_size / 1e6)} MB)\n{srt}")
+
+
+if __name__ == "__main__":
+    main()

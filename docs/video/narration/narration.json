@@ -1,0 +1,1872 @@
+{
+ "voice": "ElevenLabs, eleven_multilingual_v2, voice Lily",
+ "clips": [
+  {
+   "n": 1,
+   "file": "01-no-failover-the-drone-falls.mp3",
+   "scene": "No failover: the drone falls",
+   "beat": null,
+   "text": "This drone is flown by a computer running Q-N-X. Watch what happens when that computer stops, and nothing takes over. … It falls, and hits the ground in about a second and a half.",
+   "caption": "This drone is flown by a computer running QNX. Watch what happens when that computer stops, and nothing takes over. … It falls, and hits the ground in about a second and a half.",
+   "duration": 12.069,
+   "words": [
+    {
+     "w": "This",
+     "start": 0.0,
+     "end": 0.353
+    },
+    {
+     "w": "drone",
+     "start": 0.353,
+     "end": 0.776
+    },
+    {
+     "w": "is",
+     "start": 0.776,
+     "end": 0.988
+    },
+    {
+     "w": "flown",
+     "start": 0.988,
+     "end": 1.411
+    },
+    {
+     "w": "by",
+     "start": 1.411,
+     "end": 1.623
+    },
+    {
+     "w": "a",
+     "start": 1.623,
+     "end": 1.764
+    },
+    {
+     "w": "computer",
+     "start": 1.764,
+     "end": 2.399
+    },
+    {
+     "w": "running",
+     "start": 2.399,
+     "end": 2.963
+    },
+    {
+     "w": "Q-N-X.",
+     "start": 2.963,
+     "end": 3.457
+    },
+    {
+     "w": "Watch",
+     "start": 4.033,
+     "end": 4.291
+    },
+    {
+     "w": "what",
+     "start": 4.291,
+     "end": 4.507
+    },
+    {
+     "w": "happens",
+     "start": 4.507,
+     "end": 4.851
+    },
+    {
+     "w": "when",
+     "start": 4.851,
+     "end": 5.067
+    },
+    {
+     "w": "that",
+     "start": 5.067,
+     "end": 5.283
+    },
+    {
+     "w": "computer",
+     "start": 5.283,
+     "end": 5.67
+    },
+    {
+     "w": "stops,",
+     "start": 5.67,
+     "end": 5.972
+    },
+    {
+     "w": "and",
+     "start": 6.285,
+     "end": 6.479
+    },
+    {
+     "w": "nothing",
+     "start": 6.479,
+     "end": 6.867
+    },
+    {
+     "w": "takes",
+     "start": 6.867,
+     "end": 7.158
+    },
+    {
+     "w": "over.",
+     "start": 7.158,
+     "end": 7.449
+    },
+    {
+     "w": "It",
+     "start": 8.281,
+     "end": 8.477
+    },
+    {
+     "w": "falls,",
+     "start": 8.477,
+     "end": 8.934
+    },
+    {
+     "w": "and",
+     "start": 9.361,
+     "end": 9.55
+    },
+    {
+     "w": "hits",
+     "start": 9.55,
+     "end": 9.788
+    },
+    {
+     "w": "the",
+     "start": 9.788,
+     "end": 9.977
+    },
+    {
+     "w": "ground",
+     "start": 9.977,
+     "end": 10.309
+    },
+    {
+     "w": "in",
+     "start": 10.309,
+     "end": 10.452
+    },
+    {
+     "w": "about",
+     "start": 10.452,
+     "end": 10.736
+    },
+    {
+     "w": "a",
+     "start": 10.736,
+     "end": 10.831
+    },
+    {
+     "w": "second",
+     "start": 10.831,
+     "end": 11.163
+    },
+    {
+     "w": "and",
+     "start": 11.163,
+     "end": 11.353
+    },
+    {
+     "w": "a",
+     "start": 11.353,
+     "end": 11.448
+    },
+    {
+     "w": "half.",
+     "start": 11.448,
+     "end": 11.732
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "file": "02-the-idea.mp3",
+   "scene": "The idea",
+   "beat": null,
+   "text": "Hover is a failover kit for Q-N-X control applications. Two Q-N-X computers run the same software: one flies, the other shadows it, ready. A recovery ladder decides how far to go: log it, restart the task, hand over on purpose, or let the standby take command.",
+   "caption": "Hover is a failover kit for QNX control applications. Two QNX computers run the same software: one flies, the other shadows it, ready. A recovery ladder decides how far to go: log it, restart the task, hand over on purpose, or let the standby take command.",
+   "duration": 22.282,
+   "words": [
+    {
+     "w": "Hover",
+     "start": 0.0,
+     "end": 0.488
+    },
+    {
+     "w": "is",
+     "start": 0.488,
+     "end": 0.732
+    },
+    {
+     "w": "a",
+     "start": 0.732,
+     "end": 0.895
+    },
+    {
+     "w": "failover",
+     "start": 0.895,
+     "end": 1.628
+    },
+    {
+     "w": "kit",
+     "start": 1.628,
+     "end": 1.953
+    },
+    {
+     "w": "for",
+     "start": 1.953,
+     "end": 2.279
+    },
+    {
+     "w": "Q-N-X",
+     "start": 2.279,
+     "end": 2.767
+    },
+    {
+     "w": "control",
+     "start": 2.767,
+     "end": 3.418
+    },
+    {
+     "w": "applications.",
+     "start": 3.418,
+     "end": 4.557
+    },
+    {
+     "w": "Two",
+     "start": 5.08,
+     "end": 5.253
+    },
+    {
+     "w": "Q-N-X",
+     "start": 5.253,
+     "end": 5.514
+    },
+    {
+     "w": "computers",
+     "start": 5.514,
+     "end": 5.949
+    },
+    {
+     "w": "run",
+     "start": 5.949,
+     "end": 6.122
+    },
+    {
+     "w": "the",
+     "start": 6.122,
+     "end": 6.296
+    },
+    {
+     "w": "same",
+     "start": 6.296,
+     "end": 6.513
+    },
+    {
+     "w": "software:",
+     "start": 6.513,
+     "end": 6.948
+    },
+    {
+     "w": "one",
+     "start": 7.188,
+     "end": 7.691
+    },
+    {
+     "w": "flies,",
+     "start": 7.691,
+     "end": 8.571
+    },
+    {
+     "w": "the",
+     "start": 9.086,
+     "end": 9.224
+    },
+    {
+     "w": "other",
+     "start": 9.224,
+     "end": 9.43
+    },
+    {
+     "w": "shadows",
+     "start": 9.43,
+     "end": 9.705
+    },
+    {
+     "w": "it,",
+     "start": 9.705,
+     "end": 9.843
+    },
+    {
+     "w": "ready.",
+     "start": 10.127,
+     "end": 12.238
+    },
+    {
+     "w": "A",
+     "start": 12.906,
+     "end": 13.019
+    },
+    {
+     "w": "recovery",
+     "start": 13.019,
+     "end": 13.527
+    },
+    {
+     "w": "ladder",
+     "start": 13.527,
+     "end": 13.923
+    },
+    {
+     "w": "decides",
+     "start": 13.923,
+     "end": 14.374
+    },
+    {
+     "w": "how",
+     "start": 14.374,
+     "end": 14.6
+    },
+    {
+     "w": "far",
+     "start": 14.6,
+     "end": 14.826
+    },
+    {
+     "w": "to",
+     "start": 14.826,
+     "end": 14.996
+    },
+    {
+     "w": "go:",
+     "start": 14.996,
+     "end": 15.222
+    },
+    {
+     "w": "log",
+     "start": 15.643,
+     "end": 15.898
+    },
+    {
+     "w": "it,",
+     "start": 15.898,
+     "end": 16.152
+    },
+    {
+     "w": "restart",
+     "start": 16.469,
+     "end": 16.946
+    },
+    {
+     "w": "the",
+     "start": 16.946,
+     "end": 17.184
+    },
+    {
+     "w": "task,",
+     "start": 17.184,
+     "end": 17.541
+    },
+    {
+     "w": "hand",
+     "start": 17.885,
+     "end": 18.164
+    },
+    {
+     "w": "over",
+     "start": 18.164,
+     "end": 18.443
+    },
+    {
+     "w": "on",
+     "start": 18.443,
+     "end": 18.61
+    },
+    {
+     "w": "purpose,",
+     "start": 18.61,
+     "end": 19.112
+    },
+    {
+     "w": "or",
+     "start": 19.456,
+     "end": 19.679
+    },
+    {
+     "w": "let",
+     "start": 19.679,
+     "end": 19.977
+    },
+    {
+     "w": "the",
+     "start": 19.977,
+     "end": 20.274
+    },
+    {
+     "w": "standby",
+     "start": 20.274,
+     "end": 20.869
+    },
+    {
+     "w": "take",
+     "start": 20.869,
+     "end": 21.24
+    },
+    {
+     "w": "command.",
+     "start": 21.24,
+     "end": 21.909
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "file": "03-it-really-runs-on-qnx.mp3",
+   "scene": "It really runs on QNX",
+   "beat": null,
+   "text": "Both nodes run Q-N-X eight in virtual machines, as separate processes with real-time priorities.",
+   "caption": "Both nodes run QNX 8 in virtual machines, as separate processes with real-time priorities.",
+   "duration": 7.236,
+   "words": [
+    {
+     "w": "Both",
+     "start": 0.0,
+     "end": 0.395
+    },
+    {
+     "w": "nodes",
+     "start": 0.395,
+     "end": 0.87
+    },
+    {
+     "w": "run",
+     "start": 0.87,
+     "end": 1.186
+    },
+    {
+     "w": "Q-N-X",
+     "start": 1.186,
+     "end": 1.66
+    },
+    {
+     "w": "eight",
+     "start": 1.66,
+     "end": 2.134
+    },
+    {
+     "w": "in",
+     "start": 2.134,
+     "end": 2.371
+    },
+    {
+     "w": "virtual",
+     "start": 2.371,
+     "end": 3.004
+    },
+    {
+     "w": "machines,",
+     "start": 3.004,
+     "end": 3.794
+    },
+    {
+     "w": "as",
+     "start": 4.138,
+     "end": 4.306
+    },
+    {
+     "w": "separate",
+     "start": 4.306,
+     "end": 4.81
+    },
+    {
+     "w": "processes",
+     "start": 4.81,
+     "end": 5.37
+    },
+    {
+     "w": "with",
+     "start": 5.37,
+     "end": 5.65
+    },
+    {
+     "w": "real-time",
+     "start": 5.65,
+     "end": 6.21
+    },
+    {
+     "w": "priorities.",
+     "start": 6.21,
+     "end": 6.883
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "file": "04-the-gauntlet-live-on-qnx-start.mp3",
+   "scene": "The gauntlet, live on QNX",
+   "beat": "Start",
+   "text": "This is the gauntlet: ten faults in one continuous flight, run from the dashboard. Each step says what should happen before it runs.",
+   "caption": "This is the gauntlet: ten faults in one continuous flight, run from the dashboard. Each step says what should happen before it runs.",
+   "duration": 8.803,
+   "words": [
+    {
+     "w": "This",
+     "start": 0.0,
+     "end": 0.328
+    },
+    {
+     "w": "is",
+     "start": 0.328,
+     "end": 0.524
+    },
+    {
+     "w": "the",
+     "start": 0.524,
+     "end": 0.786
+    },
+    {
+     "w": "gauntlet:",
+     "start": 0.786,
+     "end": 1.442
+    },
+    {
+     "w": "ten",
+     "start": 1.839,
+     "end": 2.063
+    },
+    {
+     "w": "faults",
+     "start": 2.063,
+     "end": 2.455
+    },
+    {
+     "w": "in",
+     "start": 2.455,
+     "end": 2.623
+    },
+    {
+     "w": "one",
+     "start": 2.623,
+     "end": 2.847
+    },
+    {
+     "w": "continuous",
+     "start": 2.847,
+     "end": 3.463
+    },
+    {
+     "w": "flight,",
+     "start": 3.463,
+     "end": 3.911
+    },
+    {
+     "w": "run",
+     "start": 3.911,
+     "end": 4.135
+    },
+    {
+     "w": "from",
+     "start": 4.135,
+     "end": 4.415
+    },
+    {
+     "w": "the",
+     "start": 4.415,
+     "end": 4.639
+    },
+    {
+     "w": "dashboard.",
+     "start": 4.639,
+     "end": 5.255
+    },
+    {
+     "w": "Each",
+     "start": 5.798,
+     "end": 6.066
+    },
+    {
+     "w": "step",
+     "start": 6.066,
+     "end": 6.335
+    },
+    {
+     "w": "says",
+     "start": 6.335,
+     "end": 6.603
+    },
+    {
+     "w": "what",
+     "start": 6.603,
+     "end": 6.872
+    },
+    {
+     "w": "should",
+     "start": 6.872,
+     "end": 7.247
+    },
+    {
+     "w": "happen",
+     "start": 7.247,
+     "end": 7.623
+    },
+    {
+     "w": "before",
+     "start": 7.623,
+     "end": 7.999
+    },
+    {
+     "w": "it",
+     "start": 7.999,
+     "end": 8.16
+    },
+    {
+     "w": "runs.",
+     "start": 8.16,
+     "end": 8.482
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "file": "05-the-gauntlet-live-on-qnx-step-2.mp3",
+   "scene": "The gauntlet, live on QNX",
+   "beat": "Step 2",
+   "text": "A control task hangs. Health notices within three cycles and restarts just that task. It's back in about twenty-five milliseconds, and node A keeps command.",
+   "caption": "A control task hangs. Health notices within three cycles and restarts just that task. It's back in about twenty-five milliseconds, and node A keeps command.",
+   "duration": 10.449,
+   "words": [
+    {
+     "w": "A",
+     "start": 0.0,
+     "end": 0.153
+    },
+    {
+     "w": "control",
+     "start": 0.153,
+     "end": 0.766
+    },
+    {
+     "w": "task",
+     "start": 0.766,
+     "end": 1.149
+    },
+    {
+     "w": "hangs.",
+     "start": 1.149,
+     "end": 1.686
+    },
+    {
+     "w": "Health",
+     "start": 2.067,
+     "end": 2.454
+    },
+    {
+     "w": "notices",
+     "start": 2.454,
+     "end": 2.896
+    },
+    {
+     "w": "within",
+     "start": 2.896,
+     "end": 3.283
+    },
+    {
+     "w": "three",
+     "start": 3.283,
+     "end": 3.615
+    },
+    {
+     "w": "cycles",
+     "start": 3.615,
+     "end": 4.002
+    },
+    {
+     "w": "and",
+     "start": 4.002,
+     "end": 4.223
+    },
+    {
+     "w": "restarts",
+     "start": 4.223,
+     "end": 4.721
+    },
+    {
+     "w": "just",
+     "start": 4.721,
+     "end": 4.998
+    },
+    {
+     "w": "that",
+     "start": 4.998,
+     "end": 5.274
+    },
+    {
+     "w": "task.",
+     "start": 5.274,
+     "end": 5.606
+    },
+    {
+     "w": "It's",
+     "start": 6.1,
+     "end": 6.324
+    },
+    {
+     "w": "back",
+     "start": 6.324,
+     "end": 6.549
+    },
+    {
+     "w": "in",
+     "start": 6.549,
+     "end": 6.683
+    },
+    {
+     "w": "about",
+     "start": 6.683,
+     "end": 6.952
+    },
+    {
+     "w": "twenty-five",
+     "start": 6.952,
+     "end": 7.491
+    },
+    {
+     "w": "milliseconds,",
+     "start": 7.491,
+     "end": 8.119
+    },
+    {
+     "w": "and",
+     "start": 8.427,
+     "end": 8.681
+    },
+    {
+     "w": "node",
+     "start": 8.681,
+     "end": 8.998
+    },
+    {
+     "w": "A",
+     "start": 8.998,
+     "end": 9.125
+    },
+    {
+     "w": "keeps",
+     "start": 9.125,
+     "end": 9.506
+    },
+    {
+     "w": "command.",
+     "start": 9.506,
+     "end": 10.077
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "file": "06-the-gauntlet-live-on-qnx-step-3.mp3",
+   "scene": "The gauntlet, live on QNX",
+   "beat": "Step 3",
+   "text": "Now the task crashes every time it starts. Node A stops trying, gives up command on purpose, and node B takes over.",
+   "caption": "Now the task crashes every time it starts. Node A stops trying, gives up command on purpose, and node B takes over.",
+   "duration": 8.072,
+   "words": [
+    {
+     "w": "Now",
+     "start": 0.0,
+     "end": 0.247
+    },
+    {
+     "w": "the",
+     "start": 0.247,
+     "end": 0.493
+    },
+    {
+     "w": "task",
+     "start": 0.493,
+     "end": 0.802
+    },
+    {
+     "w": "crashes",
+     "start": 0.802,
+     "end": 1.295
+    },
+    {
+     "w": "every",
+     "start": 1.295,
+     "end": 1.665
+    },
+    {
+     "w": "time",
+     "start": 1.665,
+     "end": 1.974
+    },
+    {
+     "w": "it",
+     "start": 1.974,
+     "end": 2.159
+    },
+    {
+     "w": "starts.",
+     "start": 2.159,
+     "end": 2.652
+    },
+    {
+     "w": "Node",
+     "start": 2.9,
+     "end": 3.22
+    },
+    {
+     "w": "A",
+     "start": 3.22,
+     "end": 3.348
+    },
+    {
+     "w": "stops",
+     "start": 3.348,
+     "end": 3.733
+    },
+    {
+     "w": "trying,",
+     "start": 3.733,
+     "end": 4.245
+    },
+    {
+     "w": "gives",
+     "start": 4.522,
+     "end": 4.817
+    },
+    {
+     "w": "up",
+     "start": 4.817,
+     "end": 4.965
+    },
+    {
+     "w": "command",
+     "start": 4.965,
+     "end": 5.358
+    },
+    {
+     "w": "on",
+     "start": 5.358,
+     "end": 5.506
+    },
+    {
+     "w": "purpose,",
+     "start": 5.506,
+     "end": 5.949
+    },
+    {
+     "w": "and",
+     "start": 6.228,
+     "end": 6.485
+    },
+    {
+     "w": "node",
+     "start": 6.485,
+     "end": 6.807
+    },
+    {
+     "w": "B",
+     "start": 6.807,
+     "end": 6.935
+    },
+    {
+     "w": "takes",
+     "start": 6.935,
+     "end": 7.321
+    },
+    {
+     "w": "over.",
+     "start": 7.321,
+     "end": 7.707
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "file": "07-the-gauntlet-live-on-qnx-step-7.mp3",
+   "scene": "The gauntlet, live on QNX",
+   "beat": "Step 7",
+   "text": "Node B freezes completely. Node A counts three missed heartbeats, one, two, three, and takes command in under a hundred milliseconds. The drone dips just a few centimetres.",
+   "caption": "Node B freezes completely. Node A counts three missed heartbeats, one, two, three, and takes command in under a hundred milliseconds. The drone dips just a few centimetres.",
+   "duration": 12.852,
+   "words": [
+    {
+     "w": "Node",
+     "start": 0.0,
+     "end": 0.378
+    },
+    {
+     "w": "B",
+     "start": 0.378,
+     "end": 0.529
+    },
+    {
+     "w": "freezes",
+     "start": 0.529,
+     "end": 1.133
+    },
+    {
+     "w": "completely.",
+     "start": 1.133,
+     "end": 2.04
+    },
+    {
+     "w": "Node",
+     "start": 2.355,
+     "end": 2.672
+    },
+    {
+     "w": "A",
+     "start": 2.672,
+     "end": 2.799
+    },
+    {
+     "w": "counts",
+     "start": 2.799,
+     "end": 3.243
+    },
+    {
+     "w": "three",
+     "start": 3.243,
+     "end": 3.624
+    },
+    {
+     "w": "missed",
+     "start": 3.624,
+     "end": 4.068
+    },
+    {
+     "w": "heartbeats,",
+     "start": 4.068,
+     "end": 4.829
+    },
+    {
+     "w": "one,",
+     "start": 5.139,
+     "end": 5.494
+    },
+    {
+     "w": "two,",
+     "start": 5.708,
+     "end": 6.061
+    },
+    {
+     "w": "three,",
+     "start": 6.353,
+     "end": 6.767
+    },
+    {
+     "w": "and",
+     "start": 7.076,
+     "end": 7.289
+    },
+    {
+     "w": "takes",
+     "start": 7.289,
+     "end": 7.61
+    },
+    {
+     "w": "command",
+     "start": 7.61,
+     "end": 8.036
+    },
+    {
+     "w": "in",
+     "start": 8.036,
+     "end": 8.196
+    },
+    {
+     "w": "under",
+     "start": 8.196,
+     "end": 8.517
+    },
+    {
+     "w": "a",
+     "start": 8.517,
+     "end": 8.623
+    },
+    {
+     "w": "hundred",
+     "start": 8.623,
+     "end": 9.05
+    },
+    {
+     "w": "milliseconds.",
+     "start": 9.05,
+     "end": 9.797
+    },
+    {
+     "w": "The",
+     "start": 10.189,
+     "end": 10.428
+    },
+    {
+     "w": "drone",
+     "start": 10.428,
+     "end": 10.785
+    },
+    {
+     "w": "dips",
+     "start": 10.785,
+     "end": 11.082
+    },
+    {
+     "w": "just",
+     "start": 11.082,
+     "end": 11.38
+    },
+    {
+     "w": "a",
+     "start": 11.38,
+     "end": 11.499
+    },
+    {
+     "w": "few",
+     "start": 11.499,
+     "end": 11.737
+    },
+    {
+     "w": "centimetres.",
+     "start": 11.737,
+     "end": 12.511
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "file": "08-the-gauntlet-live-on-qnx-step-8.mp3",
+   "scene": "The gauntlet, live on QNX",
+   "beat": "Step 8",
+   "text": "Node B wakes up, still believing it's in command. The drone rejects its old epoch, and it stands down.",
+   "caption": "Node B wakes up, still believing it's in command. The drone rejects its old epoch, and it stands down.",
+   "duration": 6.165,
+   "words": [
+    {
+     "w": "Node",
+     "start": 0.0,
+     "end": 0.268
+    },
+    {
+     "w": "B",
+     "start": 0.268,
+     "end": 0.375
+    },
+    {
+     "w": "wakes",
+     "start": 0.375,
+     "end": 0.696
+    },
+    {
+     "w": "up,",
+     "start": 0.696,
+     "end": 0.911
+    },
+    {
+     "w": "still",
+     "start": 0.911,
+     "end": 1.232
+    },
+    {
+     "w": "believing",
+     "start": 1.232,
+     "end": 1.768
+    },
+    {
+     "w": "it's",
+     "start": 1.768,
+     "end": 2.036
+    },
+    {
+     "w": "in",
+     "start": 2.036,
+     "end": 2.197
+    },
+    {
+     "w": "command.",
+     "start": 2.197,
+     "end": 2.679
+    },
+    {
+     "w": "The",
+     "start": 2.956,
+     "end": 3.169
+    },
+    {
+     "w": "drone",
+     "start": 3.169,
+     "end": 3.488
+    },
+    {
+     "w": "rejects",
+     "start": 3.488,
+     "end": 3.914
+    },
+    {
+     "w": "its",
+     "start": 3.914,
+     "end": 4.127
+    },
+    {
+     "w": "old",
+     "start": 4.127,
+     "end": 4.339
+    },
+    {
+     "w": "epoch,",
+     "start": 4.339,
+     "end": 4.712
+    },
+    {
+     "w": "and",
+     "start": 4.712,
+     "end": 4.924
+    },
+    {
+     "w": "it",
+     "start": 4.924,
+     "end": 5.084
+    },
+    {
+     "w": "stands",
+     "start": 5.084,
+     "end": 5.456
+    },
+    {
+     "w": "down.",
+     "start": 5.456,
+     "end": 5.775
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "file": "09-the-gauntlet-live-on-qnx-step-9.mp3",
+   "scene": "The gauntlet, live on QNX",
+   "beat": "Step 9",
+   "text": "Cut the link between the computers. Node B can't hear node A, but it can see through the drone that A is still flying, so it stays on standby. No split brain.",
+   "caption": "Cut the link between the computers. Node B can't hear node A, but it can see through the drone that A is still flying, so it stays on standby. No split brain.",
+   "duration": 11.102,
+   "words": [
+    {
+     "w": "Cut",
+     "start": 0.0,
+     "end": 0.204
+    },
+    {
+     "w": "the",
+     "start": 0.204,
+     "end": 0.408
+    },
+    {
+     "w": "link",
+     "start": 0.408,
+     "end": 0.664
+    },
+    {
+     "w": "between",
+     "start": 0.664,
+     "end": 1.072
+    },
+    {
+     "w": "the",
+     "start": 1.072,
+     "end": 1.276
+    },
+    {
+     "w": "computers.",
+     "start": 1.276,
+     "end": 1.838
+    },
+    {
+     "w": "Node",
+     "start": 2.455,
+     "end": 2.825
+    },
+    {
+     "w": "B",
+     "start": 2.825,
+     "end": 2.973
+    },
+    {
+     "w": "can't",
+     "start": 2.973,
+     "end": 3.416
+    },
+    {
+     "w": "hear",
+     "start": 3.416,
+     "end": 3.786
+    },
+    {
+     "w": "node",
+     "start": 3.786,
+     "end": 4.156
+    },
+    {
+     "w": "A,",
+     "start": 4.156,
+     "end": 4.378
+    },
+    {
+     "w": "but",
+     "start": 4.7,
+     "end": 4.899
+    },
+    {
+     "w": "it",
+     "start": 4.899,
+     "end": 5.048
+    },
+    {
+     "w": "can",
+     "start": 5.048,
+     "end": 5.246
+    },
+    {
+     "w": "see",
+     "start": 5.246,
+     "end": 5.445
+    },
+    {
+     "w": "through",
+     "start": 5.445,
+     "end": 5.843
+    },
+    {
+     "w": "the",
+     "start": 5.843,
+     "end": 6.041
+    },
+    {
+     "w": "drone",
+     "start": 6.041,
+     "end": 6.339
+    },
+    {
+     "w": "that",
+     "start": 6.339,
+     "end": 6.588
+    },
+    {
+     "w": "A",
+     "start": 6.588,
+     "end": 6.687
+    },
+    {
+     "w": "is",
+     "start": 6.687,
+     "end": 6.836
+    },
+    {
+     "w": "still",
+     "start": 6.836,
+     "end": 7.134
+    },
+    {
+     "w": "flying,",
+     "start": 7.134,
+     "end": 7.532
+    },
+    {
+     "w": "so",
+     "start": 7.76,
+     "end": 7.938
+    },
+    {
+     "w": "it",
+     "start": 7.938,
+     "end": 8.116
+    },
+    {
+     "w": "stays",
+     "start": 8.116,
+     "end": 8.472
+    },
+    {
+     "w": "on",
+     "start": 8.472,
+     "end": 8.65
+    },
+    {
+     "w": "standby.",
+     "start": 8.65,
+     "end": 9.184
+    },
+    {
+     "w": "No",
+     "start": 9.815,
+     "end": 9.98
+    },
+    {
+     "w": "split",
+     "start": 9.98,
+     "end": 10.31
+    },
+    {
+     "w": "brain.",
+     "start": 10.31,
+     "end": 10.694
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "file": "10-the-gauntlet-live-on-qnx-end.mp3",
+   "scene": "The gauntlet, live on QNX",
+   "beat": "End",
+   "text": "Ten out of ten, in one flight.",
+   "caption": "Ten out of ten, in one flight.",
+   "duration": 1.907,
+   "words": [
+    {
+     "w": "Ten",
+     "start": 0.0,
+     "end": 0.246
+    },
+    {
+     "w": "out",
+     "start": 0.246,
+     "end": 0.492
+    },
+    {
+     "w": "of",
+     "start": 0.492,
+     "end": 0.677
+    },
+    {
+     "w": "ten,",
+     "start": 0.677,
+     "end": 0.984
+    },
+    {
+     "w": "in",
+     "start": 0.984,
+     "end": 1.169
+    },
+    {
+     "w": "one",
+     "start": 1.169,
+     "end": 1.415
+    },
+    {
+     "w": "flight.",
+     "start": 1.415,
+     "end": 1.907
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "file": "11-why-qnx.mp3",
+   "scene": "Why QNX",
+   "beat": null,
+   "text": "Why Q-N-X? Because every part is its own process. When a task fails, Q-N-X lets us restart just that task, in milliseconds, without rebooting the computer. So switching computers becomes the last step, not the first. Check-ins are Q-N-X pulses, so the control loop never waits on the process that watches it.",
+   "caption": "Why QNX? Because every part is its own process. When a task fails, QNX lets us restart just that task, in milliseconds, without rebooting the computer. So switching computers becomes the last step, not the first. Check-ins are QNX pulses, so the control loop never waits on the process that watches it.",
+   "duration": 24.137,
+   "words": [
+    {
+     "w": "Why",
+     "start": 0.0,
+     "end": 0.501
+    },
+    {
+     "w": "Q-N-X?",
+     "start": 0.501,
+     "end": 1.377
+    },
+    {
+     "w": "Because",
+     "start": 1.925,
+     "end": 2.455
+    },
+    {
+     "w": "every",
+     "start": 2.455,
+     "end": 2.853
+    },
+    {
+     "w": "part",
+     "start": 2.853,
+     "end": 3.185
+    },
+    {
+     "w": "is",
+     "start": 3.185,
+     "end": 3.383
+    },
+    {
+     "w": "its",
+     "start": 3.383,
+     "end": 3.649
+    },
+    {
+     "w": "own",
+     "start": 3.649,
+     "end": 3.914
+    },
+    {
+     "w": "process.",
+     "start": 3.914,
+     "end": 4.51
+    },
+    {
+     "w": "When",
+     "start": 4.995,
+     "end": 5.315
+    },
+    {
+     "w": "a",
+     "start": 5.315,
+     "end": 5.443
+    },
+    {
+     "w": "task",
+     "start": 5.443,
+     "end": 5.763
+    },
+    {
+     "w": "fails,",
+     "start": 5.763,
+     "end": 6.211
+    },
+    {
+     "w": "Q-N-X",
+     "start": 6.582,
+     "end": 6.717
+    },
+    {
+     "w": "lets",
+     "start": 6.717,
+     "end": 6.83
+    },
+    {
+     "w": "us",
+     "start": 6.83,
+     "end": 6.898
+    },
+    {
+     "w": "restart",
+     "start": 6.898,
+     "end": 7.078
+    },
+    {
+     "w": "just",
+     "start": 7.078,
+     "end": 7.191
+    },
+    {
+     "w": "that",
+     "start": 7.191,
+     "end": 7.304
+    },
+    {
+     "w": "task,",
+     "start": 7.304,
+     "end": 7.44
+    },
+    {
+     "w": "in",
+     "start": 7.696,
+     "end": 8.077
+    },
+    {
+     "w": "milliseconds,",
+     "start": 8.077,
+     "end": 9.857
+    },
+    {
+     "w": "without",
+     "start": 10.28,
+     "end": 10.956
+    },
+    {
+     "w": "rebooting",
+     "start": 10.956,
+     "end": 11.801
+    },
+    {
+     "w": "the",
+     "start": 11.801,
+     "end": 12.139
+    },
+    {
+     "w": "computer.",
+     "start": 12.139,
+     "end": 12.984
+    },
+    {
+     "w": "So",
+     "start": 13.52,
+     "end": 13.611
+    },
+    {
+     "w": "switching",
+     "start": 13.611,
+     "end": 13.916
+    },
+    {
+     "w": "computers",
+     "start": 13.916,
+     "end": 14.22
+    },
+    {
+     "w": "becomes",
+     "start": 14.22,
+     "end": 14.463
+    },
+    {
+     "w": "the",
+     "start": 14.463,
+     "end": 14.585
+    },
+    {
+     "w": "last",
+     "start": 14.585,
+     "end": 14.737
+    },
+    {
+     "w": "step,",
+     "start": 14.737,
+     "end": 14.919
+    },
+    {
+     "w": "not",
+     "start": 15.163,
+     "end": 15.531
+    },
+    {
+     "w": "the",
+     "start": 15.531,
+     "end": 15.9
+    },
+    {
+     "w": "first.",
+     "start": 15.9,
+     "end": 16.544
+    },
+    {
+     "w": "Check-ins",
+     "start": 16.834,
+     "end": 17.136
+    },
+    {
+     "w": "are",
+     "start": 17.136,
+     "end": 17.257
+    },
+    {
+     "w": "Q-N-X",
+     "start": 17.257,
+     "end": 17.439
+    },
+    {
+     "w": "pulses,",
+     "start": 17.439,
+     "end": 17.681
+    },
+    {
+     "w": "so",
+     "start": 18.241,
+     "end": 18.502
+    },
+    {
+     "w": "the",
+     "start": 18.502,
+     "end": 18.849
+    },
+    {
+     "w": "control",
+     "start": 18.849,
+     "end": 19.544
+    },
+    {
+     "w": "loop",
+     "start": 19.544,
+     "end": 19.978
+    },
+    {
+     "w": "never",
+     "start": 19.978,
+     "end": 20.499
+    },
+    {
+     "w": "waits",
+     "start": 20.499,
+     "end": 21.02
+    },
+    {
+     "w": "on",
+     "start": 21.02,
+     "end": 21.28
+    },
+    {
+     "w": "the",
+     "start": 21.28,
+     "end": 21.628
+    },
+    {
+     "w": "process",
+     "start": 21.628,
+     "end": 22.322
+    },
+    {
+     "w": "that",
+     "start": 22.322,
+     "end": 22.756
+    },
+    {
+     "w": "watches",
+     "start": 22.756,
+     "end": 23.451
+    },
+    {
+     "w": "it.",
+     "start": 23.451,
+     "end": 23.798
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "file": "12-results-and-close.mp3",
+   "scene": "Results and close",
+   "beat": null,
+   "text": "On Q-N-X, the test suite passes three runs in a row, and the gauntlet ten in a row. Every detected takeover lands in under a hundred milliseconds. The code, the run records and the build instructions are on GitHub. Hover: keep flying when a computer fails.",
+   "caption": "On QNX, the test suite passes three runs in a row, and the gauntlet ten in a row. Every detected takeover lands in under a hundred milliseconds. The code, the run records and the build instructions are on GitHub. Hover: keep flying when a computer fails.",
+   "duration": 19.304,
+   "words": [
+    {
+     "w": "On",
+     "start": 0.0,
+     "end": 0.363
+    },
+    {
+     "w": "Q-N-X,",
+     "start": 0.363,
+     "end": 1.21
+    },
+    {
+     "w": "the",
+     "start": 1.417,
+     "end": 1.638
+    },
+    {
+     "w": "test",
+     "start": 1.638,
+     "end": 1.914
+    },
+    {
+     "w": "suite",
+     "start": 1.914,
+     "end": 2.246
+    },
+    {
+     "w": "passes",
+     "start": 2.246,
+     "end": 2.633
+    },
+    {
+     "w": "three",
+     "start": 2.633,
+     "end": 2.965
+    },
+    {
+     "w": "runs",
+     "start": 2.965,
+     "end": 3.241
+    },
+    {
+     "w": "in",
+     "start": 3.241,
+     "end": 3.407
+    },
+    {
+     "w": "a",
+     "start": 3.407,
+     "end": 3.518
+    },
+    {
+     "w": "row,",
+     "start": 3.518,
+     "end": 3.794
+    },
+    {
+     "w": "and",
+     "start": 4.197,
+     "end": 4.445
+    },
+    {
+     "w": "the",
+     "start": 4.445,
+     "end": 4.693
+    },
+    {
+     "w": "gauntlet",
+     "start": 4.693,
+     "end": 5.25
+    },
+    {
+     "w": "ten",
+     "start": 5.25,
+     "end": 5.498
+    },
+    {
+     "w": "in",
+     "start": 5.498,
+     "end": 5.684
+    },
+    {
+     "w": "a",
+     "start": 5.684,
+     "end": 5.808
+    },
+    {
+     "w": "row.",
+     "start": 5.808,
+     "end": 6.118
+    },
+    {
+     "w": "Every",
+     "start": 6.809,
+     "end": 7.143
+    },
+    {
+     "w": "detected",
+     "start": 7.143,
+     "end": 7.645
+    },
+    {
+     "w": "takeover",
+     "start": 7.645,
+     "end": 8.147
+    },
+    {
+     "w": "lands",
+     "start": 8.147,
+     "end": 8.481
+    },
+    {
+     "w": "in",
+     "start": 8.481,
+     "end": 8.648
+    },
+    {
+     "w": "under",
+     "start": 8.648,
+     "end": 8.983
+    },
+    {
+     "w": "a",
+     "start": 8.983,
+     "end": 9.094
+    },
+    {
+     "w": "hundred",
+     "start": 9.094,
+     "end": 9.54
+    },
+    {
+     "w": "milliseconds.",
+     "start": 9.54,
+     "end": 10.321
+    },
+    {
+     "w": "The",
+     "start": 10.321,
+     "end": 10.544
+    },
+    {
+     "w": "code,",
+     "start": 10.544,
+     "end": 10.878
+    },
+    {
+     "w": "the",
+     "start": 11.497,
+     "end": 11.741
+    },
+    {
+     "w": "run",
+     "start": 11.741,
+     "end": 11.984
+    },
+    {
+     "w": "records",
+     "start": 11.984,
+     "end": 12.471
+    },
+    {
+     "w": "and",
+     "start": 12.471,
+     "end": 12.715
+    },
+    {
+     "w": "the",
+     "start": 12.715,
+     "end": 12.958
+    },
+    {
+     "w": "build",
+     "start": 12.958,
+     "end": 13.324
+    },
+    {
+     "w": "instructions",
+     "start": 13.324,
+     "end": 14.115
+    },
+    {
+     "w": "are",
+     "start": 14.115,
+     "end": 14.359
+    },
+    {
+     "w": "on",
+     "start": 14.359,
+     "end": 14.541
+    },
+    {
+     "w": "GitHub.",
+     "start": 14.541,
+     "end": 15.029
+    },
+    {
+     "w": "Hover:",
+     "start": 15.823,
+     "end": 16.267
+    },
+    {
+     "w": "keep",
+     "start": 16.888,
+     "end": 17.188
+    },
+    {
+     "w": "flying",
+     "start": 17.188,
+     "end": 17.607
+    },
+    {
+     "w": "when",
+     "start": 17.607,
+     "end": 17.906
+    },
+    {
+     "w": "a",
+     "start": 17.906,
+     "end": 18.026
+    },
+    {
+     "w": "computer",
+     "start": 18.026,
+     "end": 18.565
+    },
+    {
+     "w": "fails.",
+     "start": 18.565,
+     "end": 18.984
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+/* Video cards, 1920×1080, in the dashboard's skin tokens (dashboard/css/skins.css). */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-body); }
+/* Code is shown as typed: no ligatures turning != into ≠. */
+.term, .pane-body, .url { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+body.clear { background: transparent; }
+#card { position: absolute; inset: 0; }
+
+#preview {
+  position: absolute; top: 28px; right: 32px; z-index: 9;
+  padding: 10px 18px; border-radius: 8px;
+  background: #000; color: #fff; font: 700 22px var(--font-mono); letter-spacing: 0.04em;
+}
+#preview[hidden] { display: none; }
+
+.rise { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.rise.in { opacity: 1; transform: none; }
+.fade { transition: opacity 0.35s ease; }
+.gone { opacity: 0; }
+
+/* ----- title and closing ------------------------------------------------------------- */
+
+.band { position: absolute; left: 0; right: 0; top: 0; height: 22px; background: var(--header-bg); border-bottom: 3px solid var(--line); }
+.title-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 200px; gap: 28px; }
+.wordmark { font-family: var(--font-head); font-weight: 900; font-size: 260px; line-height: 0.9; letter-spacing: -0.02em; color: var(--ink); }
+.wordmark .dot { color: var(--alert); }
+.tagline { font-family: var(--font-head); font-weight: 700; font-size: 68px; line-height: 1.1; }
+.small { font-size: 34px; font-weight: 500; color: var(--muted); }
+.rule { width: 220px; height: 8px; background: var(--rule); border-radius: 4px; }
+.url { font-family: var(--font-mono); font-weight: 700; font-size: 52px; color: var(--ink); }
+
+/* ----- terminal ------------------------------------------------------------------------ */
+
+.term {
+  position: absolute; left: 110px; right: 110px; top: 110px; bottom: 180px;
+  display: flex; flex-direction: column;
+  background: var(--ink); color: #F4EEE2; border-radius: 18px; border: 3px solid var(--line);
+  font-family: var(--font-mono); font-size: 28px; line-height: 1.5;
+  overflow: hidden;
+}
+.term-bar { height: 62px; display: flex; align-items: center; gap: 12px; padding: 0 26px; background: rgba(255,255,255,0.08); font-size: 24px; color: #C9CEE4; }
+.term-bar i { width: 16px; height: 16px; border-radius: 50%; background: #C9CEE4; opacity: 0.5; display: inline-block; }
+.term-bar span { margin-left: 14px; }
+.term-body { flex: 1; padding: 26px 34px; white-space: pre-wrap; word-break: break-all; overflow: hidden; }
+.term .prompt { color: #F2A28F; }
+.term .out { color: #F4EEE2; }
+.term .hot { color: #FFD27A; font-weight: 700; }
+.cursor { display: inline-block; width: 0.6em; height: 1.05em; vertical-align: -0.15em; background: #F4EEE2; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ----- code ---------------------------------------------------------------------------- */
+
+.code-set { position: absolute; left: 110px; right: 110px; top: 70px; bottom: 170px; display: flex; flex-direction: column; gap: 26px; }
+.pane { flex: none; min-width: 0; background: var(--card); border: var(--bw) solid var(--card-line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.pane-head { padding: 14px 26px; border-bottom: var(--bw) solid var(--card-line); font: 700 26px var(--font-mono); display: flex; justify-content: space-between; }
+.pane-head .tag { font: 700 20px var(--font-head); letter-spacing: 0.08em; text-transform: uppercase; color: var(--alert); align-self: center; }
+.pane-body { padding: 10px 0; font-family: var(--font-mono); font-size: 25px; line-height: 1.5; white-space: pre; overflow: hidden; }
+.ln { display: flex; padding: 0 22px 0 0; border-left: 8px solid transparent; transition: background 0.3s ease, border-color 0.3s ease; }
+.ln .no { width: 64px; flex: none; text-align: right; padding-right: 20px; color: var(--grid-line); }
+.ln.on { background: var(--alert-tint); border-left-color: var(--alert); }
+.c-com { color: var(--muted); }
+.c-kw { font-weight: 700; }
+.c-str { color: var(--alert-text); }
+.c-api { color: var(--alert); font-weight: 700; }
+.c-api.marked { background: var(--alert); color: var(--alert-ink); border-radius: 4px; transition: background 0.3s ease, color 0.3s ease; }
+
+/* ----- results ------------------------------------------------------------------------- */
+
+.res { position: absolute; inset: 90px 150px 150px; display: flex; flex-direction: column; gap: 38px; }
+.res h1 { margin: 0; font: var(--head-weight) 76px var(--font-head); letter-spacing: 0.01em; text-transform: uppercase; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.tile { background: var(--card); border: var(--bw) solid var(--card-line); border-radius: var(--radius); padding: 30px 34px; min-height: 300px; transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease; }
+.tile .lab { font: 800 24px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tile .big { white-space: nowrap; font: 800 74px var(--font-head); line-height: 1.05; margin-top: 18px; }
+.tile .sub { font-size: 30px; line-height: 1.35; margin-top: 14px; color: var(--muted); }
+.tile.focus, .repo.focus { border-color: var(--alert); box-shadow: 0 0 0 6px var(--alert); transform: translateY(-6px); }
+.repo { background: var(--card); border: var(--bw) solid var(--card-line); border-radius: var(--radius); padding: 26px 34px; display: flex; justify-content: space-between; align-items: center; gap: 24px; transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease; }
+.repo .url { font-size: 46px; }
+.repo .what { font-size: 28px; color: var(--muted); }
+.note { font-size: 24px; color: var(--muted); }
+
+/* ----- captions (laid over the footage) ------------------------------------------------ */
+
+.cap-wrap { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; }
+.cap {
+  max-width: 1600px; padding: 18px 36px; border-radius: 16px;
+  background: var(--ink); color: #FFFFFF; border: 3px solid #FFFFFF;
+  font: 700 44px/1.25 var(--font-head); text-align: center;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+.badge {
+  position: absolute; top: 24px; left: 36px; padding: 10px 22px; border-radius: 999px;
+  background: var(--alert); color: var(--alert-ink); border: 3px solid #FFFFFF;
+  font: 800 34px var(--font-head); letter-spacing: 0.04em;
+}
