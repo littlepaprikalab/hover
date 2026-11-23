@@ -48,6 +48,12 @@ Build in this order:
 - The baseline demo shows the drone hitting the ground.
 - Recorded `takeover_ms` for a silent primary is under 100 ms (or the limit used is recorded with the reason).
 
+**Status on QNX (Nov 23, 2026), on two QEMU nodes running QNX 8.0:**
+
+- M0: `scripts/check_env.sh` passes every line (docs/06).
+- M1: after a reset, with Node B frozen, Node A alone held 10.0 m within 0.007 m for 61 s. `delay_cycle` 30 ms gave one `deadline_missed` (late 16 ms) and nothing else. `hang` on control gave a restart, with `process_started` 77 ms after the injection, a 25 ms check-in and a 0.054 m dip. Logic tests pass.
+- M2: the suite passed three runs in a row, the gauntlet ten in a row, and in the baseline demo the drone hit the ground 1.57 s after the primary froze. A detected takeover took 73.7–92.1 ms, under the 100 ms limit. All measured values are in docs/04, "Limits used".
+
 ## M3 · Dashboard (by Thu, Dec 10)
 
 1. Rig WebSocket server and static file serving.

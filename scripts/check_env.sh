@@ -62,8 +62,10 @@ freeze_resume() {  # SIGSTOP stops the node answering; SIGCONT brings it back
     return 1
 }
 
+LINK=/usr/local/sbin/fo-link   # root-owned copy allowed by sudoers (scripts/install_fo_link.sh)
+
 TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"; sudo -n "$HERE/fo-link.sh" restore >/dev/null 2>&1' EXIT
+trap 'rm -rf "$TMP"; sudo -n "$LINK" restore >/dev/null 2>&1' EXIT
 
 echo "== host"
 result "nested virtualization (vmx in /proc/cpuinfo)" grep -qw vmx /proc/cpuinfo
@@ -105,12 +107,15 @@ result "UDP node B -> node A" node_to_node b a $A_IP 47916
 echo "== faults"
 result "SIGSTOP/SIGCONT of QEMU freezes and resumes node A" freeze_resume a $A_IP
 result "SIGSTOP/SIGCONT of QEMU freezes and resumes node B" freeze_resume b $B_IP
-result "link cut runs (sudo -n scripts/fo-link.sh cut)" sudo -n "$HERE/fo-link.sh" cut
+result "fo-link installed root-owned ($LINK)" sh -c "test \"\$(stat -c %U:%a '$LINK')\" = root:755"
+result "installed fo-link matches scripts/fo-link.sh" cmp -s "$LINK" "$HERE/fo-link.sh"
+result "sudo allows $LINK without a password (/etc/sudoers.d/fo-link)" sudo -n -l "$LINK"
+result "link cut runs (sudo -n $LINK cut)" sudo -n "$LINK" cut
 result "link cut: UDP node A -> node B blocked" node_not_to_node a b $B_IP 47917
 result "link cut: node B cannot ping node A" node_cannot_ping b $A_IP
 result "link cut: UDP node A -> host still flows" node_to_host a 47918
 result "link cut: UDP host -> node B still flows" host_to_node b $B_IP 47919
-result "link restore runs (sudo -n scripts/fo-link.sh restore)" sudo -n "$HERE/fo-link.sh" restore
+result "link restore runs (sudo -n $LINK restore)" sudo -n "$LINK" restore
 result "link restored: UDP node A -> node B" node_to_node a b $B_IP 47920
 
 echo "== repository"

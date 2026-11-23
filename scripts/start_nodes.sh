@@ -48,3 +48,12 @@ for n in "${nodes[@]}"; do
     "${cmd[@]}"
     echo "node $n started (pid $(cat "$pidfile"))"
 done
+
+# Permanent ARP entries on the host for both nodes (see net_setup.sh).
+neigh=()
+for n in a b; do
+    ip=$(sed -n "s/^OPT_IP='\(.*\)'/\1/p" "$NODES_DIR/$n/local/options" 2>/dev/null)
+    mac=$(sed -n "s/^OPT_MACADDR='\(.*\)'/\1/p" "$NODES_DIR/$n/local/options" 2>/dev/null)
+    [ -n "$ip" ] && [ -n "$mac" ] && neigh+=("$ip=$mac")
+done
+[ ${#neigh[@]} -eq 0 ] || sudo "$HERE/net_setup.sh" neigh "${neigh[@]}"

@@ -17,6 +17,8 @@ from typing import Protocol
 from rig.services import HeartbeatRelay
 
 ROOT = Path(__file__).resolve().parents[2]
+# The root-owned copy of scripts/fo-link.sh that sudoers allows (scripts/install_fo_link.sh).
+INSTALLED_LINK_SCRIPT = Path("/usr/local/sbin/fo-link")
 
 
 class Host(Protocol):
@@ -99,12 +101,17 @@ class LocalHost:
 
 class QemuHost:
     """Nodes on QEMU (docs/06). The start script writes each QEMU PID to ``~/nodes/<a|b>/qemu.pid``;
-    the link is cut by ``scripts/fo-link.sh`` through a narrow sudoers rule.
+    the link is cut by ``fo-link`` through a narrow sudoers rule: the root-owned copy in
+    ``/usr/local/sbin`` when it is installed, otherwise ``scripts/fo-link.sh`` (which then needs
+    wider sudo rights).
     """
 
     def __init__(self, nodes_dir: Path | None = None, link_script: Path | None = None) -> None:
         self.nodes_dir = nodes_dir or Path.home() / "nodes"
-        self.link_script = link_script or ROOT / "scripts" / "fo-link.sh"
+        if link_script is None:
+            installed = INSTALLED_LINK_SCRIPT
+            link_script = installed if installed.exists() else ROOT / "scripts" / "fo-link.sh"
+        self.link_script = link_script
 
     def _pid(self, node: str) -> int | str:
         path = self.nodes_dir / node.lower() / "qemu.pid"
@@ -139,7 +146,9 @@ class QemuHost:
             stderr=asyncio.subprocess.PIPE,
         )
         _, err = await proc.communicate()
-        return None if proc.returncode == 0 else f"fo-link.sh {action}: {err.decode().strip()}"
+        if proc.returncode == 0:
+            return None
+        return f"{self.link_script} {action}: {err.decode().strip()}"
 
     async def cut_link(self) -> str | None:
         return await self._link("cut")

@@ -174,8 +174,15 @@ class Runner:
 
         The link stays cut while the nodes reboot, so neither hears the other's old
         processes; the plant is reset and held quiet until both nodes have rebooted, so
-        Node A finds it unowned at epoch 0 when its boot listen ends.
+        Node A finds it unowned at epoch 0 when its boot listen ends. A reset that fails
+        still restores the link, so it never leaves the nodes cut off from each other.
         """
+        err = await self._reset()
+        if err and (link_err := await self.system.inject("restore_link")):
+            err += f"; restore_link: {link_err}"
+        return err
+
+    async def _reset(self) -> str | None:
         sys, view = self.system, self.view
         timeout = sys.rig.reset_timeout_s
         sys.hub.rig_event(self.now(), "reset_started")
