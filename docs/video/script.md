@@ -6,6 +6,7 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 - **Captions:** short on-screen text per beat, plus closed captions for YouTube made from the narration.
 - **Recording:** 1920×1080, Chart skin, dashboard tab in full screen (hides the address and bookmarks bars), against the QNX nodes. Record each scene as its own take; speed up waits in the edit.
 - **Rules (docs/01):** no music unless you hold the rights; no third-party logos or trademarks on screen (full screen keeps the browser's own bar out of frame).
+- **Narration as generated (ElevenLabs, voice Lily):** 12 clips, 2:38 with 1.2 s pauses. Clip lengths: 12.1, 22.3, 7.2, then the gauntlet's seven beats (8.8, 10.4, 8.1, 12.9, 6.2, 11.1, 1.9), 24.1 and 19.3 s. docs/08's slots for "The idea" and "It really runs on QNX" moved by three seconds to fit them.
 - **Numbers:** the narration uses rounded figures that hold across all QNX runs (docs/04, "Limits used"; docs/07, M2). The exact values of the take are on screen; captions can quote them.
 
 ## 0:00–0:15 · No failover: the drone falls
@@ -17,25 +18,25 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 **Captions:** "No failover: both computers frozen" · "Ground hit 1.6 s after the primary froze"
 
-## 0:15–0:35 · The idea
+## 0:15–0:38 · The idea
 
 **On screen:** a title card ("hover · a failover kit for QNX 8.0"), then the Console's system row (two node cards, the link, the drone) and the "Inject a fault" panel's recovery ladder. The architecture diagram from the "Architecture overview" session can replace the ladder.
 
-**Narration (≈ 55 words):**
-> Hover is a failover kit for Q-N-X control applications. Two Q-N-X computers run the same software: one flies the drone, the other shadows it, ready to take over. When something goes wrong, a recovery ladder decides how far to go: log it, restart the task, hand over on purpose, or, if a computer goes silent, let the standby take command.
+**Narration (≈ 45 words):**
+> Hover is a failover kit for Q-N-X control applications. Two Q-N-X computers run the same software: one flies, the other shadows it, ready. A recovery ladder decides how far to go: log it, restart the task, hand over on purpose, or let the standby take command.
 
 **Captions:** "Two QNX computers · one in command, one on standby" · "Recovery ladder: log → restart → hand over → take over"
 
-## 0:35–0:45 · It really runs on QNX
+## 0:38–0:46 · It really runs on QNX
 
 **On screen:** a terminal on Node A: `uname -a` (QNX node-a 8.0.0 … x86_64), then `pidin -F "%N %p %J"` (health 50f, control 45f, redundancy 40f, iogw 40f). Show the priorities only once the process-priorities PR is merged and on the nodes.
 
-**Narration (≈ 25 words):**
-> Both nodes run Q-N-X eight, in virtual machines. Health, control, redundancy and the I-O gateway are separate Q-N-X processes, with real-time priorities.
+**Narration (≈ 15 words):**
+> Both nodes run Q-N-X eight in virtual machines, as separate processes with real-time priorities.
 
 **Caption:** "QNX 8.0.0 in QEMU · separate processes, real-time priorities"
 
-## 0:45–1:55 · The gauntlet, live on QNX
+## 0:46–1:55 · The gauntlet, live on QNX
 
 **On screen:** Scenarios → Gauntlet → Run the gauntlet. Record the whole run (about 30 s with the reset). In the edit, hold on each step below and speed up the rest. For step 7, cut to the Handover close-up: the misses tick 1, 2, 3 and the takeover column lights up.
 
