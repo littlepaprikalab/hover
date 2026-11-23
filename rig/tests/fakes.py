@@ -31,7 +31,9 @@ class FakePlant:
 
 
 class FakeSystem:
-    def __init__(self, fail_ops: dict[str, str] | None = None) -> None:
+    def __init__(
+        self, fail_ops: dict[str, str] | None = None, no_reply: dict[str, int] | None = None
+    ) -> None:
         self.rig = RigConfig(poll_ms=2, reset_timeout_s=2.0, record_after_failure_s=0.3)
         self.plant_config = PlantConfig()
         self.timing = TimingConfig()
@@ -41,6 +43,8 @@ class FakeSystem:
         self.hub.subscribe(self.view.on_obs)
         self.plant = FakePlant()
         self.fail_ops = fail_ops or {}
+        # node -> how many more soft_resets its faultd leaves unanswered (and does not apply)
+        self.no_reply = dict(no_reply or {})
         self.injected: list[tuple[str, str | None]] = []
         self.nodes = {
             "A": {"role": Role.PRIMARY, "epoch": 1, "alive": True},
@@ -111,6 +115,10 @@ class FakeSystem:
         self.injected.append((op, node))
         if op in self.fail_ops:
             return self.fail_ops[op]
+        if op == "soft_reset" and self.no_reply.get(node or "", 0) > 0:
+            self.no_reply[node or ""] -= 1
+            await asyncio.sleep(0.05)  # the fault reply timeout, shortened
+            return "no reply from faultd"
         if op == "soft_reset":
             s = self.nodes[node]
             s.update(role=Role.BOOT, alive=True, epoch=0)

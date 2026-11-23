@@ -569,7 +569,8 @@ function checkRows(sc, res) {
 }
 
 export function banner(res, sc) {
-  if (!res) return { text: "Not run yet. These are the checks it will be scored on.", tone: "" };
+  // A suite under way lists every scenario: the ones still to come have not run yet either.
+  if (!res || res.state === "pending") return { text: "Not run yet. These are the checks it will be scored on.", tone: "" };
   const checks = res.steps.flatMap((st) => st.checks);
   const passed = checks.filter((c) => c.state === "passed").length;
   const total = sc.steps.reduce((n, st) => n + st.expect.length, 0);

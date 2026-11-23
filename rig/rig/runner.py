@@ -18,6 +18,7 @@ from rig.obs import EventObs, Obs, PlantObs
 from rig.protocol import HeartbeatFlag, Role
 from rig.records import Recorder, repo_path, write_results
 from rig.scenario import Scenario, Script, Step
+from rig.services import NO_REPLY
 from rig.system import System
 from rig.view import NODES
 
@@ -190,8 +191,12 @@ class Runner:
             if err := await sys.inject(op, node):
                 return f"{op} {node or ''}: {err}".replace("  ", " ")
 
-        if not await self._wait(lambda now: all(view.fresh(n, now) for n in NODES), timeout):
-            return f"nodes not alive: {view.describe(self.now())}"
+        # A node that was just started needs a moment: wait for both nodes' heartbeats. A node
+        # that stays silent gets the soft_reset all the same (_soft_reset): its redundancy
+        # process may be gone, given up after a crash loop, and only the reset brings it back.
+        await self._wait(
+            lambda now: all(view.fresh(n, now) for n in NODES), sys.rig.reset_silent_wait_s
+        )
         sys.plant.hold()
         t = self.now()
         booted: set[str] = set()
@@ -202,9 +207,10 @@ class Runner:
 
         unsub = sys.hub.subscribe(on_boot)
         try:
-            errs = await asyncio.gather(*(sys.inject("soft_reset", n) for n in NODES))
+            deadline = t + int(timeout * NS_PER_S)
+            errs = await asyncio.gather(*(self._soft_reset(n, deadline) for n in NODES))
             if any(errs):
-                return "soft_reset: " + "; ".join(
+                return f"soft_reset ({view.describe(self.now())}): " + "; ".join(
                     f"{n}: {e}" for n, e in zip(NODES, errs, strict=True) if e
                 )
             if not await self._wait(lambda now: booted >= set(NODES), timeout):
@@ -238,6 +244,20 @@ class Runner:
             return err
         sys.hub.rig_event(self.now(), "reset_done", epoch=view.plant_epoch)
         return None
+
+    async def _soft_reset(self, node: str, deadline: int) -> str | None:
+        """soft_reset one node, sent again while its faultd does not answer, until ``deadline``.
+
+        The reply, not a heartbeat, shows that a node can take the reset: one whose redundancy
+        process is gone sends no heartbeats, and one that was just started may not have faultd
+        listening yet. Sending it twice is harmless: faultd applies a reset before it replies,
+        so every copy is applied while the plant is still held.
+        """
+        while True:
+            err = await self.system.inject("soft_reset", node)
+            if err != NO_REPLY or self.now() > deadline:
+                return err
+            await self._sleep()
 
     # ----- one step -----------------------------------------------------------------------
 

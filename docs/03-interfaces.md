@@ -135,7 +135,7 @@ Request:
 
 Reply (to the sender's address): `{"id": "f-0007", "ok": true, "error": null}`.
 
-The crash-loop flag must survive the process restart, so faultd keeps it in a file in the node's `state_dir` that `control` checks at startup: `/dev/shmem` (RAM-backed) on the QEMU nodes, `/tmp` by default and in Linux local mode.
+The crash-loop flag must survive the process restart, so faultd keeps it in a file in the node's `state_dir` that `control` checks at startup: `/dev/shmem` (RAM-backed) on the QEMU nodes, `/tmp` by default and in Linux local mode. Health removes the flags when the node software starts, so a fault does not outlive the run that injected it.
 
 Faults the rig applies on the host, not through faultd:
 
@@ -162,9 +162,9 @@ One object per datagram:
 | `role_change` | `from`, `to`, `epoch`, `reason` |
 | `health_change` | `from`, `to` |
 | `deadline_missed` | `process`, `cycle`, `late_ms` |
-| `process_restart` | `process`, `attempt`, `reason` (`hang`, `exit`) |
+| `process_restart` | `process`, `attempt`, `reason` (`hang`, `exit`, or `budget`: a restarted process did not check in within `restart_budget_ms`) |
 | `process_started` | `process`, `ms_to_checkin` |
-| `yield_requested` | `reason` |
+| `yield_requested` | `process` (the one given up), `reason` (`restarts_exhausted`) |
 | `takeover` | `epoch`, `kind` (`detected`, `planned`), `peer_misses` |
 | `stand_down` | `epoch_seen`, `reason` (`plant_reject`, `peer_higher_epoch`) |
 | `peer_miss` | `count` (1, 2, 3 ...) |
@@ -195,7 +195,7 @@ All times are rig monotonic nanoseconds (`rx_ns`, `t_ns`); the browser shows the
 | `scripts` *(added in M3)* | once, on connect | what each script will do, in plain words, before it runs (below) |
 | `notice` *(added in M3)* | when a browser command cannot be done, or to confirm a reset | `level` (`error`, `info`), `text` |
 
-On connect the rig sends `scripts`, the last `run_update` and its `cycle_record`s, the last 200 events, the altitude history (`replace: true`) and a `snapshot`, so a browser that connects or reloads mid-run is complete.
+On connect the rig sends `scripts`, the last `run_update` and its `cycle_record`s, the last 200 events, the altitude history (`replace: true`) and a `snapshot`, so a browser that connects or reloads mid-run is complete. The server runs on the same event loop as the plant, so nothing it does for a browser may take a cycle: scripts are parsed once and again only when a file changes (parsing all three on every connect took about 20 ms, and ten browsers connecting at once stalled the plant for 250 ms), and a run record's zip is built in a worker thread.
 
 `snapshot` in full:
 

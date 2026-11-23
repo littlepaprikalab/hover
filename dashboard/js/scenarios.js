@@ -187,7 +187,11 @@ function timeline(st, run) {
       cx = pending.length === 1 ? (free0 + x1) / 2 : free0 + ((x1 - 12 - free0) * i) / Math.max(1, pending.length - 1);
     }
     const cls = stp.state === "passed" ? "done" : stp.state === "failed" ? "failed" : stp.state === "running" ? "running" : "pending";
-    parts.push(s("circle", { class: `tl-step ${cls}`, cx, cy: 30, r: 12 }));
+    // The timeline is rebuilt every frame while the flight is live: start the running step's
+    // pulse as far in as it already is, so it plays once from the injection, not every frame.
+    const age = stp.t0_rx_ns ? Math.max(0, (now - stp.t0_rx_ns) / 1e6) : 1e6;
+    const style = cls === "running" ? { animationDelay: `${-Math.round(age)}ms` } : null;
+    parts.push(s("circle", { class: `tl-step ${cls}`, cx, cy: 30, r: 12, style }));
     parts.push(s("text", { class: `tl-step-t ${cls}`, x: cx, y: 35, "text-anchor": "middle", text: String(stp.id) }));
   });
 
@@ -268,14 +272,37 @@ function flightPanel() {
     t.el,
   );
   const note = el.querySelector(".panel-note");
+  let drawn = null;
   return {
     el,
     update(st, run, mode) {
       setText(note, mode === "suite" ? "Each scenario flies from a fresh reset" : "One continuous flight, no resets between steps");
-      body.replaceChildren(timeline(st, run));
+      // Rebuilding the SVG costs a few ms a frame, on a host the rig and nodes may share; once
+      // the flight has ended (or before one starts) it only changes when its inputs do.
+      const key = timelineKey(st, run);
+      if (key === null || key !== drawn) body.replaceChildren(timeline(st, run));
+      drawn = key;
       t.update(st, run);
     },
   };
+}
+
+/** Everything a finished (or absent) flight's timeline is drawn from; null while it is live. */
+function timelineKey(st, run) {
+  const f = run ? st.snap?.flight : null;
+  if (f && !f.end_ns) return null; // live: the "now" line moves every frame
+  const stepsKey = flightSteps(run).map((x) => [x.id, x.state, x.t0_rx_ns]);
+  const pts = f ? st.alt.filter(([t]) => t >= f.start_ns && t <= f.end_ns) : [];
+  return JSON.stringify([
+    Boolean(run),
+    f && [f.start_ns, f.end_ns, f.owner.length, f.standby.length],
+    stepsKey,
+    st.records.length,
+    runStatus(),
+    st.snap?.plant?.target_m,
+    pts.length,
+    pts[0]?.[0],
+  ]);
 }
 
 // ----- handover close-up ------------------------------------------------------------------
@@ -347,7 +374,8 @@ let refresh = () => {};
 /** A compact chip for a finished step: its key measurement ("takeover 85 ms"). */
 function stepChip(stp, info) {
   if (stp.state === "pending") return null;
-  if (stp.state === "running") return { text: stp.t0_rx_ns ? `running ${dur((store.snap.t_ns - stp.t0_rx_ns) / 1e6)}` : "starting", tone: "alert" };
+  // On connect the run arrives before the first snapshot (docs/03): no snapshot, no clock yet.
+  if (stp.state === "running") return { text: stp.t0_rx_ns && store.snap ? `running ${dur((store.snap.t_ns - stp.t0_rx_ns) / 1e6)}` : "starting", tone: "alert" };
   if (stp.state === "failed") return { text: "failed", tone: "alert" };
   const pairs = (info?.expect || []).map((ex, i) => ({ ex, c: stp.checks[i] })).filter((p) => p.c?.state === "passed" && p.c.measured !== null);
   const pick =

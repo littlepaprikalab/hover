@@ -20,6 +20,7 @@ from rig.protocol import Command, Heartbeat, ProtocolError, decode_as
 
 Clock = Callable[[], int]
 OnDatagram = Callable[[bytes, tuple[str, int]], None]
+NO_REPLY = "no reply from faultd"  # FaultClient.wait: the node did not answer in time
 
 
 class _Proto(asyncio.DatagramProtocol):
@@ -214,11 +215,16 @@ class FaultClient:
         return fut
 
     async def wait(self, fut: asyncio.Future[dict[str, Any]]) -> str | None:
-        """None if the node applied the fault, else the reason it did not."""
+        """None if the node applied the fault, else the reason it did not (``NO_REPLY`` if
+        faultd did not answer in time)."""
         try:
             reply = await asyncio.wait_for(fut, self.rig.fault_reply_timeout_ms / 1000)
         except TimeoutError:
-            return "no reply from faultd"
+            # Forget it: a reply that never comes would otherwise be waited for forever.
+            for fid, pending in list(self._pending.items()):
+                if pending is fut:
+                    del self._pending[fid]
+            return NO_REPLY
         return None if reply.get("ok") else str(reply.get("error") or "rejected")
 
 

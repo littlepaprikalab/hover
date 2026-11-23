@@ -101,3 +101,16 @@ def test_unquoted_on_is_rejected_with_a_hint() -> None:
 def test_relative_epoch() -> None:
     s = scenario.parse(gauntlet(expect=[{"epoch": "+1"}]))
     assert s.steps[0].expect == (EpochSpec(1, True),)
+
+
+def test_load_parses_a_script_again_only_when_it_changes(tmp_path: Path) -> None:
+    """The dashboard loads every script on each connect, on the plant's event loop."""
+    path = tmp_path / "t.yaml"
+    path.write_text(yaml.safe_dump({**gauntlet(), "name": "first"}))
+    first = scenario.load(path)
+    assert scenario.load(path) is first
+    path.write_text(yaml.safe_dump({**gauntlet(), "name": "second, edited"}))
+    assert scenario.load(path).name == "second, edited"
+    path.write_text("name: [unclosed\n")
+    with pytest.raises(ScenarioError, match="t.yaml"):
+        scenario.load(path)
