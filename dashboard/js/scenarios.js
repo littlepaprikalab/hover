@@ -101,8 +101,8 @@ function flightSteps(run) {
 }
 
 /** The SVG timeline of one flight (docs/05): steps, who held command, the standby, altitude. */
-function timeline(st, run, info) {
-  const f = st.snap?.flight;
+function timeline(st, run) {
+  const f = run ? st.snap?.flight : null; // the flight belongs to the run this view shows
   const now = st.snap?.t_ns ?? 0;
   const { w, h: H, x0, x1 } = VIEW;
   const svgAttrs = { class: "timeline", viewBox: `0 0 ${w} ${H}`, role: "img" };
@@ -232,10 +232,10 @@ function totals() {
   const checks = tile("Checks passed");
   return {
     el,
-    update(st) {
-      const f = st.snap?.flight;
+    update(st, run) {
+      const f = run ? st.snap?.flight : null;
       const t = f?.totals;
-      const r = st.snap?.run;
+      const r = run ? st.snap?.run : null;
       setText(handovers[0], t ? String(t.handovers) : "—");
       const owners = [];
       for (const [, n] of f?.owner || []) if (n && n !== owners[owners.length - 1]) owners.push(n);
@@ -273,7 +273,7 @@ function flightPanel() {
     update(st, run, mode) {
       setText(note, mode === "suite" ? "Each scenario flies from a fresh reset" : "One continuous flight, no resets between steps");
       body.replaceChildren(timeline(st, run));
-      t.update(st);
+      t.update(st, run);
     },
   };
 }
@@ -514,6 +514,9 @@ function runPanel() {
       go.disabled = busy() || st.conn !== "open";
       setAttr(go, "hidden", mine ? true : null);
       setText(pause.lastChild, status === "paused" ? "Continue" : "Pause after this step");
+      const icon = pause.querySelector("path");
+      setAttr(icon, "d", status === "paused" ? "M6 4l10 6-10 6z" : "M6 4v12M14 4v12");
+      setAttr(icon, "fill", status === "paused" ? "currentColor" : "none");
       setAttr(pause, "hidden", mine ? null : true);
       setText(stop, mine ? "Stop and reset" : status === "resetting" ? "Resetting…" : "Reset both nodes");
       stop.disabled = status === "resetting" || st.conn !== "open";
@@ -572,8 +575,10 @@ export function mountScenarios(root) {
     const f = st.snap?.flight;
     const flown = f ? clock(((f.end_ns ?? st.snap.t_ns) - f.start_ns) / 1e6) : null;
     if (run && ["running", "paused"].includes(rs)) {
-      const where = r.step_index ? `step ${r.step_index} of ${r.steps_total}` : "resetting";
-      caption = `${name} · ${rs === "paused" ? "paused · " : ""}${where}${flown ? ` · ${flown} into the flight` : ""}`;
+      const done = r.steps_passed + r.steps_failed;
+      let where = r.step_index ? `step ${r.step_index} of ${r.steps_total}` : done ? "between steps" : "resetting both nodes";
+      if (rs === "paused") where = done ? `paused after step ${done} of ${r.steps_total}` : "paused before step 1";
+      caption = `${name} · ${where}${flown ? ` · ${flown} into the flight` : ""}`;
     } else if (run) {
       caption = `${name} · ${run.state}${flown ? ` · ${flown} flight` : ""}`;
     } else if (st.run && busy()) {

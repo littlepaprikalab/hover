@@ -13,7 +13,7 @@ The dashboard only displays and sends commands. Every pass/fail, measurement and
 | File | What it does |
 |---|---|
 | `index.html` | Header, navigation, one `<section>` per screen |
-| `css/skins.css` | Skin tokens as custom properties on `:root[data-skin]` (docs/05, "Skins") |
+| `css/skins.css` | Chart, Logbook and Placard as custom properties on `:root[data-skin]` (docs/05, "Skins"); the choice is remembered per browser |
 | `css/app.css` | Layout and components, using only the tokens; motion off under `prefers-reduced-motion` |
 | `js/store.js` | The WebSocket (retries every 2 s) and everything the rig has sent |
 | `js/console.js` | Console screen: status line, system row, how did it go, cycle grid, event log, inject panel |

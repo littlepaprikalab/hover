@@ -5,7 +5,11 @@ import { mountScenarios } from "./scenarios.js";
 import { h, list, setAttr, setClass, setText } from "./dom.js";
 import { connect, store, subscribe } from "./store.js";
 
-const SKINS = [{ id: "chart", name: "Chart" }];
+const SKINS = [
+  { id: "chart", name: "Chart" },
+  { id: "logbook", name: "Logbook" },
+  { id: "placard", name: "Placard" },
+];
 const SKIN_KEY = "hover.skin";
 
 const screens = {};

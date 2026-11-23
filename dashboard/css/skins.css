@@ -53,3 +53,103 @@
   --frame-ok: var(--ok);
   --frame-alert: var(--alert);
 }
+
+/* Logbook (stretch): a field notebook. Courier Prime throughout, thin lines, square corners. */
+:root[data-skin="logbook"] {
+  --page: #E4DFD1;
+  --page-muted: #4C4940;
+  --header-bg: #146C38;
+  --header-ink: #FBF8EF;
+  --header-sub: #E3F0E6;
+  --card: #FBF8EF;
+  --strip: #EEE8D9;
+  --ink: #22211D;
+  --muted: #58554B;
+  --line: #6E6857;
+  --card-line: #CFC7B2;
+  --bw: 1.5px;
+  --radius: 4px;
+  --tab-radius: 3px;
+  --chip-radius: 3px;
+  --cell-radius: 3px;
+  --box-radius: 3px;
+  --pill: 4px;
+  --shadow: 0 2px 0 rgba(60, 50, 30, 0.12);
+  --button-shadow: none;
+  --ok: #146C38;
+  --ok-ink: #FBF8EF;
+  --ok-tint: #DCEBDF;
+  --ok-text: #0F5129;
+  --alert: #B3261E;
+  --alert-ink: #FFFFFF;
+  --alert-tint: #F6DDD7;
+  --alert-text: #7E1A14;
+  --rule: #D2574C;
+  --grid-line: #8F8875;
+  --tab-bg: #22211D;
+  --tab-ink: #FBF8EF;
+  --nav-active: rgba(255, 255, 255, 0.18);
+  --font-head: "Courier Prime", "Courier New", monospace;
+  --font-body: "Courier Prime", "Courier New", monospace;
+  --font-mono: "Courier Prime", "Courier New", monospace;
+  --head-weight: 700;
+  --h-margin: 0;
+  --h-radius: 0;
+  --h-border: none;
+  --h-bottom: 3px solid #0E4F28;
+  --h-shadow: none;
+  --rivets: none;
+  --frame-ok: var(--ok);
+  --frame-alert: var(--alert);
+}
+
+/* Placard (stretch): an equipment plate. Thick outlines, offset shadows, a riveted header. */
+:root[data-skin="placard"] {
+  --page: #E9B23F;
+  --page-muted: #3A2A1E;
+  --header-bg: #B8331B;
+  --header-ink: #FFF6E6;
+  --header-sub: #FFE6D2;
+  --card: #FFF6E6;
+  --strip: #F3E2C2;
+  --ink: #22160F;
+  --muted: #5E4A3C;
+  --line: #22160F;
+  --card-line: #22160F;
+  --bw: 3px;
+  --radius: 18px;
+  --tab-radius: 10px;
+  --chip-radius: 8px;
+  --cell-radius: 8px;
+  --box-radius: 6px;
+  --pill: 999px;
+  --shadow: 5px 5px 0 #22160F;
+  --button-shadow: 3px 3px 0 #22160F;
+  --ok: #2348A6;
+  --ok-ink: #FFFFFF;
+  --ok-tint: #D6E0F7;
+  --ok-text: #18307A;
+  --alert: #B8331B;
+  --alert-ink: #FFF6E6;
+  --alert-tint: #F6D3C6;
+  --alert-text: #7A1F0E;
+  --rule: #22160F;
+  --grid-line: #5E4A3C;
+  --tab-bg: #22160F;
+  --tab-ink: #FFF6E6;
+  --nav-active: rgba(255, 255, 255, 0.2);
+  --font-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --head-weight: 900;
+  /* The header is an inset plate: 16 px margin, rounded, outlined, offset shadow, rivets. */
+  --h-margin: 16px 20px 0;
+  --h-radius: 18px;
+  --h-border: 3px solid #22160F;
+  --h-bottom: 3px solid #22160F;
+  --h-shadow: 5px 5px 0 #22160F;
+  --rivets: block;
+  /* Placard frames every card in its outline colour, whatever the state. */
+  --frame-ok: var(--card-line);
+  --frame-alert: var(--card-line);
+}
