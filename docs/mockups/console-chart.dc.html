@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Failover console, light skins</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1B2559}a:hover{color:#C1351B}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: {{t.page}}; color: {{t.ink}}; font-family: {{t.fontBody}}; font-size: 15px; padding-bottom: 48px">
+
+<header style="position: relative; background: {{t.headerBg}}; color: {{t.headerInk}}; margin: {{t.hMargin}}; border-radius: {{t.hRadius}}; border: {{t.hBorder}}; border-bottom: {{t.hBottom}}; box-shadow: {{t.hShadow}}; padding: 14px 28px">
+<sc-if value="{{t.rivets}}" hint-placeholder-val="{{false}}">
+<span aria-hidden="true" style="position: absolute; top: 9px; left: 11px; width: 8px; height: 8px; border-radius: 50%; background: {{t.headerSub}}"></span>
+<span aria-hidden="true" style="position: absolute; top: 9px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: {{t.headerSub}}"></span>
+<span aria-hidden="true" style="position: absolute; bottom: 9px; left: 11px; width: 8px; height: 8px; border-radius: 50%; background: {{t.headerSub}}"></span>
+<span aria-hidden="true" style="position: absolute; bottom: 9px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: {{t.headerSub}}"></span>
+</sc-if>
+<div style="max-width: 1400px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px">
+<div style="display: flex; align-items: baseline; gap: 12px; margin-right: 6px">
+<span style="font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 30px; letter-spacing: -0.01em; line-height: 1">failover</span>
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: {{t.headerSub}}">flight computer console</span>
+</div>
+<nav aria-label="Sections" style="display: flex; gap: 4px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+<button type="button" aria-label="{{n.label}}" title="{{n.label}}" style="width: 44px; height: 44px; border-radius: 10px; border: none; background: {{n.bg}}; color: {{t.headerInk}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px"><path d="{{n.d}}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+</sc-for>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: {{t.headerSub}}">Skin</span>
+<div role="group" aria-label="Skin" style="display: flex; gap: 4px; padding: 3px; border-radius: {{t.pill}}; border: 2px solid {{t.headerInk}}">
+<sc-for list="{{skinList}}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="min-height: 44px; padding: 0 16px; border-radius: {{t.pill}}; border: none; background: {{s.bg}}; color: {{s.color}}; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{s.name}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1400px; margin: 0 auto; padding: 26px 32px 0; display: flex; flex-direction: column; gap: 22px">
+
+<section aria-label="Status" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 30px">
+<div style="display: flex; flex-direction: column; gap: 8px; margin-right: auto">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: {{t.pageMuted}}">Last run · Node goes silent</span>
+<h1 style="margin: 0; font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 42px; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.005em">Node B is flying the drone</h1>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 58px; height: 58px; border-radius: 50%; background: {{t.alert}}; color: {{t.alertInk}}; border: {{t.bw}} solid {{t.line}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 30px">2</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase">Epoch</span>
+<span style="font-size: 13px; color: {{t.pageMuted}}">goes up by 1 at each takeover</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase">Cycle</span>
+<span style="font-family: {{t.fontMono}}; font-size: 24px; font-weight: 700">20 ms</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase">Last test</span>
+<span style="background: {{t.ok}}; color: {{t.okInk}}; border: {{t.bw}} solid {{t.line}}; border-radius: {{t.pill}}; padding: 5px 14px; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase">Passed 4 of 4</span>
+</div>
+<span style="border: 2px dashed {{t.ink}}; border-radius: {{t.chipRadius}}; padding: 5px 10px; font-size: 13px; font-weight: 700">Sample data</span>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 18px 0">
+
+<section aria-label="Node A" style="flex: 1 1 300px; min-width: 0; margin-top: 16px; background: {{t.card}}; border: {{t.bw}} solid {{a.frame}}; border-radius: {{t.radius}}; box-shadow: {{t.shadow}}; padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-top: -17px">
+<span style="background: {{a.tabBg}}; color: {{a.tabInk}}; border: {{t.bw}} solid {{t.line}}; border-radius: {{t.tabRadius}}; padding: 5px 12px; font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase">{{a.tab}}</span>
+<span style="background: {{t.tabBg}}; color: {{t.tabInk}}; border: {{t.bw}} solid {{t.line}}; border-radius: {{t.tabRadius}}; padding: 5px 12px; font-family: {{t.fontMono}}; font-size: 13px; font-weight: 700">{{a.since}}</span>
+</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap">
+<h2 style="margin: 0; font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 28px; text-transform: uppercase">Node A</h2>
+<span style="font-family: {{t.fontMono}}; font-size: 13px; color: {{t.muted}}">{{a.role}}</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px">
+<sc-for list="{{a.procs}}" as="p" hint-placeholder-count="4">
+<li style="display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center">
+<span aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: {{t.boxRadius}}; border: 2px solid {{p.boxLine}}; background: {{p.boxBg}}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 20 20" style="width: 16px; height: 16px"><path d="{{p.glyph}}" fill="none" stroke="{{p.glyphColor}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span style="font-weight: 700">{{p.name}}</span>
+<span style="font-family: {{t.fontMono}}; font-size: 13px; padding: 3px 8px; border-radius: {{t.chipRadius}}; background: {{p.chipBg}}; color: {{p.chipInk}}">{{p.status}}</span>
+</li>
+</sc-for>
+</ul>
+<dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 14px; border-top: 1px dashed {{t.gridLine}}; padding-top: 12px">
+<dt style="color: {{t.muted}}">Heartbeat</dt><dd style="margin: 0; font-weight: 700">none for 4.2 s</dd>
+<dt style="color: {{t.muted}}">Its commands</dt><dd style="margin: 0; font-weight: 700">rejected by the drone</dd>
+</dl>
+<button type="button" style="margin-top: auto; min-height: 46px; border-radius: {{t.pill}}; border: {{t.bw}} solid {{t.line}}; background: {{t.card}}; color: {{t.ink}}; box-shadow: {{t.btnShadow}}; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Recover Node A</button>
+</section>
+
+<div style="flex: 0 0 108px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px 6px 0; box-sizing: border-box">
+<div style="width: 100%; display: flex; align-items: center">
+<span style="flex: 1; border-top: 3px dashed {{t.alert}}"></span>
+<span aria-hidden="true" style="width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: {{t.alert}}; border: {{t.bw}} solid {{t.line}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 20 20" style="width: 14px; height: 14px"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="{{t.alertInk}}" stroke-width="3" stroke-linecap="round"></path></svg></span>
+<span style="flex: 1; border-top: 3px dashed {{t.alert}}"></span>
+</div>
+<span style="font-size: 13px; font-weight: 800; text-align: center; line-height: 1.3">heartbeat lost</span>
+</div>
+
+<section aria-label="Node B" style="flex: 1 1 300px; min-width: 0; margin-top: 16px; background: {{t.card}}; border: {{t.bw}} solid {{b.frame}}; border-radius: {{t.radius}}; box-shadow: {{t.shadow}}; padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-top: -17px">
+<span style="background: {{b.tabBg}}; color: {{b.tabInk}}; border: {{t.bw}} solid {{t.line}}; border-radius: {{t.tabRadius}}; padding: 5px 12px; font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase">{{b.tab}}</span>
+<span style="background: {{t.tabBg}}; color: {{t.tabInk}}; border: {{t.bw}} solid {{t.line}}; border-radius: {{t.tabRadius}}; padding: 5px 12px; font-family: {{t.fontMono}}; font-size: 13px; font-weight: 700">{{b.since}}</span>
+</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap">
+<h2 style="margin: 0; font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 28px; text-transform: uppercase">Node B</h2>
+<span style="font-family: {{t.fontMono}}; font-size: 13px; color: {{t.muted}}">{{b.role}}</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px">
+<sc-for list="{{b.procs}}" as="p" hint-placeholder-count="4">
+<li style="display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center">
+<span aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: {{t.boxRadius}}; border: 2px solid {{p.boxLine}}; background: {{p.boxBg}}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 20 20" style="width: 16px; height: 16px"><path d="{{p.glyph}}" fill="none" stroke="{{p.glyphColor}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span style="font-weight: 700">{{p.name}}</span>
+<span style="font-family: {{t.fontMono}}; font-size: 13px; padding: 3px 8px; border-radius: {{t.chipRadius}}; background: {{p.chipBg}}; color: {{p.chipInk}}">{{p.status}}</span>
+</li>
+</sc-for>
+</ul>
+<dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 14px; border-top: 1px dashed {{t.gridLine}}; padding-top: 12px">
+<dt style="color: {{t.muted}}">Heartbeat</dt><dd style="margin: 0; font-weight: 700">every 20 ms</dd>
+<dt style="color: {{t.muted}}">Its commands</dt><dd style="margin: 0; font-weight: 700">accepted by the drone</dd>
+</dl>
+<p style="margin: auto 0 0; min-height: 46px; box-sizing: border-box; display: flex; align-items: center; padding: 8px 12px; border-radius: {{t.chipRadius}}; background: {{t.alertTint}}; color: {{t.alertText}}; font-size: 14px; font-weight: 700">No standby until Node A recovers</p>
+</section>
+
+<div style="flex: 0 0 108px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px 6px 0; box-sizing: border-box">
+<div style="width: 100%; display: flex; align-items: center">
+<span style="flex: 1; border-top: 3px solid {{t.ok}}"></span>
+<svg viewBox="0 0 12 16" aria-hidden="true" style="width: 12px; height: 16px; flex: 0 0 12px"><path d="M0 0L12 8L0 16z" fill="{{t.ok}}"></path></svg>
+</div>
+<span style="font-size: 13px; font-weight: 800; text-align: center; line-height: 1.3">commands, epoch 2</span>
+</div>
+
+<section aria-label="Drone simulator" style="flex: 1 1 300px; min-width: 0; margin-top: 16px; background: {{t.card}}; border: {{t.bw}} solid {{t.cardLine}}; border-radius: {{t.radius}}; box-shadow: {{t.shadow}}; padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-top: -17px">
+<span style="background: {{t.okTint}}; color: {{t.okText}}; border: {{t.bw}} solid {{t.line}}; border-radius: {{t.tabRadius}}; padding: 5px 12px; font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase">Holding altitude</span>
+<span style="background: {{t.tabBg}}; color: {{t.tabInk}}; border: {{t.bw}} solid {{t.line}}; border-radius: {{t.tabRadius}}; padding: 5px 12px; font-family: {{t.fontMono}}; font-size: 13px; font-weight: 700">live</span>
+</div>
+<h2 style="margin: 0; font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 28px; text-transform: uppercase">Drone</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: {{t.strip}}; border-radius: {{t.chipRadius}}; padding: 10px 14px"><div style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: {{t.muted}}">Altitude</div><div style="font-family: {{t.fontMono}}; font-size: 36px; font-weight: 700; line-height: 1.1">9.8 m</div></div>
+<div style="background: {{t.strip}}; border-radius: {{t.chipRadius}}; padding: 10px 14px"><div style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: {{t.muted}}">Target</div><div style="font-family: {{t.fontMono}}; font-size: 36px; font-weight: 700; line-height: 1.1; color: {{t.muted}}">10.0 m</div></div>
+</div>
+<svg viewBox="0 0 320 96" role="img" aria-label="Altitude over the last ten seconds: steady at the target with a brief dip at takeover" style="width: 100%; height: auto; display: block">
+<line x1="0" y1="34" x2="320" y2="34" stroke="{{t.gridLine}}" stroke-width="1.5" stroke-dasharray="5 5"></line>
+<line x1="196" y1="4" x2="196" y2="92" stroke="{{t.alert}}" stroke-width="2"></line>
+<polyline fill="none" stroke="{{t.ok}}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="0,35 30,34 60,34 90,35 120,34 150,34 180,34 196,35 206,45 216,54 228,52 242,43 258,37 280,35 320,35"></polyline>
+<text x="204" y="18" fill="{{t.alertText}}" font-size="13" font-weight="700" font-family="Archivo, Arial, sans-serif">takeover</text>
+</svg>
+<dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 14px; border-top: 1px dashed {{t.gridLine}}; padding-top: 12px">
+<dt style="color: {{t.muted}}">Without a command</dt><dd style="margin: 0; font-weight: 700">64 ms</dd>
+<dt style="color: {{t.muted}}">Largest dip</dt><dd style="margin: 0; font-weight: 700">0.2 m (limit 0.5 m)</dd>
+</dl>
+</section>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start">
+
+<div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+
+<section style="background: {{t.card}}; border: {{t.bw}} solid {{t.cardLine}}; border-radius: {{t.radius}}; box-shadow: {{t.shadow}}; padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 2px solid {{t.rule}}; padding-bottom: 8px">
+<h2 style="margin: 0; font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase">How did it go?</h2>
+<span style="font-size: 13px; color: {{t.muted}}">Written from the last run</span>
+</div>
+<p style="margin: 0; font-size: 20px; line-height: 1.65; text-wrap: pretty">Node A went silent at <span style="background: {{t.alertTint}}; color: {{t.alertText}}; padding: 1px 7px; border-radius: {{t.chipRadius}}; font-weight: 800">0 ms</span>. Node B counted <span style="background: {{t.alertTint}}; color: {{t.alertText}}; padding: 1px 7px; border-radius: {{t.chipRadius}}; font-weight: 800">3 missed heartbeats</span>, declared it failed and took command at <span style="background: {{t.okTint}}; color: {{t.okText}}; padding: 1px 7px; border-radius: {{t.chipRadius}}; font-weight: 800">+61 ms</span>. The drone went <span style="background: {{t.alertTint}}; color: {{t.alertText}}; padding: 1px 7px; border-radius: {{t.chipRadius}}; font-weight: 800">64 ms</span> without a command and dipped <span style="background: {{t.okTint}}; color: {{t.okText}}; padding: 1px 7px; border-radius: {{t.chipRadius}}; font-weight: 800">0.2 m</span>, well inside its 0.5 m limit.</p>
+</section>
+
+<section style="background: {{t.card}}; border: {{t.bw}} solid {{t.cardLine}}; border-radius: {{t.radius}}; box-shadow: {{t.shadow}}; padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 2px solid {{t.rule}}; padding-bottom: 8px">
+<h2 style="margin: 0; font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase">Cycle by cycle</h2>
+<span style="font-size: 13px; color: {{t.muted}}">Each square is one 20 ms cycle. Columns are ms from the fault.</span>
+</div>
+<div style="overflow-x: auto">
+<div role="table" aria-label="Cycle by cycle record of the last run" style="min-width: 700px; display: flex; flex-direction: column">
+<div role="row" style="display: grid; grid-template-columns: 200px repeat(11, minmax(0, 1fr)); column-gap: 6px">
+<span role="columnheader"></span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="11">
+<div role="columnheader" style="display: flex; justify-content: center; align-items: center; padding: 8px 2px 6px; background: {{c.bg}}; border-left: {{c.bl}}; border-right: {{c.bl}}; border-top: {{c.bt}}; border-bottom: none; border-radius: {{c.rad}}">
+<span style="min-width: 40px; height: 28px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: {{c.circBg}}; color: {{c.circInk}}; font-family: {{t.fontMono}}; font-size: 13px; font-weight: {{c.weight}}; display: flex; align-items: center; justify-content: center">{{c.label}}</span>
+</div>
+</sc-for>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div role="row" style="display: grid; grid-template-columns: 200px repeat(11, minmax(0, 1fr)); column-gap: 6px">
+<div role="rowheader" style="display: flex; align-items: center; padding: 6px 10px 6px 0">
+<span style="display: flex; align-items: center; gap: 8px; border: {{t.bw}} solid {{t.line}}; border-radius: {{t.chipRadius}}; padding: 6px 10px; font-size: 13px; font-weight: 800; line-height: 1.2"><span aria-hidden="true" style="width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: {{r.dot}}"></span>{{r.label}}</span>
+</div>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="11">
+<div role="cell" aria-label="{{c.aria}}" style="display: flex; justify-content: center; align-items: center; padding: 6px 2px; background: {{c.wbg}}; border-left: {{c.bl}}; border-right: {{c.bl}}; border-bottom: {{c.bb}}; border-radius: {{c.rad}}">
+<sc-if value="{{c.box}}" hint-placeholder-val="{{true}}">
+<span style="width: 32px; height: 32px; box-sizing: border-box; border-radius: {{t.cellRadius}}; border: 2px {{c.ls}} {{c.line}}; background: {{c.bg}}; color: {{c.ink}}; font-family: {{t.fontMono}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{c.text}}</span>
+</sc-if>
+<sc-if value="{{c.isDot}}" hint-placeholder-val="{{false}}">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: {{t.gridLine}}"></span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: {{t.muted}}; align-items: center">
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 4px; background: {{t.ok}}"></span>arrived</span>
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px; border: 2px solid {{t.gridLine}}; background: {{t.card}}"></span>nothing arrived</span>
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px; border: 2px solid {{t.alert}}; background: {{t.alertTint}}"></span>drone without a command</span>
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 4px; background: {{t.alert}}"></span>misses counted by Node B</span>
+<span>A, B: who holds command</span>
+</div>
+</section>
+
+<section style="background: {{t.card}}; border: {{t.bw}} solid {{t.cardLine}}; border-radius: {{t.radius}}; box-shadow: {{t.shadow}}; padding: 18px 22px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 2px solid {{t.rule}}; padding-bottom: 8px">
+<h2 style="margin: 0; font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase">Event log</h2>
+<span style="font-size: 13px; color: {{t.muted}}">Times from the injected fault</span>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="6">
+<li style="display: grid; grid-template-columns: 76px 14px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 11px 0; border-top: 1px dashed {{t.gridLine}}">
+<span style="font-family: {{t.fontMono}}; font-size: 14px; font-weight: 700">{{e.t}}</span>
+<span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: {{e.dot}}; align-self: center"></span>
+<span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px">
+<span style="border: 2px solid {{e.tagLine}}; color: {{e.tagInk}}; border-radius: {{t.chipRadius}}; padding: 1px 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">{{e.tag}}</span>
+<span style="font-size: 15px">{{e.text}}</span>
+</span>
+</li>
+</sc-for>
+</ol>
+</section>
+</div>
+
+<section style="flex: 1 1 380px; min-width: 0; background: {{t.card}}; border: {{t.bw}} solid {{t.cardLine}}; border-radius: {{t.radius}}; box-shadow: {{t.shadow}}; padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; border-bottom: 2px solid {{t.rule}}; padding-bottom: 8px">
+<h2 style="margin: 0; font-family: {{t.fontHead}}; font-weight: {{t.headWeight}}; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase">Inject a fault</h2>
+<span style="font-size: 13px; color: {{t.muted}}">Pick one to see what should happen before you run it</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{scenarios}}" as="s" hint-placeholder-count="5">
+<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 0 18px; border-radius: {{t.pill}}; border: {{t.bw}} solid {{t.line}}; background: {{s.bg}}; color: {{s.color}}; box-shadow: {{s.shadow}}; font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer">
+<span>{{s.name}}</span>
+<span style="border: 2px solid {{s.color}}; border-radius: {{t.pill}}; padding: 2px 10px; font-family: {{t.fontMono}}; font-size: 12px; font-weight: 700">{{s.level}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: {{t.muted}}">Recovery ladder</h3>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ladder}}" as="l" hint-placeholder-count="4">
+<div style="border: 2px solid {{l.line}}; background: {{l.bg}}; color: {{l.ink}}; border-radius: {{t.chipRadius}}; padding: 8px 8px; display: flex; flex-direction: column; gap: 2px; min-height: 58px; box-sizing: border-box">
+<span style="font-family: {{t.fontMono}}; font-size: 13px; font-weight: 700">{{l.n}}</span>
+<span style="font-size: 13px; font-weight: 700; line-height: 1.2">{{l.name}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: {{t.muted}}">{{ladderNote}}</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: {{t.muted}}">What this does</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">{{cur.does}}</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: {{t.muted}}">What should happen</h3>
+<sc-for list="{{checks}}" as="c" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: start">
+<span aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: {{t.boxRadius}}; border: 2px solid {{c.boxLine}}; background: {{c.boxBg}}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 20 20" style="width: 16px; height: 16px"><path d="{{c.glyph}}" fill="none" stroke="{{t.okInk}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span style="font-size: 15px; line-height: 1.4">{{c.text}}</span>
+<span style="font-family: {{t.fontMono}}; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: {{t.chipRadius}}; background: {{c.chipBg}}; color: {{c.chipInk}}; white-space: nowrap">{{c.value}}</span>
+</div>
+</sc-for>
+<div style="background: {{result.bg}}; color: {{result.ink}}; border: {{t.bw}} solid {{t.line}}; border-radius: {{t.chipRadius}}; padding: 11px 14px; font-size: 15px; font-weight: 800">{{result.text}}</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 22px 0 8px; border-radius: 999px; border: {{t.bw}} solid {{t.line}}; background: {{t.alert}}; color: {{t.alertInk}}; box-shadow: {{t.btnShadow}}; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">
+<span aria-hidden="true" style="width: 38px; height: 38px; border-radius: 50%; background: {{t.alertInk}}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 20 20" style="width: 16px; height: 16px"><path d="M6 4l10 6-10 6z" fill="{{t.alert}}"></path></svg></span>
+{{cur.run}}
+</button>
+<button type="button" style="min-height: 54px; padding: 0 20px; border-radius: 999px; border: {{t.bw}} solid {{t.line}}; background: {{t.card}}; color: {{t.ink}}; box-shadow: {{t.btnShadow}}; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Reset both nodes</button>
+</div>
+</section>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"skin":{"editor":"enum","options":["chart","logbook","placard"],"default":"chart"},"$preview":{"width":1360,"height":1880}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { skin: null, sel: 3 };
+}
+skins() {
+var archivo = "'Archivo', 'Helvetica Neue', Arial, sans-serif";
+var mono = "'JetBrains Mono', ui-monospace, monospace";
+var courier = "'Courier Prime', 'Courier New', monospace";
+return {
+chart: {
+page: '#EFE8DA', pageMuted: '#3F466A',
+headerBg: '#C1351B', headerInk: '#FFF5EC', headerSub: '#FFE9DF',
+hMargin: '0', hRadius: '0', hBorder: 'none', hBottom: '3px solid #1B2559', hShadow: 'none', navActive: 'rgba(255,255,255,0.2)', rivets: false,
+card: '#FBF7EE', strip: '#E8E1D1', ink: '#1B2559', muted: '#4F5675',
+line: '#1B2559', cardLine: '#1B2559', bw: '2px', radius: '14px', tabRadius: '8px', chipRadius: '6px', boxRadius: '5px', cellRadius: '7px', pill: '999px',
+shadow: 'none', btnShadow: 'none',
+ok: '#1B2559', okInk: '#FFFFFF', okTint: '#DCE2F4', okText: '#1B2559',
+alert: '#C1351B', alertInk: '#FFF5EC', alertTint: '#F8DCD2', alertText: '#8A2410',
+rule: '#C1351B', tabBg: '#1B2559', tabInk: '#FFFFFF', gridLine: '#7A809D',
+fontHead: archivo, fontBody: archivo, fontMono: mono, headWeight: '800', frameByState: true
+},
+logbook: {
+page: '#E4DFD1', pageMuted: '#4C4940',
+headerBg: '#146C38', headerInk: '#FBF8EF', headerSub: '#E3F0E6',
+hMargin: '0', hRadius: '0', hBorder: 'none', hBottom: '3px solid #0E4F28', hShadow: 'none', navActive: 'rgba(255,255,255,0.18)', rivets: false,
+card: '#FBF8EF', strip: '#EEE8D9', ink: '#22211D', muted: '#58554B',
+line: '#6E6857', cardLine: '#CFC7B2', bw: '1.5px', radius: '4px', tabRadius: '3px', chipRadius: '3px', boxRadius: '3px', cellRadius: '3px', pill: '4px',
+shadow: '0 2px 0 rgba(60,50,30,0.12)', btnShadow: 'none',
+ok: '#146C38', okInk: '#FBF8EF', okTint: '#DCEBDF', okText: '#0F5129',
+alert: '#B3261E', alertInk: '#FFFFFF', alertTint: '#F6DDD7', alertText: '#7E1A14',
+rule: '#D2574C', tabBg: '#22211D', tabInk: '#FBF8EF', gridLine: '#8F8875',
+fontHead: courier, fontBody: courier, fontMono: courier, headWeight: '700', frameByState: true
+},
+placard: {
+page: '#E9B23F', pageMuted: '#3A2A1E',
+headerBg: '#B8331B', headerInk: '#FFF6E6', headerSub: '#FFE6D2',
+hMargin: '16px 20px 0', hRadius: '18px', hBorder: '3px solid #22160F', hBottom: '3px solid #22160F', hShadow: '5px 5px 0 #22160F', navActive: 'rgba(255,255,255,0.2)', rivets: true,
+card: '#FFF6E6', strip: '#F3E2C2', ink: '#22160F', muted: '#5E4A3C',
+line: '#22160F', cardLine: '#22160F', bw: '3px', radius: '18px', tabRadius: '10px', chipRadius: '8px', boxRadius: '6px', cellRadius: '8px', pill: '999px',
+shadow: '5px 5px 0 #22160F', btnShadow: '3px 3px 0 #22160F',
+ok: '#2348A6', okInk: '#FFFFFF', okTint: '#D6E0F7', okText: '#18307A',
+alert: '#B8331B', alertInk: '#FFF6E6', alertTint: '#F6D3C6', alertText: '#7A1F0E',
+rule: '#22160F', tabBg: '#22160F', tabInk: '#FFF6E6', gridLine: '#5E4A3C',
+fontHead: archivo, fontBody: archivo, fontMono: mono, headWeight: '900', frameByState: false
+}
+};
+}
+renderVals() {
+var self = this;
+var all = this.skins();
+var key = this.state.skin || this.props.skin || 'chart';
+if (!all[key]) key = 'chart';
+var t = all[key];
+var CHECK = 'M4.5 10.5l3.5 3.5 7.5-8';
+var CROSS = 'M6 6l8 8M14 6l-8 8';
+
+var skinList = [['chart', 'Chart'], ['logbook', 'Logbook'], ['placard', 'Placard']].map(function (p) {
+var on = p[0] === key;
+return { name: p[1], on: on, bg: on ? t.headerInk : 'transparent', color: on ? t.headerBg : t.headerInk, pick: function () { self.setState({ skin: p[0] }); } };
+});
+
+var nav = [
+{ label: 'Console', d: 'M4 4h7v7H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 13h7v7H4z', bg: t.navActive },
+{ label: 'Scenarios', d: 'M13 3L5 14h6l-1 7 8-11h-6l1-7z', bg: 'transparent' },
+{ label: 'Timeline', d: 'M3 12h4l3-8 4 16 3-8h4', bg: 'transparent' },
+{ label: 'Settings', d: 'M4 6h9M17 6h3M15 4v4M4 12h3M11 12h9M9 10v4M4 18h11M19 18h1M17 16v4', bg: 'transparent' }
+];
+
+var procNames = ['Control', 'Health', 'Redundancy', 'I/O gateway'];
+var bStatus = ['0 missed', 'all on time', 'primary', 'output on'];
+var a = {
+tab: 'Failed · silent', tabBg: t.alert, tabInk: t.alertInk, since: '4.2 s ago',
+frame: t.frameByState ? t.alert : t.cardLine, role: 'was primary · epoch 1',
+procs: procNames.map(function (n) { return { name: n, status: 'no response', boxLine: t.alert, boxBg: t.card, glyph: CROSS, glyphColor: t.alert, chipBg: t.alertTint, chipInk: t.alertText }; })
+};
+var b = {
+tab: 'In command', tabBg: t.ok, tabInk: t.okInk, since: 'since +61 ms',
+frame: t.frameByState ? t.ok : t.cardLine, role: 'primary · epoch 2',
+procs: procNames.map(function (n, i) { return { name: n, status: bStatus[i], boxLine: t.ok, boxBg: t.ok, glyph: CHECK, glyphColor: t.okInk, chipBg: t.okTint, chipInk: t.okText }; })
+};
+
+var labels = ['-60', '-40', '-20', '0', '+20', '+40', '+60', '+80', '+100', '+120', '+140'];
+function stripColor(k) { return k === 3 ? t.alert : (k === 6 ? t.ok : null); }
+function wrap(k, pos) {
+var c = stripColor(k);
+var side = c ? '2px solid ' + c : '2px solid transparent';
+return {
+wbg: c ? t.strip : 'transparent', bg: c ? t.strip : 'transparent', bl: side,
+bt: pos === 'top' ? side : 'none', bb: pos === 'bottom' ? side : 'none',
+rad: pos === 'top' ? '12px 12px 0 0' : (pos === 'bottom' ? '0 0 12px 12px' : '0')
+};
+}
+var cols = labels.map(function (l, k) {
+var w = wrap(k, 'top');
+w.label = l;
+w.circBg = k === 3 ? t.alert : (k === 6 ? t.ok : 'transparent');
+w.circInk = k === 3 ? t.alertInk : (k === 6 ? t.okInk : t.muted);
+w.weight = (k === 3 || k === 6) ? '800' : '500';
+return w;
+});
+var kinds = {
+on: { box: true, bg: t.ok, line: t.ok, ls: 'solid', ink: t.okInk, text: '', aria: 'arrived' },
+off: { box: true, bg: t.card, line: t.gridLine, ls: 'solid', ink: t.ink, text: '', aria: 'nothing arrived' },
+gap: { box: true, bg: t.alertTint, line: t.alert, ls: 'solid', ink: t.alertText, text: '', aria: 'no command' },
+m1: { box: true, bg: t.alert, line: t.alert, ls: 'solid', ink: t.alertInk, text: '1', aria: 'miss 1' },
+m2: { box: true, bg: t.alert, line: t.alert, ls: 'solid', ink: t.alertInk, text: '2', aria: 'miss 2' },
+m3: { box: true, bg: t.alert, line: t.alert, ls: 'solid', ink: t.alertInk, text: '3', aria: 'miss 3' },
+A: { box: true, bg: t.card, line: t.ok, ls: 'solid', ink: t.ok, text: 'A', aria: 'Node A' },
+Ax: { box: true, bg: t.card, line: t.alert, ls: 'dashed', ink: t.alertText, text: 'A', aria: 'Node A, frozen' },
+B: { box: true, bg: t.ok, line: t.ok, ls: 'solid', ink: t.okInk, text: 'B', aria: 'Node B' },
+dot: { box: false, isDot: true, bg: 'transparent', line: 'transparent', ls: 'solid', ink: t.ink, text: '', aria: 'nothing' }
+};
+var spec = [
+{ label: 'Node A heartbeat', dot: t.ok, cells: ['on', 'on', 'on', 'off', 'off', 'off', 'off', 'off', 'off', 'off', 'off'] },
+{ label: 'Node B counts misses', dot: t.alert, cells: ['dot', 'dot', 'dot', 'dot', 'm1', 'm2', 'm3', 'dot', 'dot', 'dot', 'dot'] },
+{ label: 'Who holds command', dot: t.ink, cells: ['A', 'A', 'A', 'Ax', 'Ax', 'Ax', 'B', 'B', 'B', 'B', 'B'] },
+{ label: 'Drone gets a command', dot: t.ok, cells: ['on', 'on', 'on', 'gap', 'gap', 'gap', 'on', 'on', 'on', 'on', 'on'] }
+];
+var rows = spec.map(function (r, ri) {
+var pos = ri === spec.length - 1 ? 'bottom' : 'mid';
+return {
+label: r.label, dot: r.dot,
+cells: r.cells.map(function (kind, k) { return Object.assign({ isDot: false }, wrap(k, pos), kinds[kind], { wbg: wrap(k, pos).wbg }); })
+};
+});
+
+function tone(name) {
+if (name === 'alert') return { dot: t.alert, tagLine: t.alert, tagInk: t.alertText };
+if (name === 'ok') return { dot: t.ok, tagLine: t.ok, tagInk: t.okText };
+return { dot: t.gridLine, tagLine: t.line, tagInk: t.ink };
+}
+var events = [
+['0 ms', 'Dashboard', 'alert', 'Fault injected: Node A frozen'],
+['+20 ms', 'Node B', 'plain', 'No heartbeat from Node A (1 of 3)'],
+['+40 ms', 'Node B', 'plain', 'No heartbeat from Node A (2 of 3)'],
+['+60 ms', 'Node B', 'alert', 'Third miss. Node A declared failed'],
+['+61 ms', 'Node B', 'ok', 'Takes command. Epoch goes from 1 to 2'],
+['+64 ms', 'Drone', 'ok', 'First command accepted from Node B']
+].map(function (e) { return Object.assign({ t: e[0], tag: e[1], text: e[3] }, tone(e[2])); });
+
+var list = [
+{ name: 'One missed deadline', level: 'L0', lv: 0, run: 'Run on Node A', does: 'Delays one cycle of the Control process on Node A by 30 ms. Nothing else is touched.', checks: ['Health logs one missed deadline', 'Node A keeps command, no restart', 'Node B never sends a command', 'Altitude stays within 0.1 m'], measured: null },
+{ name: 'Control task hangs', level: 'L1', lv: 1, run: 'Run on Node A', does: 'Stops the Control process on Node A from responding, as if it were stuck in a loop.', checks: ['Health notices within 60 ms', 'Control restarted in under 150 ms', 'Node A keeps command, epoch stays 1', 'Altitude stays within 0.5 m'], measured: null },
+{ name: 'Control task keeps crashing', level: 'L2', lv: 2, run: 'Run on Node A', does: 'Makes the Control process on Node A crash every time it is restarted.', checks: ['Two restarts tried, then Node A gives up command', 'Node B in command in under 100 ms', 'Epoch goes from 1 to 2', 'Altitude stays within 0.5 m'], measured: null },
+{ name: 'Node goes silent', level: 'L3', lv: 3, run: 'Run on Node A', does: 'Freezes Node A completely, as if it lost power. It stops sending heartbeats and commands.', checks: ['Node B notices within 60 ms', 'Node B takes command, epoch becomes 2', 'Drone goes under 100 ms without a command', 'Altitude stays within 0.5 m of target'], measured: ['60 ms', 'epoch 2', '64 ms', '0.2 m'] },
+{ name: 'Cut the link between nodes', level: 'split', lv: -1, run: 'Cut the link', does: 'Blocks all traffic between the two nodes. Both keep running, and both can still reach the drone.', checks: ['Node B takes command, epoch becomes 2', 'Drone ignores Node A commands marked epoch 1', 'Node A sees the rejection and stands down', 'Only one node is ever obeyed'], measured: null }
+];
+var sel = this.state.sel;
+var cur = list[sel] || list[3];
+var scenarios = list.map(function (s, i) {
+var on = i === sel;
+return { name: s.name, level: s.level, on: on, bg: on ? t.alert : t.card, color: on ? t.alertInk : t.ink, shadow: on ? t.btnShadow : 'none', pick: function () { self.setState({ sel: i }); } };
+});
+var ladder = [['L0', 'Log it'], ['L1', 'Restart task'], ['L2', 'Hand over'], ['L3', 'Standby takes over']].map(function (l, i) {
+var on = i === cur.lv;
+return { n: l[0], name: l[1], line: on ? t.alert : t.gridLine, bg: on ? t.alertTint : t.card, ink: on ? t.alertText : t.muted };
+});
+var ladderNote = cur.lv < 0 ? 'Split brain sits outside the ladder: the epoch number decides which node the drone obeys.' : 'This scenario tests level ' + cur.lv + ' of the ladder.';
+var checks = cur.checks.map(function (text, i) {
+var m = cur.measured ? cur.measured[i] : null;
+return {
+text: text, value: m || 'not run',
+boxLine: m ? t.ok : t.gridLine, boxBg: m ? t.ok : t.card, glyph: m ? CHECK : '',
+chipBg: m ? t.okTint : t.strip, chipInk: m ? t.okText : t.muted
+};
+});
+var result = cur.measured
+? { text: 'Passed: 4 of 4 checks met', bg: t.ok, ink: t.okInk }
+: { text: 'Not run yet. These are the checks it will be scored on.', bg: t.strip, ink: t.ink };
+
+return { t: t, skinList: skinList, nav: nav, a: a, b: b, cols: cols, rows: rows, events: events, scenarios: scenarios, ladder: ladder, ladderNote: ladderNote, cur: cur, checks: checks, result: result };
+}
+}
+</script>
+</body>
+</html>
