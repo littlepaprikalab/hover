@@ -50,7 +50,7 @@ The fault column and the takeover column are outlined, with the column label in 
 
 ## Generated sentences
 
-Write them from the measurements, never from fixed text. Templates:
+Write them from the measurements, never from fixed text. The rig writes them (`rig/rig/story.py`) and sends them as segments in `run_update`; the dashboard only renders them. The text shown before a run ("What this does", "What should happen", each step's expected outcome) is generated from the scenario scripts in the same way (`rig/rig/explain.py`), so an edited script explains itself. Templates:
 
 - **Detected:** "Node B went silent at 0 ms. Node A counted 3 missed heartbeats and took command at +{takeover_ms} ms. The drone went {gap_ms} ms without a command and dipped {dip} m, {inside|outside} its {limit} m limit."
 - **Planned:** "Node A kept crashing, so it gave up command on purpose at 0 ms. Node B took over at +{takeover_ms} ms, so the drone missed {cycles} cycle(s)."
@@ -59,6 +59,10 @@ Write them from the measurements, never from fixed text. Templates:
 - **Link cut:** "The link between the nodes was cut. Node B could see through the drone that Node A was still commanding, so it stayed on standby."
 
 Highlight the numbers: alert tint for the fault and the gap, accent tint for the recovery and results within limits.
+
+The same style covers the other steps: a standby going silent ("Node A went silent. Node B kept flying the drone and warned “no standby” at +65 ms."), a node coming back ("Node A came back as standby at +204 ms and took nothing back; Node B kept command."), a stale primary ("Node B woke up still believing it was in command. The drone rejected its old epoch, so it stood down at +1 ms; epoch 3 stays in command."), the link restored, and the baseline crash ("…It hit the ground 1650 ms after the last node went silent.").
+
+For a planned handover the grid's 0 is the moment health gave up on the crashing task, not the injection; the crashes and restarts before it fall in the −60 to −20 columns.
 
 ## States to design and build
 

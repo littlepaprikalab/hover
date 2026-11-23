@@ -6,7 +6,7 @@ injected rather than halfway through a flight.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -122,6 +122,28 @@ class Script:
     @property
     def steps(self) -> tuple[Step, ...]:
         return tuple(s for sc in self.scenarios for s in sc.steps)
+
+
+def parse_limits(pairs: list[str]) -> dict[str, float]:
+    """``["takeover_ms=10"]`` from the command line, checked against the known limits."""
+    out = {}
+    for pair in pairs:
+        name, sep, value = pair.partition("=")
+        if not sep or name not in Limits.__dataclass_fields__:
+            known = ", ".join(Limits.__dataclass_fields__)
+            raise ScenarioError(f"--limit {pair!r}: expected NAME=VALUE with NAME one of {known}")
+        try:
+            out[name] = _number(float(value), f"--limit {name}")
+        except ValueError:
+            raise ScenarioError(f"--limit {pair!r}: {value!r} is not a number") from None
+    return out
+
+
+def apply_limits(script: Script, overrides: dict[str, float]) -> Script:
+    """The script with some limits replaced, for example to force a failure (docs/07, M3)."""
+    if not overrides:
+        return script
+    return replace(script, limits=replace(script.limits, **overrides))
 
 
 def _need(d: dict[str, Any], key: str, where: str) -> Any:

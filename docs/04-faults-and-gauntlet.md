@@ -138,10 +138,16 @@ Every run writes `runs/<UTC timestamp>-<script name>/`:
 | `summary.md` | a human-readable table of results, ready to paste into the README |
 | `commands.csv` | every command the plant arbitrated: node, epoch, result |
 
-`events.jsonl` also holds the rig's own events, with `"node": "rig"`: `run_started`, `run_finished`, `reset_started`, `reset_done`, `step_started`, `step_passed`, `step_failed`, `inject` (every fault, with its target), `plant_reset` and `plant_crashed`. Expectations can name them: `{event: plant_crashed, node: rig, within_ms: 3000}`.
+`events.jsonl` also holds the rig's own events, with `"node": "rig"`: `run_started`, `run_finished`, `reset_started`, `reset_done`, `step_started`, `step_passed`, `step_failed`, `inject` (every fault, with its target), `plant_reset`, `plant_crashed`, and `run_paused` / `run_resumed` (the dashboard's "Pause after this step").
+
+A run's `state` in `results.json` is `passed`, `failed`, or `stopped` when the dashboard's "Stop and reset" ended it. Expectations can name them: `{event: plant_crashed, node: rig, within_ms: 3000}`.
 
 ## Running
 
 From `rig/`: `python -m rig local --run gauntlet suite` (Linux local mode: builds the nodes, starts them, runs the scripts), `python -m rig run gauntlet` (QEMU nodes already running), `python -m rig check scenarios/*.yaml` (validate only). Exit status 0 means every script passed. A script is a path or a name in `rig/scenarios/`.
+
+With the dashboard (docs/05) on port 8080: `python -m rig local --serve` (Linux local mode) or `python -m rig serve` (QEMU nodes). Either takes `--run SCRIPT...` to start scripts through the dashboard server, `--port` and `--bind`, and keeps serving until Ctrl-C.
+
+`--limit NAME=VALUE` (on `local`, `run` and `serve`) overrides a limit in every script, for example `--limit takeover_ms=10` to force the gauntlet to stop at step 7 and show the stopped-on-failure state (docs/07, M3). It only affects checks that use the script's `limits`; a check with its own `max` keeps it.
 
 `runs/` is git-ignored except for one committed example run used as evidence in the README.

@@ -2,10 +2,13 @@
 
     python -m rig local                          plant, rig and two local nodes; Ctrl-C to stop
     python -m rig local --run gauntlet suite     ...and run scripts, then stop
+    python -m rig local --serve                  ...with the dashboard on http://localhost:8080/
     python -m rig run gauntlet                   run a script against the QEMU nodes
+    python -m rig serve                          the dashboard, against the QEMU nodes
     python -m rig check scenarios/*.yaml         validate scripts without running them
 
 Scripts are paths, or names in rig/scenarios/. Exit status 0 means every script passed.
+``--limit takeover_ms=10`` overrides a limit in every script, to force a failure (docs/07, M3).
 """
 
 from __future__ import annotations
@@ -13,6 +16,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import contextlib
+import signal
 import sys
 from pathlib import Path
 from typing import Any
@@ -21,7 +25,8 @@ from rig import __version__
 from rig.hosts import ROOT, build_local_nodes
 from rig.records import new_run_dir
 from rig.runner import Runner
-from rig.scenario import ScenarioError, Script, load
+from rig.scenario import ScenarioError, Script, apply_limits, load, parse_limits
+from rig.server import DashboardServer
 from rig.system import System, local_system, qemu_system
 
 SCENARIOS = ROOT / "rig" / "scenarios"
@@ -75,7 +80,33 @@ async def run_scripts(system: System, scripts: list[Script], target: str) -> boo
     return ok
 
 
-async def cmd_local(scripts: list[Script], build: bool) -> int:
+async def serve_and_run(
+    system: System, scripts: list[Script], target: str, args: argparse.Namespace
+) -> int:
+    """Start the dashboard, run any scripts through it, then keep serving until Ctrl-C."""
+    server = DashboardServer(
+        system, target=target, limits=args.limits, bind=args.bind, port=args.port
+    )
+    try:
+        await server.start()
+    except OSError as e:
+        print(f"cannot open the dashboard port ({e})", file=sys.stderr)
+        return 2
+    print(f"dashboard: {server.url} (WebSocket at /ws)", flush=True)
+    ok = True
+    try:
+        for script in scripts:
+            print(f"{script.name}: running ({script.mode}) from the dashboard server", flush=True)
+            results = await server.run_script(script)
+            print(f"{script.name}: {results['state'].upper()}", flush=True)
+            ok = ok and results["state"] == "passed"
+        await asyncio.Event().wait()  # serve until interrupted
+    finally:
+        await server.close()
+    return 0 if ok else 1
+
+
+async def cmd_local(scripts: list[Script], build: bool, args: argparse.Namespace) -> int:
     if build:
         if err := build_local_nodes():
             print(f"node build failed:\n{err}", file=sys.stderr)
@@ -93,6 +124,8 @@ async def cmd_local(scripts: list[Script], build: bool) -> int:
         nodes.start(n)
     print(f"local mode: nodes started (stderr logs in {log_dir})", flush=True)
     try:
+        if args.serve:
+            return await serve_and_run(system, scripts, "local", args)
         if scripts:
             return 0 if await run_scripts(system, scripts, "local") else 1
         while True:  # no scripts: report the state once a second until Ctrl-C
@@ -104,13 +137,32 @@ async def cmd_local(scripts: list[Script], build: bool) -> int:
         system.close()
 
 
-async def cmd_run(scripts: list[Script]) -> int:
+async def cmd_run(scripts: list[Script], args: argparse.Namespace) -> int:
     system = qemu_system()
     await system.start()
     try:
+        if args.cmd == "serve":
+            return await serve_and_run(system, scripts, "qemu", args)
         return 0 if await run_scripts(system, scripts, "qemu") else 1
     finally:
         system.close()
+
+
+def add_limit_option(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--limit",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="override a limit in every script, e.g. takeover_ms=10 to force a failure",
+    )
+
+
+def add_serve_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--port", type=int, default=None, help="dashboard port (default 8080)")
+    p.add_argument(
+        "--bind", default=None, help="dashboard address (default 127.0.0.1; 0.0.0.0 for all)"
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -122,22 +174,37 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("local", help="run the plant, the rig and two local (Linux) nodes")
     p.add_argument("--run", nargs="+", default=[], metavar="SCRIPT", help="scripts to run")
     p.add_argument("--no-build", action="store_true", help="do not rebuild the nodes first")
+    p.add_argument("--serve", action="store_true", help="serve the dashboard; keep running")
+    add_serve_options(p)
+    add_limit_option(p)
     p = sub.add_parser("run", help="run scripts against the QEMU nodes")
     p.add_argument("scripts", nargs="+", metavar="SCRIPT")
+    add_limit_option(p)
+    p = sub.add_parser("serve", help="serve the dashboard against the QEMU nodes")
+    p.add_argument("--run", nargs="+", default=[], metavar="SCRIPT", help="scripts to run")
+    add_serve_options(p)
+    add_limit_option(p)
     p = sub.add_parser("check", help="validate scripts")
     p.add_argument("scripts", nargs="+", metavar="SCRIPT")
     return parser
 
 
+def _interrupt(signum: int, frame: Any) -> None:
+    raise KeyboardInterrupt
+
+
 def main(argv: list[str] | None = None) -> int:
+    # SIGTERM (kill, timeout) stops the rig like Ctrl-C does, so local nodes are stopped too.
+    signal.signal(signal.SIGTERM, _interrupt)
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.cmd is None:
         parser.print_help()
         return 0
     try:
-        names = args.run if args.cmd == "local" else args.scripts
-        scripts = [load(find_script(s)) for s in names]
+        names = args.run if args.cmd in ("local", "serve") else args.scripts
+        args.limits = parse_limits(getattr(args, "limit", []))
+        scripts = [apply_limits(load(find_script(s)), args.limits) for s in names]
     except ScenarioError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
@@ -147,8 +214,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     with contextlib.suppress(KeyboardInterrupt):
         if args.cmd == "local":
-            return asyncio.run(cmd_local(scripts, not args.no_build))
-        return asyncio.run(cmd_run(scripts))
+            return asyncio.run(cmd_local(scripts, not args.no_build, args))
+        return asyncio.run(cmd_run(scripts, args))
     return 130
 
 
