@@ -1,0 +1,55 @@
+/*
+ * Skins (docs/05, "Skins"): each skin is a set of custom properties on :root[data-skin].
+ * The layout in app.css uses only these properties, so a skin never needs layout rules.
+ * Values come from docs/05; the extra ones (tab, box, nav, header plate) from the mockups.
+ */
+
+:root[data-skin="chart"] {
+  --page: #EFE8DA;
+  --page-muted: #3F466A;
+  --header-bg: #C1351B;
+  --header-ink: #FFF5EC;
+  --header-sub: #FFE9DF;
+  --card: #FBF7EE;
+  --strip: #E8E1D1;
+  --ink: #1B2559;
+  --muted: #4F5675;
+  --line: #1B2559;
+  --card-line: #1B2559;
+  --bw: 2px;
+  --radius: 14px;
+  --tab-radius: 8px;
+  --chip-radius: 6px;
+  --cell-radius: 7px;
+  --box-radius: 5px;
+  --pill: 999px;
+  --shadow: none;
+  --button-shadow: none;
+  --ok: #1B2559;
+  --ok-ink: #FFFFFF;
+  --ok-tint: #DCE2F4;
+  --ok-text: #1B2559;
+  --alert: #C1351B;
+  --alert-ink: #FFF5EC;
+  --alert-tint: #F8DCD2;
+  --alert-text: #8A2410;
+  --rule: #C1351B;
+  --grid-line: #7A809D;
+  --tab-bg: #1B2559;
+  --tab-ink: #FFFFFF;
+  --nav-active: rgba(255, 255, 255, 0.2);
+  --font-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --head-weight: 800;
+  /* Header: a full-width band with a rule under it. */
+  --h-margin: 0;
+  --h-radius: 0;
+  --h-border: none;
+  --h-bottom: 3px solid #1B2559;
+  --h-shadow: none;
+  --rivets: none;
+  /* Node cards take the colour of their state. */
+  --frame-ok: var(--ok);
+  --frame-alert: var(--alert);
+}

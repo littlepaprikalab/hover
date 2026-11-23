@@ -1,3 +1,25 @@
 # dashboard/
 
-Static HTML, CSS and JavaScript served by the rig at `http://<host>:8080/`. No build step. Spec: `docs/05-dashboard.md`; reference designs: `docs/mockups/`.
+Static HTML, CSS and JavaScript served by the rig at `http://<host>:8080/`. No build step, no framework, no dependencies. Spec: `docs/05-dashboard.md`; messages: `docs/03-interfaces.md` ("JSON: dashboard WebSocket"); reference designs: `docs/mockups/`.
+
+```
+cd rig
+python3 -m rig local --serve      # local nodes; open http://localhost:8080/
+python3 -m rig serve              # QEMU nodes already running
+```
+
+The dashboard only displays and sends commands. Every pass/fail, measurement and generated sentence comes from the rig (`rig/rig/server.py`, `story.py`, `explain.py`).
+
+| File | What it does |
+|---|---|
+| `index.html` | Header, navigation, one `<section>` per screen |
+| `css/skins.css` | Skin tokens as custom properties on `:root[data-skin]` (docs/05, "Skins") |
+| `css/app.css` | Layout and components, using only the tokens; motion off under `prefers-reduced-motion` |
+| `js/store.js` | The WebSocket (retries every 2 s) and everything the rig has sent |
+| `js/console.js` | Console screen: status line, system row, how did it go, cycle grid, event log, inject panel |
+| `js/grid.js` | The cycle grid, from a `cycle_record` |
+| `js/format.js` | Units, relative times, and how each event reads in the log |
+| `js/dom.js` | DOM helpers; text always goes in as text, never as HTML |
+| `js/app.js` | Routing (`#console`, `#scenarios`, `#timeline`, `#settings`), skin picker, banners |
+
+Fonts (Archivo, JetBrains Mono, Courier Prime; SIL OFL) load from Google Fonts. Offline, the page falls back to system fonts and still works.

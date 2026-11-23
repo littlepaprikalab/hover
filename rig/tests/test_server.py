@@ -19,7 +19,9 @@ from fakes import FakeSystem
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import InvalidStatus
 
-from rig.server import DashboardServer
+from rig.obs import CommandObs, EventObs
+from rig.protocol import CommandResultCode
+from rig.server import DashboardServer, Flight
 
 STEP_DEADLINE = {
     "id": 1,
@@ -339,3 +341,17 @@ def test_recover_resumes_a_frozen_node_first(tmp_path: Path) -> None:
 
     system = serve(tmp_path, body)
     assert system.injected[-2:] == [("resume_node", "B"), ("recover", "B")]
+
+
+def test_flight_measures_a_gap_that_began_before_it_started() -> None:
+    """A fault right after the reset: the gap runs from the command before the flight."""
+    ms = 1_000_000
+
+    def accepted(t: int, node: str) -> CommandObs:
+        return CommandObs(t * ms, node, 0, 1, CommandResultCode.ACCEPTED, node, 1)
+
+    f = Flight(1000 * ms, 10.0, last_accept_ns=995 * ms)
+    f.on_obs(EventObs(1001 * ms, "rig", "step_started", {}), "s1")
+    f.on_obs(accepted(1093, "B"), "s1")
+    f.on_obs(accepted(1113, "B"), "s1")
+    assert f.to_dict(0.5)["totals"]["longest_gap_ms"] == 98
