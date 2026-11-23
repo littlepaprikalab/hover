@@ -14,6 +14,8 @@
  *   fo_conn_pulse    MsgSendPulse()
  *   fo_conn_call     MsgSend()       bounded by TimerTimeout() (SEND and REPLY states)
  *
+ * Process priorities and spawning are in spawn.c.
+ *
  * Checked against the QNX SDP 8.0 C Library Reference (qnx.com/developers/
  * docs/8.0): name_attach, name_open, MsgSendPulse, MsgSend, MsgReply,
  * MsgError, _msg_info, TimerTimeout, timer_create, ionotify,
@@ -25,6 +27,7 @@
  * interface for Linux local mode.
  */
 #include <errno.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -61,6 +64,7 @@ struct fd_slot {
 struct fo_loop {
     name_attach_t *attach;
     int self_coid; /* connection to our own channel, for timer and ionotify pulses */
+    int prio;      /* priority of those pulses */
     struct fd_slot fds[MAX_FDS];
     int nfds;
 };
@@ -78,6 +82,23 @@ typedef union {
 static void channel_name(char node, const char *name, char *buf, size_t cap)
 {
     snprintf(buf, cap, "hover-%c-%s", node, name);
+}
+
+/* The priority for the pulses the loop sets up: the thread's assigned
+ * priority (sched_param: sched_priority, without inheritance). A received
+ * pulse sets the receiving thread's priority, down as well as up (System
+ * Architecture, "Priority inheritance and messages"), and
+ * SIGEV_PULSE_PRIO_INHERIT means the process's initial priority (sigevent).
+ * Health raises its own priority after it starts, so with INHERIT its own
+ * tick would drop it back to its parent's priority every cycle. */
+static int pulse_prio(void)
+{
+    struct sched_param sp;
+    int policy;
+
+    if (pthread_getschedparam(pthread_self(), &policy, &sp) != 0)
+        return SIGEV_PULSE_PRIO_INHERIT;
+    return sp.sched_priority;
 }
 
 fo_loop_t *fo_loop_open(char node, const char *name)
@@ -107,6 +128,7 @@ fo_loop_t *fo_loop_open(char node, const char *name)
         free(l);
         return NULL;
     }
+    l->prio = pulse_prio();
     return l;
 }
 
@@ -116,7 +138,7 @@ int fo_loop_add_timer(fo_loop_t *l, uint32_t period_ms, int code)
     struct itimerspec it;
     timer_t id;
 
-    SIGEV_PULSE_INIT(&ev, l->self_coid, SIGEV_PULSE_PRIO_INHERIT, PULSE_CODE(code), 0);
+    SIGEV_PULSE_INIT(&ev, l->self_coid, l->prio, PULSE_CODE(code), 0);
     if (timer_create(CLOCK_MONOTONIC, &ev, &id) == -1)
         return -1;
     it.it_value.tv_sec = period_ms / 1000;
@@ -159,7 +181,7 @@ int fo_loop_add_fd(fo_loop_t *l, int fd, int code)
     s->fd = fd;
     s->code = code;
     s->ready = 0;
-    SIGEV_PULSE_INIT(&s->ev, l->self_coid, SIGEV_PULSE_PRIO_INHERIT, PULSE_CODE(code), fd);
+    SIGEV_PULSE_INIT(&s->ev, l->self_coid, l->prio, PULSE_CODE(code), fd);
     /* QNX 8.0: an event delivered by a server must be registered first,
      * against the fd passed to ionotify(). Not updateable: the fd is told by
      * the pulse code, so io-sock has nothing to fill in. Verified on the QEMU
@@ -252,7 +274,9 @@ fo_conn_t *fo_conn_open(char node, const char *name)
 
 int fo_conn_pulse(fo_conn_t *c, int code, int32_t value)
 {
-    /* -1: the calling thread's priority. */
+    /* -1: the calling thread's priority. The receiver runs at it while it
+     * handles the pulse, and returns to its own with the next pulse from its
+     * own loop (timer or socket). */
     return MsgSendPulse(c->coid, -1, PULSE_CODE(code), value) == -1 ? -1 : 0;
 }
 

@@ -24,15 +24,22 @@ Both nodes run identical binaries. Only configuration differs (`node_id`, `initi
 
 ## Node processes
 
-| Process | Job | Priority (proposed) | Period |
+| Process | Job | Priority (`SCHED_FIFO`; config key `prio_<process>`) | Period |
 |---|---|---|---|
-| **health** | Watches every other process; runs the recovery ladder; starts and restarts processes; reports node health to Redundancy every cycle | highest (e.g. 50) | 20 ms timer |
-| **control** | Runs the altitude control law; gets the latest sensor reading from I/O gateway and hands it the command | high (e.g. 45) | 20 ms timer |
+| **health** | Watches every other process; runs the recovery ladder; starts and restarts processes; reports node health to Redundancy every cycle | 50, highest | 20 ms timer |
+| **control** | Runs the altitude control law; gets the latest sensor reading from I/O gateway and hands it the command | 45 | 20 ms timer |
 | **redundancy** | Owns the node's role and epoch; sends and receives heartbeats; decides takeover, yield and stand-down; enables or disables output | 40 | every cycle |
 | **iogw** (I/O gateway) | The only process that talks to the plant: receives sensor and acknowledgement packets, sends commands only while enabled | 40 | event driven |
-| **faultd** | Receives fault commands from the rig and applies them to local processes. Test-only | low (e.g. 10) | event driven |
+| **faultd** | Receives fault commands from the rig and applies them to local processes. Test-only | 10, lowest | event driven |
 
-**Why Health outranks Control:** a Control process stuck in a loop must not starve the process that is supposed to detect it. Confirm the allowed priority range on the target and set priorities with `pthread_setschedparam()` / `SCHED_FIFO` (verify against QNX 8.0 docs).
+**Why Health outranks Control:** a Control process stuck in a loop must not starve the process that is supposed to detect it.
+
+**How the priorities are set (QNX, `node/qnx/spawn.c`):** health puts itself at `prio_health` with `pthread_setschedparam()` and starts every other process at its own priority with `posix_spawn()` and `POSIX_SPAWN_SETSCHEDULER`, so a restarted process gets its priority back. All use `SCHED_FIFO`; the values are config keys (defaults in the table, `0` leaves a process at its parent's priority). QNX 8.0 lets every process use 1 to 63 by default, and the nodes run as root. Two QNX rules shape the rest (checked against the QNX 8.0 docs):
+
+- A thread that receives a pulse or message runs at the sender's priority, lower as well as higher, until it receives the next one. So each process's own timer and socket pulses carry its own priority, set explicitly in the glue: `SIGEV_PULSE_PRIO_INHERIT` would mean the process's *initial* priority, and health is started at the shell's priority and raises its own afterwards. Health therefore handles every tick at 50 (where it detects hangs and restarts processes); a check-in from control is handled at 45 and a fault from faultd at 10. In `pidin`, a blocked process shows the priority of the last pulse it received.
+- `posix_spawn()` returns once the child has initialized, which runs at the child's priority, so starting faultd holds health up for that long (at boot, and if faultd exits).
+
+The Linux glue ignores priorities: local mode runs unprivileged and tests the logic, not the timing.
 
 Health is the parent of the other processes: it spawns them at boot and restarts them. If QNX's High Availability Manager (`ham`, `libham`) is present in the image, restarts may go through it instead (stretch goal); keep restart logic behind one function so either works.
 

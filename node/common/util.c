@@ -4,14 +4,11 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/in.h>
-#include <spawn.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
-
-extern char **environ;
 
 uint64_t fo_now_ns(void)
 {
@@ -73,12 +70,6 @@ ssize_t fo_udp_recv(int fd, void *buf, size_t cap, char *from_ip, size_t ip_cap,
     if (from_port)
         *from_port = ntohs(a.sin_port);
     return n;
-}
-
-pid_t fo_spawn(const char *path, char *const argv[])
-{
-    pid_t pid;
-    return posix_spawn(&pid, path, NULL, NULL, argv, environ) == 0 ? pid : -1;
 }
 
 pid_t fo_reap(void)
