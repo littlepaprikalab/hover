@@ -59,7 +59,7 @@ function onMessage(m) {
       store.snap = m;
       break;
     case "run_update":
-      if (!store.run || store.run.record_url !== m.record_url) store.records = [];
+      if (!store.run || store.run.run_id !== m.run_id) store.records = []; // a new run
       store.run = m;
       break;
     case "cycle_record": {
@@ -132,7 +132,7 @@ export function runStatus() {
 }
 
 export function busy() {
-  return ["running", "paused", "resetting"].includes(runStatus());
+  return ["running", "paused", "resetting"].includes(runStatus()) || Boolean(store.snap?.run?.finishing);
 }
 
 /** The most recent fault the rig injected, leaving out the injects a reset makes. */

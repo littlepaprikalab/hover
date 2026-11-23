@@ -18,6 +18,14 @@ from rig.obs import CommandObs, EventObs, HeartbeatObs, Hub, Obs, PlantObs
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def repo_path(path: Path | str | None) -> str | None:
+    """A script's path relative to the repository, as run records show it (not the host's)."""
+    if path is None:
+        return None
+    p = Path(path).resolve()
+    return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(path)
+
+
 def new_run_dir(script_name: str, base: Path | None = None) -> Path:
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     path = (base or ROOT / "runs") / f"{stamp}-{script_name}"
@@ -108,12 +116,12 @@ class Recorder:
             f.close()
 
 
-def _fmt(check: dict[str, Any]) -> str:
+def _fmt(check: dict[str, Any], step_failed: bool = False) -> str:
     text, m, state = check["text"], check["measured"], check["state"]
     if state == "failed":
         return f"✗ {text}: {check['message']}"
     if state != "passed":
-        return f"· {text}"
+        return f"· {text} (not checked)" if step_failed else f"· {text}"
     if isinstance(m, int | float) and not isinstance(m, bool):
         metric = text.split()[0]
         if metric == "altitude_dev_m":
@@ -141,8 +149,11 @@ def summary_markdown(results: dict[str, Any]) -> str:
                 lines += [sc["message"], ""]
         lines += ["| Step | Name | Result | Checks |", "|---|---|---|---|"]
         for s in sc["steps"]:
-            checks = "<br>".join(_fmt(c) for c in s["checks"]) or s.get("message", "")
-            if s.get("message") and s["checks"]:
+            failed = s["state"] == "failed"
+            checks = "<br>".join(_fmt(c, failed) for c in s["checks"]) or s.get("message", "")
+            # The step's message, unless a failed check above already says the same.
+            said = {f"{c['text']}: {c['message']}" for c in s["checks"] if c["state"] == "failed"}
+            if s.get("message") and s["checks"] and s["message"] not in said:
                 checks += f"<br>{s['message']}"
             lines.append(f"| {s['id']} | {s['name']} | {s['state']} | {checks} |")
         lines.append("")

@@ -55,6 +55,7 @@ export function readiness(st) {
   }
   const r = st.snap?.run || {};
   const done = (r.steps_passed || 0) + (r.steps_failed || 0);
+  if (r.finishing) return { text: "Run failed · recording what followed…", tone: "busy", mark: "…" };
   if (r.status === "resetting") return { text: "Resetting both nodes", tone: "busy", mark: "…" };
   if (r.status === "running") {
     const where = r.step_index ? `step ${r.step_index} of ${r.steps_total}` : done ? "between steps" : "resetting both nodes";

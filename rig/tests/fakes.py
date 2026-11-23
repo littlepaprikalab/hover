@@ -32,7 +32,7 @@ class FakePlant:
 
 class FakeSystem:
     def __init__(self, fail_ops: dict[str, str] | None = None) -> None:
-        self.rig = RigConfig(poll_ms=2, reset_timeout_s=2.0)
+        self.rig = RigConfig(poll_ms=2, reset_timeout_s=2.0, record_after_failure_s=0.3)
         self.plant_config = PlantConfig()
         self.timing = TimingConfig()
         self.clock = time.monotonic_ns

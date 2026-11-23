@@ -69,6 +69,9 @@ class RigConfig:
     poll_ms: int = 5
     # Suite reset: how long the nodes may take to come back, and to boot after soft_reset.
     reset_timeout_s: float = 10.0
+    # A run that stops on a failure leaves the drone flying (docs/04): keep recording this long
+    # after the verdict, so the run record shows what the nodes did next.
+    record_after_failure_s: float = 5.0
     # Local mode only: heartbeat relay addresses (docs/06), one per destination node.
     relay_addrs: tuple[tuple[str, str], ...] = ()
     # Dashboard server (docs/05). Loopback by default: reach it through an SSH tunnel, or pass
