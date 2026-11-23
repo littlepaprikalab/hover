@@ -101,10 +101,37 @@ static void test_other_boots_go_to_standby(void)
     cycles(&r, 10, (cycle_in_t){FO_HEALTH_OK, FO_ROLE_PRIMARY, 2, B, 2, 5});
     CHECK_EQ_LL(out.role, FO_ROLE_STANDBY);
 
+    now_ms = 0; /* initial primary, and the peer is up as standby: still primary */
+    fo_red_init(&r, &T, A, 1, 0);
+    cycles(&r, 10, (cycle_in_t){FO_HEALTH_OK, FO_ROLE_STANDBY, 0, FO_SENDER_RIG, 0,
+                                FO_NO_ACCEPT_YET});
+    CHECK_EQ_LL(out.role, FO_ROLE_PRIMARY);
+    CHECK_EQ_LL(out.epoch, 1);
+
     now_ms = 0; /* initial primary, but the plant already has an owner */
     fo_red_init(&r, &T, A, 1, 0);
     cycles(&r, 10, (cycle_in_t){FO_HEALTH_OK, NONE, 0, B, 2, 5});
     CHECK_EQ_LL(out.role, FO_ROLE_STANDBY);
+}
+
+/* At a cold boot the plant has never been commanded. A standby that hears
+ * nobody must not read that as a dead primary and race the initial one. */
+static void test_standby_never_takes_an_uncommanded_plant(void)
+{
+    fo_red_t r;
+    now_ms = 0;
+    fo_red_init(&r, &T, B, 0, 0);
+    fo_events_clear(&ev);
+    cycles(&r, 50, FRESH_PLANT_ALONE);
+    CHECK_EQ_LL(out.role, FO_ROLE_STANDBY);
+    CHECK(!out.output_enabled);
+    CHECK_EQ_LL(fo_events_find(&ev, FO_EV_TAKEOVER), -1);
+    CHECK(!(out.flags & FO_HB_PEER_LINK_LOST));
+
+    /* Once the plant has been flown and has gone quiet, the rule applies again. */
+    cycles(&r, 3, (cycle_in_t){FO_HEALTH_OK, NONE, 0, A, 1, 100});
+    CHECK_EQ_LL(out.role, FO_ROLE_PRIMARY);
+    CHECK_EQ_LL(out.epoch, 2);
 }
 
 static void test_detected_takeover_when_peer_and_plant_go_quiet(void)
@@ -277,6 +304,7 @@ int main(void)
     fo_timing_defaults(&T);
     test_initial_primary_boots_to_primary_epoch_1();
     test_other_boots_go_to_standby();
+    test_standby_never_takes_an_uncommanded_plant();
     test_detected_takeover_when_peer_and_plant_go_quiet();
     test_cut_link_does_not_cause_a_takeover();
     test_planned_takeover_is_immediate();

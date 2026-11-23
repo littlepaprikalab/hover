@@ -63,6 +63,8 @@ void fo_red_on_peer_heartbeat(fo_red_t *r, uint8_t role, uint32_t epoch, uint64_
 {
     (void)now_ns;
     r->peer_seen_ever = 1;
+    if (role == FO_ROLE_PRIMARY || role == FO_ROLE_YIELDING)
+        r->peer_claim_seen = 1;
     r->peer_hb_since_tick = 1;
     r->peer_role = role;
     r->peer_epoch = epoch;
@@ -96,9 +98,11 @@ static int witness_quiet(const fo_red_t *r, uint64_t now_ns)
 {
     uint64_t plant_fresh_ns = fo_ms_to_ns(r->t.takeover_misses * r->t.cycle_ms);
 
-    if (!r->plant_known || now_ns - r->plant_rx_ns > plant_fresh_ns)
+    if (!r->plant_known || fo_since(now_ns, r->plant_rx_ns) > plant_fresh_ns)
         return 0; /* cannot see the plant: no evidence either way */
-    uint64_t age_ms = (uint64_t)r->plant_age_ms + (now_ns - r->plant_rx_ns) / FO_NS_PER_MS;
+    if (r->plant_age_ms == FO_NO_ACCEPT_YET)
+        return 0; /* never commanded: no primary has failed, the initial one may still be booting */
+    uint64_t age_ms = (uint64_t)r->plant_age_ms + fo_since(now_ns, r->plant_rx_ns) / FO_NS_PER_MS;
     return age_ms > r->t.witness_quiet_ms;
 }
 
@@ -106,7 +110,7 @@ void fo_red_tick(fo_red_t *r, uint64_t now_ns, fo_events_t *ev, fo_red_out_t *ou
 {
     const fo_timing_t *t = &r->t;
     int health_fresh = r->health_known &&
-                       now_ns - r->health_rx_ns <= fo_ms_to_ns(t->health_fresh_ms) &&
+                       fo_since(now_ns, r->health_rx_ns) <= fo_ms_to_ns(t->health_fresh_ms) &&
                        (r->health == FO_HEALTH_OK || r->health == FO_HEALTH_DEGRADED ||
                         r->health == FO_HEALTH_YIELD);
     int health_ok = health_fresh && r->health == FO_HEALTH_OK;
@@ -128,9 +132,9 @@ void fo_red_tick(fo_red_t *r, uint64_t now_ns, fo_events_t *ev, fo_red_out_t *ou
 
     switch (r->role) {
     case FO_ROLE_BOOT:
-        if (now_ns - r->boot_ns < fo_ms_to_ns(t->boot_listen_ms))
+        if (fo_since(now_ns, r->boot_ns) < fo_ms_to_ns(t->boot_listen_ms))
             break;
-        if (r->initial_primary && !r->peer_seen_ever && r->plant_known &&
+        if (r->initial_primary && !r->peer_claim_seen && r->plant_known &&
             r->plant_epoch == 0 && r->plant_owner == FO_SENDER_RIG && health_ok) {
             r->epoch = r->max_epoch_seen + 1;
             see_epoch(r, r->epoch);

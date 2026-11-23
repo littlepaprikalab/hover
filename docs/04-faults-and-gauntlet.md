@@ -63,11 +63,13 @@ steps:
 | `{event: T, node: N, where: {...}, within_ms: X}` | An event of type T from node N, with matching fields, arrives within X ms of `t0` |
 | `{no_event: T, node: N, for_ms: X}` | No such event arrives for X ms after `t0` |
 | `{role: {A: PRIMARY, B: STANDBY}, by_ms: X}` | Heartbeats show those roles by X ms after `t0` |
-| `{epoch: E}` | The plant's current epoch equals E when the step's other checks finish |
+| `{epoch: E}` | The plant's current epoch equals E at the end of the step, after settle. `E` may be relative: `"+1"` means the epoch at `t0` plus 1 |
 | `{metric: M, max: V}` | The measured value is at most V |
 | `{final_state: {primary: A, standby: B, epoch: E, all_healthy: true}, by_ms: X}` | All of it holds by X ms |
 
-`node` may be `A`, `B`, `primary`, `standby` (resolved at injection) or `any`.
+`node` may be `A`, `B`, `primary`, `standby` (resolved at injection), `any`, or `rig` for the rig's own events. In `role`, a node may also be `SILENT` (no fresh heartbeat, for example while frozen). A metric without `max` uses the script's `limits`.
+
+Other script keys: `description` (free text), `reset_first` (gauntlet: reset before step 1, default true) and `reset_after` (reset once the run ends, used by the baseline demo so it leaves no node frozen). In YAML, quote the key `"on"` (as in `where: {"on": false}`): unquoted, YAML reads it as a boolean, and the loader rejects it.
 
 ### Metrics (all from rig receive times)
 
@@ -86,7 +88,7 @@ Severity rises through the run; both handover directions are covered (A to B pla
 |---|---|---|---|---|
 | 1 | One missed deadline | A primary, B standby | `delay_cycle` 30 ms on primary | `deadline_missed` on A within 100 ms; no role change for 1 s; altitude within 0.1 m |
 | 2 | Control task hangs | A primary, B standby | `hang` control on primary | `process_restart` on A within 100 ms; back within 150 ms; no role change for 1 s |
-| 3 | Control task keeps crashing | A primary, B standby | `crash_loop` control on primary | A yields; B takes over (`planned`) within 3 s; B PRIMARY, A HALTED; epoch 2; command gap ≤ 100 ms |
+| 3 | Control task keeps crashing | A primary, B standby | `crash_loop` control on primary | A yields; B takes over (`planned`) within 3 s; B PRIMARY, A HALTED; epoch 2; command gap ≤ 160 ms (see "Limits used") |
 | 4 | Recover Node A | B primary | `recover` A | A STANDBY within 1 s; A does not take command for 2 s; B clears `no_standby` |
 | 5 | Standby goes silent | B primary, A standby | `freeze_node` standby (A) | B raises `no_standby` within 100 ms; no role change for 1 s; altitude within 0.1 m |
 | 6 | Recover Node A | B primary | `resume_node` A | A STANDBY within 1 s; B clears `no_standby` |
@@ -101,12 +103,27 @@ Write `rig/scenarios/gauntlet.yaml` from this table, and `rig/scenarios/suite.ya
 
 The mockups (made before this spec) show nine steps. This spec has ten: step 8 (resume the frozen node) was missing, so step 9 would have run with Node B still frozen. The mockups also expected the link cut to cause a takeover; with the plant-witness rule (docs/02) the correct outcome is **no takeover**, which avoids ping-pong between the nodes. The dashboard must follow this spec, not the mockups.
 
+## Limits used
+
+Measured in Linux local mode (Nov 22, 2026); re-measure on QEMU in M2 and record the values here.
+
+| Limit | Value | Measured | Why |
+|---|---|---|---|
+| `takeover_ms` (detected) | 100 ms | 67–92 ms over 15 runs | 3 missed heartbeats at the standby's ticks, then its next control cycle |
+| `command_gap_ms` (planned, crash loop) | 160 ms | 66–120 ms over 12 runs | A sum of whole cycles: three crashes, each seen at a health tick (two restarts, then yield), then one cycle for redundancy to yield and one for the standby to take over. The first draft of this spec said 100 ms, which the design cannot meet reliably. Faster: health could reap a dead child the moment it exits instead of at its next tick |
+| `command_gap_ms` (link cut) | 30 ms | 20 ms | Commands keep flowing; only jitter |
+
 ## Suite reset between scenarios
 
-1. `restore_link`; `resume_node` both nodes.
-2. Reset the plant: altitude 10.0 m, speed 0, epoch 0, no owner.
-3. `soft_reset` both nodes. Node A boots as initial primary at epoch 1; B as standby.
-4. Wait until A is PRIMARY, B is STANDBY and the altitude has settled, then start the scenario.
+The gauntlet runs the same reset once before step 1 (`reset_first`, default true).
+
+1. `cut_link`, so neither node hears the other's old processes while they restart; `resume_node` both nodes.
+2. Wait until both nodes send heartbeats (a node that was just started needs a moment).
+3. Reset the plant (altitude 10.0 m, speed 0, epoch 0, no owner) and **hold** it: no sensor packets, commands ignored.
+4. `soft_reset` both nodes, wait for the `boot` event from each, then release the plant. Node A's boot listen ends after that, so it finds the plant unowned at epoch 0 and becomes primary at epoch 1; B becomes standby.
+5. Wait until heartbeats **sent after the reboot** show A PRIMARY and B STANDBY, both healthy, and the drone is flying under A. (Heartbeats from the old processes stay fresh for up to `hb_fresh_ms`; counting them would end the reset before the new processes are up.)
+6. `restore_link`; wait until A no longer reports `no_standby` and B no longer reports `peer_link_lost`.
+7. Settle (`settle_s`), then start the scenario.
 
 ## Run records
 
@@ -119,5 +136,12 @@ Every run writes `runs/<UTC timestamp>-<script name>/`:
 | `plant.csv` | per plant cycle: altitude, thrust, owner, epoch, last accept age |
 | `results.json` | per step and check: state, measured value, limit |
 | `summary.md` | a human-readable table of results, ready to paste into the README |
+| `commands.csv` | every command the plant arbitrated: node, epoch, result |
+
+`events.jsonl` also holds the rig's own events, with `"node": "rig"`: `run_started`, `run_finished`, `reset_started`, `reset_done`, `step_started`, `step_passed`, `step_failed`, `inject` (every fault, with its target), `plant_reset` and `plant_crashed`. Expectations can name them: `{event: plant_crashed, node: rig, within_ms: 3000}`.
+
+## Running
+
+From `rig/`: `python -m rig local --run gauntlet suite` (Linux local mode: builds the nodes, starts them, runs the scripts), `python -m rig run gauntlet` (QEMU nodes already running), `python -m rig check scenarios/*.yaml` (validate only). Exit status 0 means every script passed. A script is a path or a name in `rig/scenarios/`.
 
 `runs/` is git-ignored except for one committed example run used as evidence in the README.

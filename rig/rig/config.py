@@ -48,3 +48,42 @@ class PlantConfig:
     @property
     def hover_thrust_n(self) -> float:
         return self.mass_kg * self.gravity_m_s2
+
+
+@dataclass(frozen=True)
+class RigConfig:
+    """Addresses and rig-side settings. QEMU defaults from docs/03; ``local()`` for Linux mode."""
+
+    rig_addr: str = "10.10.0.1"
+    node_addrs: tuple[tuple[str, str], ...] = (("A", "10.10.0.11"), ("B", "10.10.0.12"))
+    port_heartbeat: int = 47001
+    port_plant_in: int = 47002
+    port_command: int = 47003
+    port_fault: int = 47004
+    port_monitor: int = 47005
+    port_events: int = 47006
+    # A node counts as alive while its last heartbeat copy is younger than this.
+    hb_fresh_ms: int = 100
+    fault_reply_timeout_ms: int = 500
+    # How often the runner re-evaluates time-based checks.
+    poll_ms: int = 5
+    # Suite reset: how long the nodes may take to come back, and to boot after soft_reset.
+    reset_timeout_s: float = 10.0
+    # Local mode only: heartbeat relay addresses (docs/06), one per destination node.
+    relay_addrs: tuple[tuple[str, str], ...] = ()
+
+    @classmethod
+    def local(cls) -> RigConfig:
+        return cls(
+            rig_addr="127.0.0.1",
+            node_addrs=(("A", "127.0.0.11"), ("B", "127.0.0.12")),
+            relay_addrs=(("A", "127.0.0.111"), ("B", "127.0.0.112")),
+        )
+
+    @property
+    def nodes(self) -> dict[str, str]:
+        return dict(self.node_addrs)
+
+    @property
+    def relays(self) -> dict[str, str]:
+        return dict(self.relay_addrs)

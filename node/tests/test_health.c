@@ -100,6 +100,25 @@ static void test_exit_restarts_immediately(void)
     CHECK_EQ_LL(ev.ev[0].c, FO_RESTART_EXIT);
 }
 
+/* Time stamps taken by different calls can be out of order by a little: an
+ * exit stamped just after the tick's own time must not look like an expired
+ * restart budget (unsigned wrap-around), nor wipe the restart history. */
+static void test_out_of_order_stamps_restart_once(void)
+{
+    fo_health_t h = started();
+    run(&h, 20, 100, -1);
+
+    fo_events_clear(&ev);
+    fo_health_exited(&h, FO_PROC_CONTROL, MS(121), &ev); /* stamped after... */
+    fo_health_tick(&h, MS(120), &ev);                    /* ...the tick's time */
+    int restarts = 0;
+    for (int i = 0; i < ev.n; i++)
+        if (ev.ev[i].kind == FO_EV_PROCESS_RESTART)
+            restarts++;
+    CHECK_EQ_LL(restarts, 1);
+    CHECK_EQ_LL(h.p[FO_PROC_CONTROL].n_restarts, 1);
+}
+
 static void test_crash_loop_is_level_2_yield(void)
 {
     fo_health_t h = started();
@@ -202,6 +221,7 @@ int main(void)
     test_late_checkin_is_level_0();
     test_hang_is_level_1_restart();
     test_exit_restarts_immediately();
+    test_out_of_order_stamps_restart_once();
     test_crash_loop_is_level_2_yield();
     test_restart_budget();
     test_restarts_outside_the_window_do_not_add_up();

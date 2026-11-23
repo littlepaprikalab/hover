@@ -34,6 +34,7 @@ typedef struct {
     uint64_t health_rx_ns;
 
     int peer_seen_ever;
+    int peer_claim_seen; /* heard the peer as PRIMARY or YIELDING */
     int peer_hb_since_tick;
     uint32_t peer_misses; /* consecutive ticks without a peer heartbeat */
     uint8_t peer_role;

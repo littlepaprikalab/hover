@@ -28,6 +28,14 @@ void fo_timing_defaults(fo_timing_t *t);
 
 #define FO_NS_PER_MS UINT64_C(1000000)
 
+/* Time from then_ns to now_ns, or 0 if then_ns is later. Stamps taken by
+ * different calls (or processes) can arrive out of order by a few
+ * microseconds; plain unsigned subtraction would then wrap to ~584 years. */
+static inline uint64_t fo_since(uint64_t now_ns, uint64_t then_ns)
+{
+    return now_ns > then_ns ? now_ns - then_ns : 0;
+}
+
 static inline uint64_t fo_ms_to_ns(uint32_t ms)
 {
     return (uint64_t)ms * FO_NS_PER_MS;
