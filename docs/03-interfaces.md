@@ -40,7 +40,9 @@ Little-endian, packed, fixed size. In C, define each as a `struct` with `__attri
 | 12 | epoch | u32 | see each type |
 | 16 | t_mono_ns | u64 | sender's `CLOCK_MONOTONIC` at send |
 
-Receivers drop packets with a wrong magic, version or size, and count them.
+Receivers drop invalid packets and count them per reason. Checks run in this order, in both the C and Python decoders: `short` (smaller than a header), `magic`, `version`, `type` (unknown, or not the type expected), `size` (not the type's fixed size), `field` (an unknown value in an enumerated field: sender, role, health, owner, crashed, result), `app_len` (over 64).
+
+Golden byte sequences for one packet of each type live in `node/tests/protocol_vectors.txt`. Both test suites encode and decode against that file, so the C and Python sides cannot drift apart. Never regenerate it to make a test pass.
 
 ### HEARTBEAT (type 1): header + 32 bytes = 56, payload `<BBBBIIHHQQ`
 
