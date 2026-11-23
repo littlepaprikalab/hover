@@ -5,13 +5,17 @@ Writes docs/video/narration/narration.json: for each clip its text, length and a
 start and end for every word. The estimate matches the clip's pauses to the punctuation where
 the speaking rate puts them, and spreads the words in between by length. That is close enough
 for captions and for cueing the footage (a few tenths of a second); it is not forced
-alignment. Run it again after regenerating a clip:
+alignment. With --whisper (needs `pip install faster-whisper`, which downloads a small
+Whisper model), the times come from Whisper's word timestamps instead, matched to the script;
+that is what the committed file holds, and what the karaoke subtitles need. Run it again
+after regenerating a clip:
 
-    python3 scripts/video/narration.py
+    python3 scripts/video/narration.py --whisper
 """
 
 from __future__ import annotations
 
+import difflib
 import json
 import re
 import subprocess
@@ -23,6 +27,7 @@ SCRIPT = ROOT / "docs/video/script.md"
 NARRATION = ROOT / "docs/video/narration"
 
 # Spoken form -> written form for captions: the narration spells QNX out for the voice.
+WHISPER_MODEL = "base.en"
 CAPTION_FORMS = [("Q-N-X eight", "QNX 8"), ("Q-N-X", "QNX")]
 
 
@@ -150,17 +155,81 @@ def time_words(text: str, length: float, quiet: list[tuple[float, float]]) -> li
     return timed
 
 
-def build() -> dict:
+def norm(word: str) -> str:
+    """A word as both the script and a transcript would spell it, for matching."""
+    w = word.lower().replace("q-n-x", "qnx")
+    return re.sub(r"[^a-z0-9]", "", w)
+
+
+def whisper_words(path: Path, model: object) -> list[tuple[float, float, str]]:
+    """Word timestamps from a local Whisper model (faster-whisper), decoded with ffmpeg."""
+    import numpy as np  # only needed with --whisper
+
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    segments, _ = model.transcribe(
+        np.frombuffer(raw, np.float32), word_timestamps=True, beam_size=5
+    )
+    return [(w.start, w.end, w.word.strip()) for s in segments for w in s.words]
+
+
+def align(estimate: list[dict], heard: list[tuple[float, float, str]]) -> tuple[list[dict], int]:
+    """The script's words with the transcript's times where the words match; words the
+    transcript spelled differently ("25" for "twenty-five") keep the estimate, moved to fit
+    between their matched neighbours."""
+    a = [norm(w["w"]) for w in estimate]
+    b = [norm(h[2]) for h in heard]
+    out = [dict(w) for w in estimate]
+    matched = [False] * len(out)
+    for blk in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
+        for k in range(blk.size):
+            i, j = blk.a + k, blk.b + k
+            out[i]["start"], out[i]["end"] = round(heard[j][0], 3), round(heard[j][1], 3)
+            matched[i] = True
+    # Unmatched runs: spread over the gap between the matched words around them.
+    i = 0
+    while i < len(out):
+        if matched[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(out) and not matched[j]:
+            j += 1
+        lo = out[i - 1]["end"] if i > 0 else estimate[i]["start"]
+        hi = out[j]["start"] if j < len(out) else estimate[j - 1]["end"]
+        weights = [len(out[k]["w"]) + 1 for k in range(i, j)]
+        t = lo
+        for k, wt in zip(range(i, j), weights, strict=True):
+            d = (hi - lo) * wt / sum(weights)
+            out[k]["start"], out[k]["end"] = round(t, 3), round(t + d, 3)
+            t += d
+        i = j
+    return out, sum(matched)
+
+
+def build(use_whisper: bool = False) -> dict:
     clips = clips_from_script(SCRIPT.read_text())
     files = sorted(NARRATION.glob("[0-9][0-9]-*.mp3"))
     if len(files) != len(clips):
         sys.exit(
             f"{len(clips)} narration blocks in {SCRIPT.name}, but {len(files)} clips in {NARRATION}"
         )
+    model = None
+    if use_whisper:
+        from faster_whisper import WhisperModel  # optional: pip install faster-whisper
+
+        model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
     out = []
     for n, (clip, path) in enumerate(zip(clips, files, strict=True), 1):
         length = duration(path)
         words = time_words(clip["text"], length, silences(path))
+        timing = "estimate"
+        if model is not None:
+            words, hits = align(words, whisper_words(path, model))
+            timing = f"whisper ({hits} of {len(words)} words heard)"
         out.append(
             {
                 "n": n,
@@ -168,14 +237,16 @@ def build() -> dict:
                 **clip,
                 "caption": caption_form(clip["text"]),
                 "duration": round(length, 3),
+                "timing": timing,
                 "words": words,
             }
         )
-    return {"voice": "ElevenLabs, eleven_multilingual_v2, voice Lily", "clips": out}
+    how = f"faster-whisper {WHISPER_MODEL} word timestamps" if model else "estimated from pauses"
+    return {"voice": "ElevenLabs, eleven_multilingual_v2, voice Lily", "timing": how, "clips": out}
 
 
 if __name__ == "__main__":
-    data = build()
+    data = build(use_whisper="--whisper" in sys.argv[1:])
     (NARRATION / "narration.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     for c in data["clips"]:
-        print(f"{c['n']:2d} {c['duration']:5.1f} s  {len(c['words']):3d} words  {c['file']}")
+        print(f"{c['n']:2d} {c['duration']:5.1f} s  {c['timing']:28s}  {c['file']}")
