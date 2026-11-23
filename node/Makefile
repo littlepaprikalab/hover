@@ -41,8 +41,11 @@ GLUE_SRC := $(wildcard $(GLUE)/*.c)
 KIT_OBJ  := $(call obj,$(KIT_SRC))
 GLUE_OBJ := $(call obj,$(GLUE_SRC))
 
-# A process is built only once its directory has sources.
-PROC_BINS := $(foreach p,$(PROCS),$(if $(wildcard $(p)/*.c),$(BUILD)/bin/$(p)))
+# A process is built only once its directory has a main.c.
+PROC_BINS := $(foreach p,$(PROCS),$(if $(wildcard $(p)/main.c),$(BUILD)/bin/$(p)))
+
+# Application code (control/app_*.c) is pure too, so unit tests can link it.
+APP_OBJ := $(call obj,$(wildcard control/app_*.c))
 
 TEST_SRC  := $(wildcard tests/test_*.c)
 TEST_BINS := $(patsubst tests/%.c,$(BUILD)/tests/%,$(TEST_SRC))
@@ -50,7 +53,7 @@ TEST_BINS := $(patsubst tests/%.c,$(BUILD)/tests/%,$(TEST_SRC))
 .PHONY: all test clean
 .SECONDARY:
 
-all: $(KIT_OBJ) $(GLUE_OBJ) $(PROC_BINS)
+all: $(KIT_OBJ) $(APP_OBJ) $(GLUE_OBJ) $(PROC_BINS)
 
 $(BUILD)/obj/%.o: %.c
 	@mkdir -p $(dir $@)
@@ -63,12 +66,12 @@ $(BUILD)/bin/$(1): $(call obj,$(wildcard $(1)/*.c)) $(KIT_OBJ) $(GLUE_OBJ)
 endef
 $(foreach p,$(PROCS),$(eval $(call PROC_RULE,$(p))))
 
-# Unit tests link the kit only (no glue), so they exercise pure logic.
-$(BUILD)/tests/%: $(BUILD)/obj/tests/%.o $(KIT_OBJ)
+# Unit tests link the kit and the app only (no glue), so they exercise pure logic.
+$(BUILD)/tests/%: $(BUILD)/obj/tests/%.o $(KIT_OBJ) $(APP_OBJ)
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -o $@ $^
+	$(CC) $(CFLAGS) -o $@ $^ -lm
 
-$(BUILD)/obj/tests/%.o: CPPFLAGS += -Itests
+$(BUILD)/obj/tests/%.o: CPPFLAGS += -Itests -Icontrol
 
 ifeq ($(HOST),linux)
 test: $(TEST_BINS)

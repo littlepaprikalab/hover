@@ -52,7 +52,7 @@ Use QNX channels and connections located by name (`name_attach()` / `name_open()
 |---|---|---|---|
 | timer → control, health | Periodic timer delivering a **pulse** (`timer_create()` with `SIGEV_PULSE`, or `TimerCreate()`) | tick | QNX idiom for periodic work; no signals |
 | control → iogw | **`MsgSend()`** (send/receive/reply) | request: this cycle's command; reply: latest sensor reading | Synchronous exchange shows QNX message passing; iogw replies immediately from cache |
-| control → health | **Pulse** `CHECKIN`, value = cycle number (low 31 bits) | "cycle k done" | Never blocks the control loop |
+| control → health | **Pulse** `CHECKIN`, value = cycle number (low 24 bits) and how long the cycle's work took in ms (high 8 bits, saturating at 255) | "cycle k done, took n ms" | Never blocks the control loop; control measures its own cycle time with `CLOCK_MONOTONIC`, so health needs no copy of control's timer |
 | iogw, redundancy → health | **Pulse** `ALIVE` each cycle | liveness | Same ladder watches every process |
 | health → redundancy | **Pulse** `HEALTH`, value = health level (OK, DEGRADED, YIELD) every cycle | node health | Redundancy kicks the heartbeat only while this is fresh |
 | redundancy → iogw | **Pulse** `OUTPUT`, value = enabled flag + epoch | output gate | |
@@ -70,7 +70,7 @@ Redundancy sends a heartbeat every cycle **only if** it received a `HEALTH` puls
 - If Redundancy dies, heartbeats stop and the peer takes over.
 - If the whole node freezes, heartbeats stop and the peer takes over.
 
-The heartbeat is the watchdog kick, and only a node whose monitor says it is sound can kick it. (A hardware watchdog via `wdtkick` is a possible stretch goal if QEMU's emulated watchdog works with QNX; not required.)
+The heartbeat is the watchdog kick, and only a node whose monitor says it is sound can kick it. **Output follows the same rule:** without fresh health, redundancy also disables output, so a node whose monitor has gone quiet stops commanding. The plant witness then goes quiet and the peer can take over; otherwise the peer would see a node still commanding and treat the missing heartbeats as a cut link. (A hardware watchdog via `wdtkick` is a possible stretch goal if QEMU's emulated watchdog works with QNX; not required.)
 
 ## Recovery ladder (run by Health)
 
@@ -82,6 +82,10 @@ The heartbeat is the watchdog kick, and only a node whose monitor says it is sou
 | 3 | Node silent: no heartbeats for `takeover_misses` cycles | Handled by the **peer**, not this node: standby takes over | No, taken over |
 
 While the primary's Control is being restarted (level 1), no new commands are sent; the plant holds the last command for `plant_hold_ms`. That is expected and is part of what the scenarios measure.
+
+Health level: **DEGRADED** while any process is starting or restarting (including at boot, until every process has checked in), **YIELD** once a process has been given up (latched until recover or soft reset), **OK** otherwise. A level 0 deadline miss is logged but does not change the level.
+
+**Frozen node is not a hang.** If health's own tick arrives more than two cycles late (the whole node was frozen and resumed, or the host stalled), every process looks silent at once. Health then gives every process a fresh start instead of restarting them all. A real hang after the resume is still caught three cycles later. Health runs at the highest priority, so it is not starved by a spinning process; a late tick means the node itself was stopped.
 
 ## Roles and epochs (run by Redundancy)
 
@@ -123,7 +127,7 @@ The primary raises `no_standby` when the peer's heartbeat has been missing for `
 - **Dynamics:** one vertical axis. Mass 1.5 kg, gravity 9.81 m/s², linear drag 0.5 N·s/m, thrust 0–30 N. Integrate at 1 ms. Small random gusts (configurable, default ±0.3 N, a new value every 200 ms) and sensor noise (±5 mm, ±5 mm/s) so the trace is not perfectly flat. Randomness is seeded, so a run can be repeated exactly. Ground at 0 m: if altitude reaches 0 with downward speed, mark `crashed` and stop.
 - **Start:** after a reset the drone holds position at 10.0 m until the first command is accepted, like a vehicle held on a stand, so the nodes' boot time does not cost altitude.
 - **Sensor:** every 20 ms, send altitude, vertical speed and plant status to both nodes.
-- **Command hold and failsafe:** an accepted command is applied for at most `plant_hold_ms` after it arrives. After that thrust drops to 0 (motors idle) until a new command is accepted. This makes command gaps physically visible: with no failover the drone hits the ground about 1.6 s after its last command; a 66 ms gap costs under a centimetre. An accepted command whose application payload is malformed is counted and not applied (a bug in the node, not a fault to simulate).
+- **Command hold and failsafe:** an accepted command is applied for at most `plant_hold_ms` after it arrives. After that thrust drops to 0 (motors idle) until a new command is accepted. This makes command gaps physically visible: with no failover the drone hits the ground about 1.6 s after its last command. A 66 ms gap costs under a centimetre by the time commands resume, but the drone is then falling at about 40 cm/s; with the reference controller the bottom of the dip is about 5 cm below target. An accepted command whose application payload is malformed is counted and not applied (a bug in the node, not a fault to simulate).
 - **Epoch arbiter:** the plant keeps `(current_epoch, owner)`. A command is **accepted** if its epoch is greater than `current_epoch` (the sender becomes owner) or equal to it and the sender is the owner. Otherwise it is **rejected** and the sender is told the current epoch and owner.
 - **Witness data:** every sensor packet carries `current_epoch`, `owner` and `last_accept_age_ms`.
 
@@ -131,7 +135,7 @@ Expect the real dips to be centimetres, not the 0.2 m shown in the mockups; thos
 
 ## Control law
 
-PID on altitude error with hover feed-forward (`m·g`), output clamped to 0–30 N, anti-windup on the integral term. Same code and gains on both nodes. The standby runs it on live sensor data so it is ready to command the moment it is promoted (no integrator jump: hot standby).
+PID on altitude error with hover feed-forward (`m·g`), derivative from the measured vertical speed, output clamped to 0–30 N, integral clamped to 3 N of correction and frozen while the output saturates. Gains kp 40, kd 14, ki 12 (natural frequency about 5.2 rad/s, damping about 0.94), tuned against the plant model: a 0.5 m step settles within 1 cm in 8 s, and a steady 0.3 N gust is trimmed out. Same code and gains on both nodes. The standby runs it on live sensor data so it is ready to command the moment it is promoted (no integrator jump: hot standby).
 
 ## Timing parameters (all config values)
 
