@@ -42,9 +42,11 @@ def test_every_cue_word_is_in_the_narration(p):
     assert len(caps) >= 10
     for beat, a, b, text in caps:
         assert 0 <= a < b <= p.beat(beat).dur, text
-    clicks = plan.ladder_clicks(p)
-    assert [tag for _, tag in clicks] == ["L0", "L1", "L2", "L3"]
-    assert [t for t, _ in clicks] == sorted(t for t, _ in clicks)
+    ex = plan.explainer_schedule(p)
+    assert [e["op"] for e in ex][-4:] == ["L0", "L1", "L2", "L3"]
+    assert [e["t"] for e in ex] == sorted(e["t"] for e in ex)
+    node = plan.node_schedule(p)
+    assert [e["t"] for e in node] == sorted(e["t"] for e in node)
     parts = plan.idea_parts(p)
     assert parts[0][1] == 0 and parts[-1][2] == p.beat("idea").dur
     for sched, beat in ((plan.code_schedule(p), "why"), (plan.results_schedule(p), "results")):
@@ -54,8 +56,8 @@ def test_every_cue_word_is_in_the_narration(p):
 
 def test_captions_quote_the_take(p):
     caps = {t for _, _, _, t in plan.captions(p, {"takeover_ms": 81.4, "ground_s": 1.6})}
-    assert "Step 7 · B frozen → A takes over in 81 ms" in caps
-    assert "Ground hit 1.6 s after the primary froze" in caps
+    assert "Step 7 · main computer B freezes → A takes over in 81 ms" in caps
+    assert "Ground hit 1.6 s after the main computer froze" in caps
 
 
 def test_gauntlet_holds_cover_their_beats(p):

@@ -186,43 +186,75 @@ class Edit:
 
     # ----- rendering -----------------------------------------------------------------------
 
-    def render_part(self, i: int, part: dict) -> Path:
-        take = self.take(part["take"])
+    def concat_list(self, i: int, part: dict, take_name: str, tag: str) -> Path:
+        """The frames of a part as an ffmpeg concat list: the frame on screen at its start,
+        then every frame until its end (or `until`), each shown until the next; the last one
+        holds."""
+        take = self.take(take_name)
         a, speed, dur = part["src"], part["speed"], part["dur"]
         b = min(a + dur * speed, part.get("until", math.inf))
         frames = take.frames
-        # The frame on screen at `a`, then every frame until `b`, each shown until the next.
         first = max([k for k, (t, _) in enumerate(frames) if t <= a] or [0])
         chosen = [(max(a, frames[first][0]), frames[first][1])] + [
             (t, f) for t, f in frames[first + 1 :] if t < b
         ]
         lines = []
         for k, (t, f) in enumerate(chosen):
-            t_next = (
-                chosen[k + 1][0] if k + 1 < len(chosen) else a + dur * speed
-            )  # the last one holds
+            t_next = chosen[k + 1][0] if k + 1 < len(chosen) else a + dur * speed
             lines += [
                 f"file '{(take.dir / f).as_posix()}'",
                 f"duration {max(0.001, (t_next - t) / speed):.4f}",
             ]
         lines.append(f"file '{(take.dir / chosen[-1][1]).as_posix()}'")
-        lst = self.out / "parts" / f"part{i:02d}.txt"
+        lst = self.out / "parts" / f"part{i:02d}{tag}.txt"
         lst.write_text("\n".join(lines) + "\n")
+        return lst
+
+    def render_part(self, i: int, part: dict) -> Path:
+        """One part as video. Dashboard takes with a drone view (record.py) are laid out as
+        the dashboard (top left, 80%) beside the drone (right strip), above the subtitle band;
+        cards fill the frame."""
+        dur = part["dur"]
         mp4 = self.out / "parts" / f"part{i:02d}.mp4"
+        hold = "tpad=stop_mode=clone:stop_duration=2"
+        inputs = [
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(self.concat_list(i, part, part["take"], "m")),
+        ]
+        drone = f"drone_{part['take']}"
+        if (self.out / "takes" / drone / "take.json").exists():
+            inputs += [
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(self.concat_list(i, part, drone, "d")),
+            ]
+            graph = (
+                f"[0:v]fps={P.FPS},scale={P.DASH_W}:{P.HEIGHT_DASH}:flags=lanczos,{hold}[m];"
+                f"[1:v]fps={P.FPS},scale={P.DRONE_W}:{P.HEIGHT_DASH}:flags=lanczos,{hold}[d];"
+                f"color=c={P.BACKGROUND}:s={P.WIDTH}x{P.HEIGHT}:r={P.FPS}[bg];"
+                f"[bg][m]overlay=0:0:shortest=1[x];[x][d]overlay={P.DASH_W}:0:shortest=1,format=yuv420p[v]"
+            )
+        else:
+            size = f"{P.WIDTH}:{P.HEIGHT}"
+            graph = f"[0:v]fps={P.FPS},scale={size}:flags=lanczos,{hold},format=yuv420p[v]"
         run(
             [
                 "ffmpeg",
                 "-y",
                 "-v",
                 "error",
-                "-f",
-                "concat",
-                "-safe",
-                "0",
-                "-i",
-                str(lst),
-                "-vf",
-                f"fps={P.FPS},scale={P.WIDTH}:{P.HEIGHT}:flags=lanczos,tpad=stop_mode=clone:stop_duration=2,format=yuv420p",
+                *inputs,
+                "-filter_complex",
+                graph,
+                "-map",
+                "[v]",
                 "-t",
                 f"{dur:.3f}",
                 "-c:v",

@@ -59,7 +59,7 @@ QNX_APIS = [
     "POSIX_SPAWN_SETSCHEDULER",
 ]
 PROCS = "health|control|redundancy|iogw|faultd"
-CAPTION_ZONE = 240  # px at the bottom of the frame that the label and subtitles may cover
+CAPTION_ZONE = 24  # the dashboard sits above the subtitles (plan.py, split layout): a margin
 SPEEDS = (2, 3, 4, 5, 6, 8, 10, 12, 16)  # speed badges; assemble.py rounds up to one of these
 
 
@@ -161,6 +161,12 @@ class Rig:
         self.records: list[dict] = []
         self.events: list[tuple[float, dict]] = []
         self.queue: asyncio.Queue[tuple[float, dict]] = asyncio.Queue()
+        # The drone, for the drone view: altitude samples (the rig's own receive times, on
+        # the same monotonic clock when the recorder runs on the rig's machine) and, from each
+        # snapshot, who commands it and whether it has crashed.
+        self.alt: dict[int, float] = {}
+        self.alt_lag: list[float] = []
+        self.drone: list[tuple[float, str | None, bool, int | None]] = []
         self.ws: Any = None
 
     async def connect(self) -> None:
@@ -175,6 +181,14 @@ class Rig:
             kind = m.get("type")
             if kind == "snapshot":
                 self.snap = m
+                pl = m.get("plant") or {}
+                age = pl.get("last_accept_age_ms")
+                self.drone.append((t, pl.get("owner"), bool(pl.get("crashed")), age))
+            elif kind == "altitude":
+                for rx_ns, alt in m.get("samples") or []:
+                    self.alt[int(rx_ns)] = float(alt)
+                if m.get("samples") and not m.get("replace"):
+                    self.alt_lag.append(t - m["samples"][-1][0] / 1e9)
             elif kind == "run_update":
                 if not self.run or self.run.get("run_id") != m.get("run_id"):
                     self.records = []
@@ -279,11 +293,23 @@ class Recorder:
         self, d: Path, cast: Screencast, t0: float, marks: dict, extra: dict | None = None
     ) -> None:
         rel = lambda t: round(t - t0, 4)  # noqa: E731
+        end = cast.frames[-1][0] + 1 if cast.frames else t0
+        lags = sorted(self.rig.alt_lag) or [0.0]
+        # Same clock: use the rig's own sample times. Another machine: shift them by the lag.
+        shift = lags[len(lags) // 2] if abs(lags[len(lags) // 2]) > 1.0 else 0.0
         take = {
             "t0": t0,
             "frames": [[rel(t), f] for t, f in cast.frames],
             "marks": {k: rel(v) for k, v in marks.items()},
             "events": [[rel(t), e] for t, e in self.rig.events if t >= t0 - 1],
+            "drone": {
+                "alt": [
+                    [rel(ns / 1e9 + shift), a]
+                    for ns, a in sorted(self.rig.alt.items())
+                    if t0 - 1 <= ns / 1e9 + shift <= end
+                ],
+                "state": [[rel(t), o, c, f] for t, o, c, f in self.rig.drone if t0 - 1 <= t <= end],
+            },
             **(extra or {}),
         }
         (d / "take.json").write_text(json.dumps(take) + "\n")
@@ -370,6 +396,7 @@ class Recorder:
         )
         await page.context.close()
         await self.until_ready(180)  # the demo resets both nodes after itself
+        await self.drone_view("baseline")
         return "freeze_primary" in marks and "crash" in marks and self.facts["ground_s"] is not None
 
     # ----- gauntlet ------------------------------------------------------------------------
@@ -378,6 +405,7 @@ class Recorder:
         for take in range(1, self.args.takes + 1):
             state = await self.gauntlet_take(take)
             if state == "passed":
+                await self.drone_view("gauntlet")
                 return
             log(
                 f"gauntlet take {take}: {state}; resetting both nodes"
@@ -462,18 +490,37 @@ class Recorder:
         await page.context.close()
         return state
 
+    async def drone_view(self, take: str) -> None:
+        """Replay a take's drone, from the rig's altitude stream, as the strip beside it."""
+        data = json.loads((self.out / "takes" / take / "take.json").read_text())
+        length = data["frames"][-1][0] + 0.5
+        await self.card(
+            f"drone_{take}",
+            "drone",
+            {**data["drone"], "target": 10.0},
+            [],
+            length,
+            viewport=(P.DRONE_W, P.HEIGHT_DASH),
+        )
+
     # ----- cards ---------------------------------------------------------------------------
 
     async def card(
-        self, name: str, kind: str, data: dict, schedule: list[dict], seconds: float
+        self,
+        name: str,
+        kind: str,
+        data: dict,
+        schedule: list[dict],
+        seconds: float,
+        viewport: tuple[int, int] = (P.WIDTH, P.HEIGHT),
     ) -> None:
         ctx = await self.browser.new_context(
-            viewport={"width": P.WIDTH, "height": P.HEIGHT}, device_scale_factor=1
+            viewport={"width": viewport[0], "height": viewport[1]}, device_scale_factor=1
         )
         card = {
             "kind": kind,
             "skin": self.args.skin,
-            "preview": self.preview,
+            "preview": self.preview and kind != "drone",  # the edit labels the whole frame
             "data": data,
             "schedule": schedule,
         }
@@ -620,7 +667,7 @@ class Recorder:
             "title",
             {
                 "tagline": "a failover kit for QNX 8.0",
-                "small": "Two flight computers, one drone, no lost commands",
+                "small": "for robots, medical devices and drones that can't just stop",
             },
             [],
             idea["title"][1] + 0.6,
@@ -689,15 +736,16 @@ class Recorder:
                 },
                 {
                     "key": "gauntlet",
-                    "lab": "Gauntlet",
+                    "lab": "10 failures, one flight",
                     "big": f"{res['gauntlet']['streak']} in a row",
                     "sub": f"{res['gauntlet']['passed']} of {res['gauntlet']['runs']} runs passed {where}",  # noqa: E501
                 },
                 {
                     "key": "takeover",
-                    "lab": "Detected takeover",
+                    "lab": "Backup takes over in",
                     "big": to_range,
-                    "sub": f"{t['n']} takeovers, limit 100 ms",
+                    "sub": f"{t['n']} takeovers, "
+                    + ("all under the 100 ms limit" if (t["max"] or 999) < 100 else "limit 100 ms"),
                 },
             ],
             "repo": "github.com/littlepaprikalab/hover",
@@ -709,9 +757,12 @@ class Recorder:
                 else ""
             )
             + ".",
+            "qnx_used": "message passing · pulses · timers · ionotify · posix_spawn"
+            " · real-time priorities",
             "closing": {
-                "tagline": "Keep flying when a computer fails.",
+                "tagline": "Keep machines running when a computer fails.",
                 "repo": "github.com/littlepaprikalab/hover",
+                "credit": "Built with Claude Code · voice by ElevenLabs",
             },
         }
         await self.card(

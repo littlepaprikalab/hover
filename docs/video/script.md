@@ -1,69 +1,82 @@
 # Demo video: script
 
-The demo video for the Devpost submission (docs/08): under 3:00, public on YouTube, showing the project running on QNX. This is docs/08's shot list turned into a script: what is on screen, what to click, the narration and the captions. Target length 2:40.
+The demo video for the Devpost submission (docs/08): under 3:00, public on YouTube, showing the project running on QNX. This is docs/08's shot list turned into a script: what is on screen, the narration and the on-screen labels. `scripts/video/` records and cuts it from the running rig (its README has the commands).
 
-- **Voice:** British female narration, generated with ElevenLabs (`eleven_multilingual_v2`), one clip per row below, so each can be retimed or regenerated on its own. The narration is written for the voice: "Q-N-X" spelled out, units in words.
-- **Captions:** short on-screen text per beat, plus closed captions for YouTube made from the narration.
-- **Recording:** `scripts/video/` records and cuts it from the running rig on `qnx-dev` (its README has the commands): 1920×1080, Chart skin, headless Chromium, so no browser bar is ever in frame. Each scene is its own take. The recorder clicks and pauses on the narration's cues, and the edit labels any speed-up on screen.
-- **Rules (docs/01):** no music unless you hold the rights; no third-party logos or trademarks on screen (full screen keeps the browser's own bar out of frame).
-- **Narration as generated (ElevenLabs, voice Lily):** `docs/video/narration/`, with estimated word timings in `narration.json`. 12 clips, 2:38 with 1.2 s pauses. Clip lengths: 12.1, 22.3, 7.2, then the gauntlet's seven beats (8.8, 10.4, 8.1, 12.9, 6.2, 11.1, 1.9), 24.1 and 19.3 s. docs/08's slots for "The idea" and "It really runs on QNX" moved by three seconds to fit them.
-- **Numbers:** the narration uses rounded figures that hold across all QNX runs (docs/04, "Limits used"; docs/07, M2). The exact values of the take are on screen; captions can quote them.
+- **Words:** plain language in the voice and the labels, precise detail on screen. The narration says "main computer" and "backup", "'I'm alive' signals", "the recovery ladder", never node, primary, epoch, heartbeat or split brain. The terminal, the code, the process names and the dashboard's own labels carry the technical terms for the QNX judges.
+- **The pitch:** machines that can't just stop carry two computers, a main one and a backup. The hard part is knowing when to switch: too late and the drone falls, too soon and both computers fight for control. Hover is that switch, built on what QNX does well: restart one broken part in milliseconds, so switching computers is the last resort.
+- **Voice:** British female narration from ElevenLabs (`eleven_multilingual_v2`, voice Lily), one clip per block or row below, so each can be regenerated on its own. Written for the voice: "Q-N-X" spelled out, numbers in words. Word timings come from Whisper (`scripts/video/narration.py --whisper`).
+- **Subtitles:** karaoke subtitles burned in (the word being said is lit), plus `hover-demo.srt` for YouTube's closed captions. Above them, a red label says what just happened, with the take's measured values.
+- **Recording:** 1920×1080, Chart skin, headless Chromium, so no browser bar is ever in frame. The dashboard takes up the top-left 80% of the frame, the simulated drone (drawn from the rig's live altitude) the strip on the right, and the subtitles the band below. A camera zooms the dashboard to what the narration is about. The gauntlet pauses after each narrated step for as long as its narration, so the footage stays live; speed-ups are labelled on screen.
+- **Rules (docs/01):** no music; no third-party logos or trademarks on screen.
+- **Numbers:** the narration uses rounded figures that hold across all QNX runs (docs/04, "Limits used"; docs/07, M2). The labels quote the recorded run.
 
-## 0:00–0:15 · No failover: the drone falls
+## Chapter · Without failover
 
-**On screen:** Console. Pick "What happens without failover (demo only)", click Run. The standby freezes, then the primary; the altitude line drops; the headline turns to "The drone has crashed". Afterwards: Reset both nodes (not in the video).
+**On screen:** chapter card "Without failover · One computer, and it stops".
 
-**Narration (≈ 30 words):**
-> This drone is flown by a computer running Q-N-X. Watch what happens when that computer stops, and nothing takes over. … It falls, and hits the ground in about a second and a half.
+## No failover: the drone falls
 
-**Captions:** "No failover: both computers frozen" · "Ground hit 1.6 s after the primary froze"
+**On screen:** the Console, zoomed on the two computer cards (main "in command", backup "standby") and the drone. The demo freezes the backup, then the main computer, as the narration says "It falls"; the camera moves to the headline and the drone card ("The drone has crashed"). The drone strip shows it fall to the ground.
 
-## 0:15–0:38 · The idea
+**Narration:**
+> A drone in the air, or a surgical robot mid-operation, can't just stop when its computer fails. So it carries two: a main computer, and a backup. The hard part is knowing when to switch. Too late, and the drone falls. Too soon, and both fight for control. This drone runs on Q-N-X. Watch what happens when its computer stops, and nothing takes over. … It falls.
 
-**On screen:** a title card ("hover · a failover kit for QNX 8.0"), then the Console's system row (two node cards, the link, the drone) and the "Inject a fault" panel's recovery ladder. The architecture diagram from the "Architecture overview" session can replace the ladder.
+**Labels:** "No failover: both computers frozen" · "Ground hit 1.6 s after the main computer froze"
 
-**Narration (≈ 45 words):**
-> Hover is a failover kit for Q-N-X control applications. Two Q-N-X computers run the same software: one flies, the other shadows it, ready. A recovery ladder decides how far to go: log it, restart the task, hand over on purpose, or let the standby take command.
+## The idea
 
-**Captions:** "Two QNX computers · one in command, one on standby" · "Recovery ladder: log → restart → hand over → take over"
+**On screen:** the title card ("hover · a failover kit for QNX 8.0 · for robots, medical devices and drones that can't just stop"), then the explainer: Node A (blue) and Node B (amber), the drone, "I'm alive" signals each way, and the recovery ladder, each step acted out as it is named.
 
-## 0:38–0:46 · It really runs on QNX
+**Narration:**
+> Hover makes that switch. The main computer flies the drone; the backup follows along, ready, and the two send each other an "I'm alive" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.
 
-**On screen:** a terminal on Node A: `uname -a` (QNX node-a 8.0.0 … x86_64), then `pidin -F "%N %p %J"` (health 50f, control 45f, redundancy 40f, iogw 40f). Show the priorities only once the process-priorities PR is merged and on the nodes.
+## It really runs on QNX
 
-**Narration (≈ 15 words):**
-> Both nodes run Q-N-X eight in virtual machines, as separate processes with real-time priorities.
+**On screen:** a terminal on the VM: `ssh node-a uname -a` (QNX node-a 8.0.0 … x86_64), then `pidin -F "%N %p %J"` (health 50f, control 45f, redundancy 40f, iogw 40f).
 
-**Caption:** "QNX 8.0.0 in QEMU · separate processes, real-time priorities"
+**Narration:**
+> These are real Q-N-X eight computers. Each part is its own program, and the urgent ones go first.
 
-## 0:46–1:55 · The gauntlet, live on QNX
+**Label:** "QNX 8.0.0 in QEMU · separate programs, real-time priorities"
 
-**On screen:** Scenarios → Gauntlet → Run the gauntlet. The recorder pauses the run after each step below for as long as its narration (the dashboard's "pause after step"), so the footage stays live. Steps 4–6 and 10 play at ×2 or more, labelled. The page scrolls with the run: the top (headline, flight, progress) for steps 1–4, 9 and 10, and the step's own row beside the Handover close-up for steps 5–8. Under step 7 the close-up shows the misses 1, 2, 3 and the takeover column.
+## Chapter · The gauntlet
 
-| Beat | Narration | Caption |
+**On screen:** chapter card "The gauntlet · 10 failures in one flight, live on QNX".
+
+## The gauntlet, live on QNX
+
+**On screen:** Scenarios → Gauntlet → Run the gauntlet, with the drone strip beside it. The camera frames the step list for step 2, the headline for steps 3 and 9, the Handover close-up for step 7 (the misses 1, 2, 3, then the takeover column) and the step rows for step 8. Steps 4–6 and 10 play faster, labelled.
+
+| Beat | Narration | Label |
 |---|---|---|
-| Start | This is the gauntlet: ten faults in one continuous flight, run from the dashboard. Each step says what should happen before it runs. | "The gauntlet: 10 faults, one flight, no resets" |
-| Step 2 | A control task hangs. Health notices within three cycles and restarts just that task. It's back in about twenty-five milliseconds, and node A keeps command. | "Step 2 · task hangs → restarted, back in ~25 ms" |
-| Step 3 | Now the task crashes every time it starts. Node A stops trying, gives up command on purpose, and node B takes over. | "Step 3 · crash loop → planned handover A → B" |
-| Step 7 | Node B freezes completely. Node A counts three missed heartbeats, one, two, three, and takes command in under a hundred milliseconds. The drone dips just a few centimetres. | "Step 7 · B frozen → A takes over in < 100 ms" |
-| Step 8 | Node B wakes up, still believing it's in command. The drone rejects its old epoch, and it stands down. | "Step 8 · stale primary → rejected, stands down" |
-| Step 9 | Cut the link between the computers. Node B can't hear node A, but it can see through the drone that A is still flying, so it stays on standby. No split brain. | "Step 9 · link cut → no takeover, no split brain" |
+| Start | Now, ten failures in one flight. For each one, the dashboard says what should happen, then checks it. | |
+| Step 2 | First, the flight software freezes. The watchdog restarts just that program. It's back in about twenty-five milliseconds, and A stays the main computer. | "Step 2 · flight software freezes → restarted, back in 24 ms" |
+| Step 3 | Now it crashes every time it restarts. So A stops trying, and hands control to the backup, B, on purpose. | "Step 3 · keeps crashing → A hands over to B" |
+| Step 7 | Now B, the new main computer, freezes. A misses three "I'm alive" signals, one, two, three, and takes over in under a tenth of a second. The drone barely dips. | "Step 7 · main computer B freezes → A takes over in 81 ms" |
+| Step 8 | When B wakes up, it still thinks it's in charge. But every switch raises a number the drone checks, so it ignores B's old commands, and B steps back. | "Step 8 · old computer wakes up → ignored, steps back" |
+| Step 9 | Now we cut the cable between them. B can't hear A, but the drone says A is still flying, so B stays the backup. | "Step 9 · cable cut → no false takeover" |
 | End | Ten out of ten, in one flight. | "10 / 10 passed" |
 
-## 1:55–2:20 · Why QNX
+## Chapter · Why QNX
 
-**On screen:** `node/qnx/glue.c` (its header comment lists `name_attach`, `MsgSend`, `MsgReceive`, `MsgReply`, `MsgSendPulse`, `timer_create`, `ionotify`), then the health process restarting a task (`node/qnx/spawn.c` once the priorities PR is merged).
+**On screen:** chapter card "Why QNX · Restart a part, not the computer".
 
-**Narration (≈ 60 words):**
-> Why Q-N-X? Because every part is its own process. When a task fails, Q-N-X lets us restart just that task, in milliseconds, without rebooting the computer. So switching computers becomes the last step, not the first. Check-ins are Q-N-X pulses, so the control loop never waits on the process that watches it.
+## Why QNX
 
-**Captions:** "Restart a task, not the computer" · "Native QNX message passing and pulses"
+**On screen:** inside one computer: health (the watchdog) above control, redundancy and the I/O gateway. Control crashes and health restarts just that part (`posix_spawn()`), the rest keep running, and the computer stays in command; then the recovery ladder with "backup takes over" as the last step. Then the code for the reports: control's `fo_conn_pulse()` and `MsgSendPulse()` in `node/qnx/glue.c`.
 
-## 2:20–2:45 · Results and close
+**Narration:**
+> Why Q-N-X? Each part runs as its own walled-off program, so when one breaks, Q-N-X restarts just that part in milliseconds, without a reboot. Switching to the backup is the last resort. And parts report to the watchdog with tiny one-way messages, so flying never waits.
 
-**On screen:** the results table of the committed QNX run (`docs/evidence/`, rendered on GitHub) or the dashboard's totals, then a closing card with the repository address.
+**Label:** "QNX pulses: tiny one-way messages"
 
-**Narration (≈ 50 words):**
-> On Q-N-X, the test suite passes three runs in a row, and the gauntlet ten in a row. Every detected takeover lands in under a hundred milliseconds. The code, the run records and the build instructions are on GitHub. Hover: keep flying when a computer fails.
+## Chapter · Results
 
-**Captions:** "Suite 3 in a row · gauntlet 10 in a row, on QNX" · "Detected takeover 74–92 ms (limit 100 ms)" · "github.com/littlepaprikalab/hover"
+**On screen:** chapter card "Results · Measured on the QNX nodes".
+
+## Results and close
+
+**On screen:** the results card, counted from the QNX run records (suite and gauntlet streaks, the takeover range, the QNX features used), then the closing card with the repository address and the credits (Claude Code, ElevenLabs).
+
+**Narration:**
+> On Q-N-X, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Every takeover took under a tenth of a second. Open source, built with Claude Code. Hover: keep machines running when a computer fails.

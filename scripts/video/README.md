@@ -4,10 +4,11 @@ Records and edits the demo video (`docs/video/script.md`) from a running rig: th
 
 | File | What it does |
 |---|---|
-| `record.py` | Drives the dashboard in headless Chromium and captures it (Chrome's screencast, 1920×1080), with its own WebSocket to the rig for the run's events. Takes: `console` (system row, recovery ladder), `baseline` (no failover), `gauntlet` (paused after each narrated step for as long as its narration), `cards` (title, terminal, code, results), `captions`. |
+| `record.py` | Drives the dashboard in headless Chromium and captures it (Chrome's screencast, 1920×1080), with its own WebSocket to the rig for the run's events and the drone's altitude. Takes: `baseline` (no failover), `gauntlet` (paused after each narrated step for as long as its narration), each followed by its drone view; `cards` (chapters, title, explainer, terminal, inside one node, code, results); `captions` (labels, karaoke subtitles). A camera zooms the page (a CSS transform) to what the narration is about. |
 | `assemble.py` | Cuts the takes to the narration with ffmpeg: `hover-demo.mp4`, `hover-demo.srt` (YouTube closed captions), `edit.json` (every cut). |
 | `plan.py` | The edit: beats, word timings, the recorder's clicks and pauses, the on-screen captions. Both scripts use it. |
-| `narration.py` | Rebuilds `docs/video/narration/narration.json` (word timings) after a clip is regenerated. Needs ffmpeg. |
+| `voice.py` | Regenerates the narration clips from `docs/video/script.md` with ElevenLabs (voice Lily; `ELEVENLABS_API_KEY` from the environment) and tightens long pauses. |
+| `narration.py` | Rebuilds `docs/video/narration/narration.json` (word timings) after a clip is regenerated: `--whisper` uses Whisper's word timestamps (`pip install faster-whisper`), otherwise an estimate from the pauses. Needs ffmpeg. |
 | `cards/` | The cards and captions as one HTML page in the dashboard's skin tokens. |
 
 ## Record on QNX
@@ -32,6 +33,9 @@ python3 scripts/video/assemble.py --out video
 The same commands work against Linux local mode (`python3 -m rig local --serve`). Leave out `--node-shell`: every frame then carries a "LOCAL PREVIEW · Linux nodes, not QNX" label, and the terminal card shows Linux. The preview is for checking the edit. Only footage from the QNX nodes goes in the submitted video (docs/08).
 
 ## How the edit works
+
+- **Layout.** Dashboard scenes show the dashboard at 80% (top left), the simulated drone in the strip to its right, and the subtitles in the band below, so nothing on the dashboard is covered. Cards (chapters, title, explainer, terminal, inside one node, code, results) fill the frame.
+- **The drone view is data, not animation.** The recorder logs the rig's altitude stream and, from each snapshot, which computer the drone obeys and whether it has crashed; the drone card replays exactly that in sync with the footage, coloured by the commanding computer (A blue, B amber, as in the explainer).
 
 - **Timing comes from the narration.** `narration.json` estimates when each word is spoken: the clip's pauses are matched to its punctuation, and the words in between are spread by length. That is close enough for captions and cues, though it is not forced alignment. Each beat is its clip plus 0.5 s before and 0.7 s after.
 - **The footage is live.** The recorder pauses the gauntlet after each narrated step for the length of that step's beat (the dashboard's own "pause after step"), so the dashboard keeps updating under the narration. The run is still one flight with no resets. The only held frame is the end of the baseline demo, where the rig puts the drone back on its stand about a second after the crash.

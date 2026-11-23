@@ -80,6 +80,8 @@ body.clear { background: transparent; }
 .repo .url { font-size: 46px; }
 .repo .what { font-size: 28px; color: var(--muted); }
 .note { font-size: 24px; color: var(--muted); }
+.qnx-used { display: flex; gap: 22px; align-items: baseline; font-size: 28px; color: var(--ink); }
+.qnx-used b { font: 800 24px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--alert); white-space: nowrap; }
 
 /* ----- captions (laid over the footage) ------------------------------------------------ */
 
@@ -176,7 +178,7 @@ body.clear { background: transparent; }
 .hb-dots.stopped i { animation-play-state: paused; }
 @keyframes hbAB { from { left: 0; } to { left: 520px; } }
 @keyframes hbBA { from { left: 520px; } to { left: 0; } }
-.hb-lab { position: absolute; top: 66px; left: 0; right: 0; text-align: center; font: 700 26px var(--font-head); color: var(--muted); }
+.hb-lab { position: absolute; top: 66px; left: -80px; right: -80px; white-space: nowrap; text-align: center; font: 700 26px var(--font-head); color: var(--muted); }
 
 .ex-ladder { position: absolute; left: 90px; top: 70px; width: 600px; opacity: 0; transform: translateX(-20px); transition: opacity 0.5s, transform 0.5s; }
 .ex-kicker { font: 800 24px var(--font-head); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
@@ -209,7 +211,7 @@ body.clear { background: transparent; }
 .nd-wires .spawn { fill: none; stroke: var(--alert); stroke-width: 8; stroke-linecap: round; opacity: 0; transition: opacity 0.3s; }
 .nd-wires .spawn.in { opacity: 1; }
 .nd-lab { position: absolute; font: 700 27px var(--font-mono); opacity: 0; transition: opacity 0.4s; background: var(--strip); padding: 4px 12px; border-radius: 8px; }
-.pulse-lab { left: 1010px; top: 365px; color: var(--ink); }
+.pulse-lab { left: 1060px; top: 365px; color: var(--ink); }
 .spawn-lab { left: 220px; top: 365px; color: var(--alert-text); }
 .nd-ladder { position: absolute; left: 200px; top: 700px; width: 1520px; display: flex; gap: 14px; opacity: 0; transition: opacity 0.4s; }
 .nd-ladder span { flex: 1; text-align: center; padding: 10px; border: 3px solid var(--grid); border-radius: 12px; background: var(--card); font: 700 26px var(--font-head); color: var(--muted); transition: all 0.25s; }
@@ -222,3 +224,27 @@ body.clear { background: transparent; }
 .ch-bar { width: 22px; height: 230px; border-radius: 11px; background: var(--alert); flex: none; }
 .ch-t b { display: block; font: 900 104px/1.02 var(--font-head); letter-spacing: -0.01em; }
 .ch-t span { display: block; font: 600 46px var(--font-head); color: var(--muted); margin-top: 14px; }
+
+/* ----- the drone view (384×864, beside the dashboard) ---------------------------------- */
+
+body.dv-page, body.dv-page html { width: 384px; height: 864px; }
+.dv { position: absolute; inset: 0; width: 384px; height: 864px; overflow: hidden; --a: #2F5BD3; --b: #C9820F;
+  background: linear-gradient(#D9E3F2, #EEF0EE 85%); border-left: 4px solid var(--line); }
+.dv-head { position: absolute; top: 16px; left: 24px; right: 20px; }
+.dv-kicker { font: 800 20px var(--font-head); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.dv-alt { font: 700 50px var(--font-mono); color: var(--ink); margin-top: 2px; }
+.dv-tick { position: absolute; left: 0; width: 26px; border-top: 2px solid var(--grid); }
+.dv-tick span { position: absolute; left: 32px; top: -12px; font: 600 17px var(--font-mono); color: var(--grid); white-space: nowrap; }
+.dv-target { position: absolute; left: 100px; right: 0; border-top: 3px dashed var(--grid); }
+.dv-target span { position: absolute; right: 12px; top: -26px; font: 700 17px var(--font-head); color: var(--muted); }
+.dv-ground { position: absolute; left: 0; right: 0; top: 794px; bottom: 0; background: #CFC2A3; border-top: 5px solid #8E7D59; }
+.dv-drone { position: absolute; left: 0; right: 0; top: 0; height: 794px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.dv-drone .drone-icon { width: 190px; animation: none; transition: transform 0.4s ease; }
+.dv-drone .drone-icon .body { fill: var(--grid); }
+.dv-drone[data-who="A"] .drone-icon .body { fill: var(--a); }
+.dv-drone[data-who="B"] .drone-icon .body { fill: var(--b); }
+.dv-drone[data-who="crashed"] .drone-icon { transform: rotate(18deg) translateY(6px); }
+.dv-who { position: absolute; bottom: -38px; font: 800 21px var(--font-head); white-space: nowrap; color: var(--muted); }
+.dv-drone[data-who="A"] .dv-who { color: var(--a); }
+.dv-drone[data-who="B"] .dv-who { color: var(--b); }
+.dv-drone[data-who="none"] .dv-who, .dv-drone[data-who="crashed"] .dv-who { color: var(--alert); }

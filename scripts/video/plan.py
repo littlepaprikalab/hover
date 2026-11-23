@@ -18,8 +18,13 @@ NARRATION = ROOT / "docs/video/narration"
 CARDS = Path(__file__).resolve().parent / "cards"
 FPS = 30
 WIDTH, HEIGHT = 1920, 1080
-LEAD = 0.5  # the narration starts this long into its beat
-TAIL = 0.7  # and the beat runs on this long after it ends
+# Dashboard scenes: the dashboard at 80% (top left), the drone view in the strip to its right,
+# and the subtitles in the band below, so nothing on the dashboard is ever covered.
+DASH_W, HEIGHT_DASH = 1536, 864
+DRONE_W = WIDTH - DASH_W
+BACKGROUND = "#EFE8DA"  # the Chart skin's page colour
+LEAD = 0.4  # the narration starts this long into its beat
+TAIL = 0.5  # and the beat runs on this long after it ends
 
 # Gauntlet steps the narration stops on: the recorder pauses the run after each of them
 # (the dashboard's "pause after step") for as long as its beat lasts, so the footage under
@@ -47,12 +52,12 @@ BASELINE_SHOTS: dict[str, Shot] = {
     "fall": (["h1.headline", '[aria-label="Drone simulator"]'], 1.6),  # altitude, then crash
 }
 CHAPTERS = {
-    "ch_without": ("Without failover", "One flight computer, and it stops"),
-    "ch_gauntlet": ("The gauntlet", "10 faults in one flight, live on QNX"),
-    "ch_why": ("Why QNX", "Restart a task, not the computer"),
+    "ch_without": ("Without failover", "One computer, and it stops"),
+    "ch_gauntlet": ("The gauntlet", "10 failures in one flight, live on QNX"),
+    "ch_why": ("Why QNX", "Restart a part, not the computer"),
     "ch_results": ("Results", "Measured on the QNX nodes"),
 }
-CHAPTER_S = 1.6
+CHAPTER_S = 1.0
 
 
 @dataclass
@@ -61,6 +66,7 @@ class Beat:
     clip: int | None  # narration clip number, or None for a short bridge without narration
     min_s: float = 0.0
     lead: float = LEAD
+    tail: float = TAIL
     start: float = 0.0  # in the video, filled in by Plan
     dur: float = 0.0
 
@@ -68,7 +74,7 @@ class Beat:
 def _beats() -> list[Beat]:
     return [
         Beat("ch_without", None, min_s=CHAPTER_S),
-        Beat("baseline", 1),
+        Beat("baseline", 1, tail=2.4),  # "It falls." then the crash, 1.6 s later
         Beat("idea", 2),
         Beat("terminal", 3),
         Beat("ch_gauntlet", None, min_s=CHAPTER_S),
@@ -101,7 +107,7 @@ class Plan:
         for b in self.beats:
             spoken = self.clips[b.clip]["duration"] if b.clip else 0.0
             b.start = round(t, 3)
-            b.dur = round(max(b.min_s, b.lead + spoken + TAIL if b.clip else 0.0), 3)
+            b.dur = round(max(b.min_s, b.lead + spoken + b.tail if b.clip else 0.0), 3)
             t += b.dur
         self.total = round(t, 3)
 
@@ -122,31 +128,32 @@ class Plan:
 
 def idea_parts(p: Plan) -> list[tuple[str, float, float]]:
     """The idea beat: the title card, then the explainer diagram."""
-    t1 = p.at("idea", "applications.", edge="end") + 0.35
+    t1 = p.at("idea", "switch.", edge="end") + 0.4
     return [("title", 0.0, t1), ("explainer", t1, p.beat("idea").dur)]
 
 
-LADDER_WORDS = [("log", "L0"), ("restart", "L1"), ("hand", "L2"), ("let", "L3")]
+LADDER_WORDS = [("write", "L0"), ("restart", "L1"), ("hand", "L2"), ("last", "L3")]
 
 
 def explainer_schedule(p: Plan) -> list[dict]:
     """The explainer acts out the narration: two computers, one flies, the other shadows it,
     then each rung of the recovery ladder as it is named. Times from the explainer's start."""
     t1 = idea_parts(p)[1][1]
-    cues = [("Two", "nodes"), ("one", "fly"), ("shadows", "standby"), ("A", "ladder")]
+    cues = [("main", "nodes"), ("flies", "fly"), ("backup", "standby"), ("signal", "hb")]
+    cues += [("recovery", "ladder")]
     cues += [(w, rung) for w, rung in LADDER_WORDS]
     return [{"t": round(max(0.0, p.at("idea", w) - t1 - 0.1), 3), "op": op} for w, op in cues]
 
 
 def why_parts(p: Plan) -> list[tuple[str, float, float]]:
     """The "Why QNX" beat: inside one node, then the check-in code."""
-    t1 = p.at("why", "Check-ins") - 0.3
+    t1 = p.at("why", "And") - 0.3
     return [("node", 0.0, t1), ("code", t1, p.beat("why").dur)]
 
 
 def node_schedule(p: Plan) -> list[dict]:
-    cues = [("every", "procs"), ("When", "fail"), ("restart", "restart"), ("without", "steady")]
-    cues += [("So", "ladder"), ("last", "last")]
+    cues = [("Each", "procs"), ("when", "fail"), ("restarts", "restart"), ("without", "steady")]
+    cues += [("Switching", "ladder"), ("last", "last")]
     return [{"t": 0.0, "op": "frame"}] + [
         {"t": round(p.at("why", w) - 0.1, 3), "op": op} for w, op in cues
     ]
@@ -154,12 +161,12 @@ def node_schedule(p: Plan) -> list[dict]:
 
 def terminal_schedule(p: Plan, commands: list[dict]) -> list[dict]:
     """Type each command and print its output, the second as the narration reaches it."""
-    t2 = max(2.2, p.at("terminal", "separate") - 2.2)
+    t2 = max(2.0, p.at("terminal", "Each") - 2.0)
     return [
         {"t": 0.35, "op": "type", "text": commands[0]["cmd"], "cps": 22},
         {"t": 1.35, "op": "print", "lines": commands[0]["out"]},
         {"t": t2, "op": "type", "text": commands[1]["cmd"], "cps": 34},
-        {"t": p.at("terminal", "separate") + 0.1, "op": "print", "lines": commands[1]["out"]},
+        {"t": p.at("terminal", "Each") + 0.1, "op": "print", "lines": commands[1]["out"]},
     ]
 
 
@@ -170,13 +177,13 @@ def code_schedule(p: Plan) -> list[dict]:
     return [
         {"t": 0.0, "op": "show", "set": 0, "instant": True},
         {
-            "t": round(p.at("why", "pulses,") - t0, 3),
+            "t": round(p.at("why", "tiny") - t0, 3),
             "op": "line",
             "pane": 0,
             "match": "fo_conn_pulse(health",
         },
         {
-            "t": round(p.at("why", "pulses,") - t0 + 0.7, 3),
+            "t": round(p.at("why", "tiny") - t0 + 0.7, 3),
             "op": "line",
             "pane": 1,
             "match": "MsgSendPulse(",
@@ -188,9 +195,9 @@ def results_schedule(p: Plan) -> list[dict]:
     return [
         {"t": 0.0, "op": "show", "card": "results"},
         {"t": p.at("results", "test"), "op": "focus", "tile": "suite"},
-        {"t": p.at("results", "gauntlet"), "op": "focus", "tile": "gauntlet"},
+        {"t": p.at("results", "ten-failure"), "op": "focus", "tile": "gauntlet"},
         {"t": p.at("results", "Every"), "op": "focus", "tile": "takeover"},
-        {"t": p.at("results", "code,"), "op": "focus", "tile": "repo"},
+        {"t": p.at("results", "Open"), "op": "focus", "tile": "repo"},
         {"t": p.at("results", "Hover:") - 0.4, "op": "show", "card": "closing"},
     ]
 
@@ -204,27 +211,31 @@ def gauntlet_holds(p: Plan) -> dict[int, float]:
 
 
 def captions(p: Plan, facts: dict) -> list[tuple[str, float, float, str]]:
-    """(beat, from, to, text): the script's on-screen captions, with this take's numbers."""
+    """(beat, from, to, text): red labels saying what just happened, in plain words, with
+    this take's numbers."""
 
     def num(key: str, fmt: str, fallback: str) -> str:
         v = facts.get(key)
         return fmt.format(v) if v is not None else fallback
 
-    end = lambda b: p.beat(b).dur - 0.15  # noqa: E731
+    def end(b: str) -> float:
+        return p.beat(b).dur - 0.15
+
+    fall = p.at("baseline", "It")
     return [
         (
             "baseline",
             p.at("baseline", "Watch") - 0.2,
-            p.at("baseline", "hits") - 0.3,
+            fall + 1.3,
             "No failover: both computers frozen",
         ),
         (
             "baseline",
-            p.at("baseline", "hits") - 0.2,
+            fall + 1.4,
             end("baseline"),
             num(
                 "ground_s",
-                "Ground hit {:.1f} s after the primary froze",
+                "Ground hit {:.1f} s after the main computer froze",
                 "The drone hits the ground",
             ),
         ),
@@ -234,61 +245,56 @@ def captions(p: Plan, facts: dict) -> list[tuple[str, float, float, str]]:
             end("terminal"),
             num(
                 "qnx_version",
-                "QNX {} in QEMU · separate processes, real-time priorities",
-                "QNX in QEMU · separate processes, real-time priorities",
+                "QNX {} in QEMU · separate programs, real-time priorities",
+                "QNX in QEMU · separate programs, real-time priorities",
             ),
         ),
         (
             "g_step2",
-            p.at("g_step2", "Health") - 0.2,
+            p.at("g_step2", "watchdog") - 0.2,
             end("g_step2"),
             num(
                 "restart_ms",
-                "Step 2 · task hangs → restarted, back in {:.0f} ms",
-                "Step 2 · task hangs → restarted",
+                "Step 2 · flight software freezes → restarted, back in {:.0f} ms",
+                "Step 2 · flight software freezes → restarted",
             ),
         ),
         (
             "g_step3",
-            p.at("g_step3", "Node") - 0.2,
+            p.at("g_step3", "So") - 0.2,
             end("g_step3"),
-            "Step 3 · crash loop → planned handover A → B",
+            "Step 3 · keeps crashing → A hands over to B",
         ),
         (
             "g_steps4to6",
             0.1,
             end("g_steps4to6"),
-            "Steps 4–6 · recover A, freeze the standby, recover A",
+            "Steps 4–6 · bring A back, freeze the backup, bring it back",
         ),
         (
             "g_step7",
-            p.at("g_step7", "Node", 2) - 0.2,
+            p.at("g_step7", "misses") - 0.2,
             end("g_step7"),
             num(
                 "takeover_ms",
-                "Step 7 · B frozen → A takes over in {:.0f} ms",
-                "Step 7 · B frozen → A takes over",
+                "Step 7 · main computer B freezes → A takes over in {:.0f} ms",
+                "Step 7 · main computer B freezes → A takes over",
             ),
         ),
         (
             "g_step8",
-            p.at("g_step8", "The") - 0.2,
+            p.at("g_step8", "But") - 0.2,
             end("g_step8"),
-            "Step 8 · stale primary → rejected, stands down",
+            "Step 8 · old computer wakes up → ignored, steps back",
         ),
         (
             "g_step9",
-            p.at("g_step9", "Node") - 0.2,
+            p.at("g_step9", "can't") - 0.2,
             end("g_step9"),
-            "Step 9 · link cut → no takeover, no split brain",
+            "Step 9 · cable cut → no false takeover",
         ),
         ("g_end", 0.3, end("g_end"), num("gauntlet_passed", "{} / 10 passed", "Gauntlet finished")),
-        (
-            "why",
-            p.at("why", "Check-ins") - 0.1,
-            end("why"),
-            "Native QNX message passing and pulses",
-        ),
+        ("why", p.at("why", "And") - 0.1, end("why"), "QNX pulses: tiny one-way messages"),
     ]
 
 

@@ -39,6 +39,7 @@
       h("div", { class: "rule rise" }),
       h("div", { class: "tagline rise", text: d.tagline || "Keep flying when a computer fails." }),
       h("div", { class: "url rise", text: d.repo || "" }),
+      h("div", { class: "small rise", text: d.credit || "" }),
     ];
   }
 
@@ -195,6 +196,7 @@
       { class: "res fade" },
       h("h1", { text: d.heading || "On QNX 8.0" }),
       h("div", { class: "tiles" }, (d.tiles || []).map((t) => tile(t.key, t.lab, t.big, t.sub))),
+      h("div", { class: "qnx-used" }, h("b", { text: "QNX 8.0 used" }), h("span", { text: d.qnx_used || "" })),
       h("div", { class: "repo", "data-tile": "repo" }, h("span", { class: "url", text: d.repo || "" }), h("span", { class: "what", text: d.repo_note || "" })),
       h("div", { class: "note", text: d.note || "" }),
     );
@@ -243,7 +245,7 @@
     );
   }
 
-  const ROLE_TEXT = { command: "In command", standby: "Standby", handing: "Handing over", frozen: "Frozen", off: "" };
+  const ROLE_TEXT = { command: "Main", standby: "Backup", handing: "Handing over", frozen: "Frozen", off: "" };
 
   function nodeCard(name, id) {
     const role = h("span", { class: "ex-role" });
@@ -295,8 +297,8 @@
     const drone = h("div", { class: "ex-drone" }, droneIcon(), h("div", { class: "ex-dlab", text: "the drone · holding 10 m" }));
     const dotsAB = h("div", { class: "hb-dots ab" }, h("i"), h("i"), h("i"));
     const dotsBA = h("div", { class: "hb-dots ba" }, h("i"), h("i"), h("i"));
-    const hb = h("div", { class: "ex-hb" }, dotsAB, dotsBA, h("div", { class: "hb-lab", text: "heartbeats, each way, every 20 ms" }));
-    const rungs = ["Log it", "Restart the task", "Hand over on purpose", "The standby takes command"].map((t, i) =>
+    const hb = h("div", { class: "ex-hb" }, dotsAB, dotsBA, h("div", { class: "hb-lab", text: "\u201cI\u2019m alive\u201d signals · each way · 50 times a second" }));
+    const rungs = ["Write a warning", "Restart the broken part", "Hand over on purpose", "Backup takes over"].map((t, i) =>
       h("div", { class: "rung2" }, h("b", { text: `L${i}` }), h("span", { text: t })),
     );
     const ladder = h("div", { class: "ex-ladder" }, h("div", { class: "ex-kicker", text: "Recovery ladder" }), rungs);
@@ -315,7 +317,9 @@
           case "nodes":
             show(A.el);
             later(250, () => show(B.el));
-            later(500, () => show(hb));
+            break;
+          case "hb":
+            show(hb);
             break;
           case "fly":
             show(drone);
@@ -376,10 +380,10 @@
   function insideNode(d) {
     const box = (id, name, sub, x, y, w) =>
       h("div", { class: "nd-box", id, style: `left:${x}px;top:${y}px;width:${w}px` }, h("b", { text: name }), h("span", { text: sub }), h("em"));
-    const health = box("ndHealth", "health", "starts every task, watches its check-ins", 700, 150, 520);
+    const health = box("ndHealth", "health", "the watchdog: starts every part, restarts what breaks", 640, 150, 640);
     const kids = [
-      box("ndControl", "control", "flies: the control law", 250, 500, 400),
-      box("ndRed", "redundancy", "who is in command", 760, 500, 400),
+      box("ndControl", "control", "flies the drone", 250, 500, 400),
+      box("ndRed", "redundancy", "main or backup?", 760, 500, 400),
       box("ndIo", "I/O gateway", "talks to the drone", 1270, 500, 400),
     ];
     const xs = [450, 960, 1470];
@@ -389,15 +393,15 @@
       xs.map((x, i) => svg("path", { class: "pulse", id: `ndP${i}`, d: `M ${x} 500 L ${x === 960 ? 960 : x + (960 - x) * 0.55} 258` })),
       svg("path", { class: "spawn", id: "ndSpawn", d: "M 880 258 L 480 500" }),
     );
-    const pulseLab = h("div", { class: "nd-lab pulse-lab", text: "check-ins: QNX pulses · MsgSendPulse()" });
-    const spawnLab = h("div", { class: "nd-lab spawn-lab", text: "restart one task: posix_spawn()" });
+    const pulseLab = h("div", { class: "nd-lab pulse-lab", text: "reports: QNX pulses · MsgSendPulse()" });
+    const spawnLab = h("div", { class: "nd-lab spawn-lab", text: "restart one part: posix_spawn()" });
     const chip = h("div", { class: "nd-chip" });
-    const steps = ["L0 log it", "L1 restart the task", "L2 hand over", "L3 switch computers"].map((t) => h("span", { text: t }));
+    const steps = ["L0 write a warning", "L1 restart the part", "L2 hand over", "L3 backup takes over"].map((t) => h("span", { text: t }));
     const ladder = h("div", { class: "nd-ladder" }, steps);
     const zone = h(
       "div",
       { class: "nd-zone" },
-      h("div", { class: "nd-title" }, h("b", { text: "Node A" }), h("span", { text: " · QNX 8.0 · one computer, separate processes" })),
+      h("div", { class: "nd-title" }, h("b", { text: "Node A" }), h("span", { text: " · QNX 8.0 · one computer, separate programs" })),
       chip,
     );
     root.append(h("div", { class: "nd" }, zone, wires, health, kids, pulseLab, spawnLab, ladder));
@@ -431,7 +435,7 @@
           case "steady":
             on(wires.querySelector("#ndSpawn"), "in", false);
             spawnLab.classList.remove("in");
-            chip.textContent = "still in command · no reboot";
+            chip.textContent = "still the main computer · no reboot";
             show(chip);
             kids.slice(1).forEach((k) => state(k, "fine", "kept running"));
             break;
@@ -447,6 +451,63 @@
         }
       },
     };
+  }
+
+  // ----- the drone view: the simulated drone, replayed from the rig's altitude stream ------
+
+  function drone(d) {
+    document.body.classList.add("dv-page");
+    const alt = d.alt || [];
+    const state = d.state || [];
+    const TOP = 150; // y of the 12 m mark
+    const GROUND = 794; // y of the ground
+    const perM = (GROUND - TOP) / 12;
+    const yOf = (m) => GROUND - m * perM;
+    const ticks = [0, 2, 4, 6, 8, 10, 12].map((m) =>
+      h("div", { class: "dv-tick", style: `top:${yOf(m)}px` }, h("span", { text: `${m} m` })),
+    );
+    const target = h("div", { class: "dv-target", style: `top:${yOf(d.target || 10)}px` }, h("span", { text: "target" }));
+    const icon = droneIcon();
+    const who = h("div", { class: "dv-who" });
+    const craft = h("div", { class: "dv-drone" }, icon, who);
+    const readout = h("div", { class: "dv-alt" });
+    root.append(
+      h("div", { class: "dv" },
+        h("div", { class: "dv-head" }, h("div", { class: "dv-kicker", text: "Simulated drone" }), readout),
+        ticks, target, h("div", { class: "dv-ground" }), craft),
+    );
+    const altAt = (t) => {
+      if (!alt.length) return d.target || 10;
+      if (t <= alt[0][0]) return alt[0][1];
+      let lo = 0, hi = alt.length - 1;
+      if (t >= alt[hi][0]) return alt[hi][1];
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (alt[mid][0] <= t) lo = mid; else hi = mid;
+      }
+      const [t0, a0] = alt[lo], [t1, a1] = alt[hi];
+      return a0 + ((a1 - a0) * (t - t0)) / Math.max(1e-6, t1 - t0);
+    };
+    const stateAt = (t) => {
+      let s = state[0] || [0, null, false, false];
+      for (const x of state) { if (x[0] <= t) s = x; else break; }
+      return s;
+    };
+    let start = null;
+    function draw() {
+      const t = (performance.now() - start) / 1000;
+      // "No commands" once the drone has had none for 300 ms: a frozen computer shows within
+      // a third of a second, and one late snapshot does not make the label flicker.
+      const [, owner, crashed, age] = stateAt(t);
+      const fresh = age != null && age < 300;
+      const a = crashed ? 0 : Math.max(0, altAt(t));
+      readout.textContent = `${a.toFixed(2)} m`;
+      craft.style.transform = `translateY(${yOf(a) - GROUND}px)`;
+      craft.dataset.who = crashed ? "crashed" : fresh && owner ? owner : "none";
+      who.textContent = crashed ? "crashed" : fresh && owner ? `commands from Node ${owner}` : "no commands";
+      requestAnimationFrame(draw);
+    }
+    return { start: () => { start = performance.now(); draw(); } };
   }
 
   function chapter(d) {
@@ -495,7 +556,7 @@
     return {};
   }
 
-  const kinds = { title, closing, terminal, code, results, caption, badge, karaoke, blank, explainer, insideNode, chapter };
+  const kinds = { title, closing, terminal, code, results, caption, badge, karaoke, blank, explainer, insideNode, chapter, drone };
   const view = kinds[C.kind](C.data || {});
   window.cardReady = document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => r(true))));
   window.startCard = () => {
