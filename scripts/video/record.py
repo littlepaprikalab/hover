@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan as P  # noqa: E402
 
 ROOT = P.ROOT
-TAKES = ("console", "baseline", "gauntlet", "cards", "captions")
+TAKES = ("baseline", "gauntlet", "cards", "captions")
 QNX_APIS = [
     "name_attach",
     "name_open",
@@ -61,6 +61,48 @@ QNX_APIS = [
 PROCS = "health|control|redundancy|iogw|faultd"
 CAPTION_ZONE = 240  # px at the bottom of the frame that the label and subtitles may cover
 SPEEDS = (2, 3, 4, 5, 6, 8, 10, 12, 16)  # speed badges; assemble.py rounds up to one of these
+
+
+# The camera: frames chosen elements by scaling and moving the whole page with a CSS
+# transform (with a transition, so it glides). The page itself is never scrolled, and the
+# transform keeps the text sharp, unlike scaling the recorded frames. `bottom` keeps the
+# framed elements above the captions.
+CAMERA_JS = """
+window.__camera = (sels, opts) => {
+  opts = opts || {};
+  const root = document.documentElement, z = parseFloat(root.style.zoom || '1');
+  const ease = 'transform 0.9s cubic-bezier(.45,0,.2,1)';
+  if (!window.__camOn) {
+    window.scrollTo(0, 0); root.style.overflow = 'hidden'; root.style.transformOrigin = '0 0';
+    window.__camOn = true;
+  }
+  const find = (sel) => {
+    if (!sel.startsWith('panel:')) return document.querySelector(sel);
+    const t = [...document.querySelectorAll('.panel-title')]
+      .find((e) => e.textContent.trim() === sel.slice(6));
+    return t && t.closest('.card');
+  };
+  const prev = root.style.transform;
+  root.style.transition = 'none'; root.style.transform = '';
+  const rects = (sels || []).map(find).filter(Boolean).map((e) => e.getBoundingClientRect());
+  root.style.transform = prev; void root.offsetHeight; root.style.transition = ease;
+  if (!rects.length) { root.style.transform = 'none'; return null; }
+  const W = innerWidth, top = opts.top ?? 16, H = innerHeight - (opts.bottom ?? 250), m = 28;
+  const x0 = Math.min(...rects.map((r) => r.left)) - m;
+  const y0 = Math.min(...rects.map((r) => r.top)) - m;
+  const x1 = Math.max(...rects.map((r) => r.right)) + m;
+  const y1 = Math.max(...rects.map((r) => r.bottom)) + m;
+  const s = Math.max(1, Math.min(W / (x1 - x0), (H - top) / (y1 - y0), opts.max ?? 2));
+  // Centre the shot. Never past the page's top or left edge; a little page background past
+  // the right or bottom edge is fine (the right-hand column needs it to sit in the middle).
+  const docW = root.scrollWidth, docH = root.scrollHeight;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const tx = clamp(W / 2 - s * (x0 + x1) / 2, W - s * docW - 320, 0);
+  const ty = clamp(top + (H - top) / 2 - s * (y0 + y1) / 2, innerHeight - s * docH - 200, 0);
+  root.style.transform = `translate(${tx / z}px, ${ty / z}px) scale(${s})`;
+  return { s, tx, ty };
+};
+"""
 
 
 def log(msg: str) -> None:
@@ -209,13 +251,21 @@ class Recorder:
             f"try {{ localStorage.setItem('hover.skin', {json.dumps(self.args.skin)}) }}"
             " catch (e) {}\n"
             "document.addEventListener('DOMContentLoaded', () => {"
-            f" document.documentElement.style.zoom = '{self.args.zoom}'; }});"
+            f" document.documentElement.style.zoom = '{self.args.zoom}'; }});\n" + CAMERA_JS
         )
         page = await ctx.new_page()
         await page.goto(f"{self.args.url.rstrip('/')}/#/{hash_}")
         await page.wait_for_function("document.fonts.status === 'loaded'")
         await page.wait_for_timeout(1500)
+        await self.camera(page, None)
         return page
+
+    async def camera(self, page: Page, shot: P.Shot) -> None:
+        """Frame a shot (plan.py): elements to fit, and the most the camera may zoom."""
+        sels, most = shot if shot else ([], 1.0)
+        await page.evaluate(
+            "([s, o]) => window.__camera(s, o)", [sels, {"max": most, "bottom": CAPTION_ZONE}]
+        )
 
     def take_dir(self, name: str) -> Path:
         d = self.out / "takes" / name
@@ -246,64 +296,6 @@ class Recorder:
             self.rig.ready, timeout, "the rig to be ready (both nodes alive, no run)"
         )
 
-    async def scroll(
-        self, page: Page, js_target: str, block: str = "end", pad: int = CAPTION_ZONE
-    ) -> None:
-        """Scroll smoothly so an element is in view (block: start, center, end) or to the top.
-        With block "end", the element's bottom stops `pad` px above the bottom of the frame,
-        clear of the captions."""
-        await page.evaluate(
-            """([sel, block, pad]) => {
-                 if (sel === 'top') { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
-                 const el = typeof sel === 'string' ? document.querySelector(sel) : null;
-                 if (!el) return;
-                 const r = el.getBoundingClientRect(), vh = window.innerHeight;
-                 const off = block === 'start' ? r.top - pad
-                   : block === 'center' ? r.top + r.height / 2 - vh / 2 : r.bottom + pad - vh;
-                 const y = window.scrollY + off;
-                 window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
-               }""",
-            [js_target, block, pad],
-        )
-
-    # ----- console: the system row, then the recovery ladder ------------------------------
-
-    async def console(self) -> None:
-        await self.until_ready()
-        page = await self.page("console")
-        d = self.take_dir("console")
-        idea = self.plan.beat("idea")
-        parts = {name: (a, b) for name, a, b in P.idea_parts(self.plan)}
-        sys_len = parts["system"][1] - parts["system"][0]
-        lad_from, lad_to = parts["ladder"]
-        clicks = P.ladder_clicks(self.plan)
-        cast = Screencast(page, d, self.args.quality)
-        t0 = await cast.start()
-        marks = {"system_from": t0 + 1.0}
-        await asyncio.sleep(1.0 + sys_len + 0.5)
-        # Start the ladder with no rung lit: pick a scenario outside the ladder, then scroll.
-        await page.locator(".picker .pick", has_text="Standby goes silent").first.click()
-        await self.scroll(page, ".ladder", "end")
-        await asyncio.sleep(1.5)
-        marks["ladder_from"] = time.monotonic()
-        tags = {}
-        for t_beat, tag in clicks:
-            await asyncio.sleep(
-                max(0.0, marks["ladder_from"] + (t_beat - lad_from) - time.monotonic())
-            )
-            pick = page.locator(
-                ".picker .pick", has=page.locator(".pick-level", has_text=re.compile(f"^{tag}$"))
-            ).first
-            await pick.click()
-            tags[tag] = time.monotonic()
-        marks.update({f"pick_{k}": v for k, v in tags.items()})
-        await asyncio.sleep(
-            max(0.0, marks["ladder_from"] + (lad_to - lad_from) + 1.0 - time.monotonic())
-        )
-        await cast.stop()
-        self.save_take(d, cast, t0, marks, {"beat": idea.id})
-        await page.context.close()
-
     # ----- baseline: no failover, the drone falls ------------------------------------------
 
     async def baseline(self) -> None:
@@ -318,6 +310,8 @@ class Recorder:
         page = await self.page("console")
         d = self.take_dir("baseline")
         self.rig.drain()
+        await self.camera(page, P.BASELINE_SHOTS["calm"])
+        await asyncio.sleep(1.2)  # let the camera settle before recording
         cast = Screencast(page, d, self.args.quality)
         t0 = await cast.start()
         marks: dict[str, float] = {}
@@ -347,6 +341,8 @@ class Recorder:
             ):
                 freezes.append(t)
                 marks["freeze_standby" if len(freezes) == 1 else "freeze_primary"] = t
+                if len(freezes) == 2:
+                    await self.camera(page, P.BASELINE_SHOTS["fall"])
             if e.get("type") == "plant_crashed" or (
                 e.get("node") == "rig" and e.get("type") == "crashed"
             ):
@@ -427,10 +423,7 @@ class Recorder:
             elif kind == "step_started":
                 n = step = int(e.get("step"))
                 marks[f"s{n}"] = t
-                view = P.STEP_VIEW.get(n, "top")
-                await self.scroll(
-                    page, "top" if view == "top" else f".steps > li:nth-child({n})", "end"
-                )
+                await self.camera(page, P.STEP_SHOTS.get(n))
                 if n in holds:
                     await self.rig.send({"type": "pause_after_step"})
             elif kind == "inject" and step:
@@ -442,7 +435,7 @@ class Recorder:
                 marks["end"] = t
                 state = e.get("state") or (self.rig.run or {}).get("state") or "unknown"
                 break
-        await self.scroll(page, "top")
+        await self.camera(page, None)
         await asyncio.sleep(5.0)
         await self.rig.wait(
             lambda: (self.rig.run or {}).get("state") in ("passed", "failed", "stopped"),
@@ -540,33 +533,8 @@ class Recorder:
         return {"path": path, "tag": tag, "rows": rows}
 
     def code_sets(self) -> list[dict]:
+        """The check-in in code: control pulses health, and the QNX call under it."""
         return [
-            {
-                "panes": [
-                    self.excerpt(
-                        "node/qnx/glue.c",
-                        [(" * QNX 8.0 glue", " * Process priorities and spawning")],
-                        "QNX native IPC",
-                    )
-                ]
-            },
-            {
-                "panes": [
-                    self.excerpt(
-                        "node/health/main.c",
-                        [("static void restart(", "fo_health_exited(h, p")],
-                        "health restarts one task",
-                    ),
-                    self.excerpt(
-                        "node/qnx/spawn.c",
-                        [
-                            ("pid_t fo_spawn(", "pid_t fo_spawn("),
-                            ("int r = posix_spawnattr_setflags", "return r ? -1 : pid;"),
-                        ],
-                        "QNX spawn, real-time priority",
-                    ),
-                ]
-            },
             {
                 "panes": [
                     self.excerpt(
@@ -667,11 +635,31 @@ class Recorder:
             p.beat("terminal").dur + 0.6,
         )
         await self.card(
+            "card_explainer",
+            "explainer",
+            {},
+            P.explainer_schedule(p),
+            p.beat("idea").dur - idea["explainer"][0] + 0.6,
+        )
+        for beat, (title, sub) in P.CHAPTERS.items():
+            await self.card(
+                f"card_{beat}", "chapter", {"title": title, "sub": sub}, [], P.CHAPTER_S + 0.6
+            )
+        why = dict((n, (a, b)) for n, a, b in P.why_parts(p))
+        restart = self.facts.get("restart_ms")
+        await self.card(
+            "card_node",
+            "insideNode",
+            {"restart": f"restarted in {restart:.0f} ms" if restart else "restarted"},
+            P.node_schedule(p),
+            why["node"][1] + 0.6,
+        )
+        await self.card(
             "card_code",
             "code",
             {"apis": QNX_APIS, "sets": self.code_sets()},
             P.code_schedule(p),
-            p.beat("why").dur + 0.6,
+            why["code"][1] - why["code"][0] + 0.6,
         )
         res = self.results_data()
         self.facts["results"] = res

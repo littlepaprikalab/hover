@@ -148,10 +148,10 @@
     const holder = h("div", { class: "fade" });
     root.append(holder);
     let panes = [];
-    function show(n) {
+    function show(n, instant = false) {
       const set = d.sets[n];
-      holder.classList.add("gone");
-      later(set.instant ? 0 : 180, () => {
+      if (!instant) holder.classList.add("gone");
+      later(instant ? 0 : 180, () => {
         holder.replaceChildren();
         panes = set.panes.map((p) => {
           // rows: {no, text}; a row without a number is the "⋮" between two excerpts.
@@ -171,7 +171,7 @@
     }
     return {
       run(ev) {
-        if (ev.op === "show") show(ev.set);
+        if (ev.op === "show") show(ev.set, ev.instant);
         else if (ev.op === "mark") {
           root.querySelectorAll(".c-api").forEach((s) => s.classList.toggle("marked", ev.names.includes(s.dataset.api)));
         } else if (ev.op === "line") {
@@ -216,6 +216,248 @@
     };
   }
 
+  // ----- diagrams: the explainer, inside one node, chapter cards ---------------------------
+  // Plain words on purpose: "in command", "standby", "heartbeats", "commands". The
+  // architecture page (docs) has the full diagrams with ports and process names.
+
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs, ...kids) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+    for (const kid of kids.flat()) if (kid != null) el.append(kid);
+    return el;
+  }
+  const on = (el, cls, yes = true) => el.classList.toggle(cls, yes);
+
+  function droneIcon() {
+    return svg(
+      "svg",
+      { viewBox: "0 0 260 110", class: "drone-icon" },
+      svg("line", { x1: 40, y1: 30, x2: 105, y2: 55, class: "arm" }),
+      svg("line", { x1: 220, y1: 30, x2: 155, y2: 55, class: "arm" }),
+      svg("ellipse", { cx: 40, cy: 26, rx: 38, ry: 7, class: "rotor" }),
+      svg("ellipse", { cx: 220, cy: 26, rx: 38, ry: 7, class: "rotor" }),
+      svg("rect", { x: 95, y: 44, width: 70, height: 30, rx: 10, class: "body" }),
+      svg("line", { x1: 110, y1: 74, x2: 100, y2: 96, class: "arm" }),
+      svg("line", { x1: 150, y1: 74, x2: 160, y2: 96, class: "arm" }),
+    );
+  }
+
+  const ROLE_TEXT = { command: "In command", standby: "Standby", handing: "Handing over", frozen: "Frozen", off: "" };
+
+  function nodeCard(name, id) {
+    const role = h("span", { class: "ex-role" });
+    const procs = ["health", "control", "redundancy", "I/O gateway"].map((p) =>
+      h("div", { class: "ex-proc", "data-p": p }, h("i"), h("span", { text: p }), h("em")),
+    );
+    const miss = h("div", { class: "ex-miss" });
+    const el = h(
+      "div",
+      { class: "ex-node", id },
+      h("div", { class: "ex-head" }, h("span", { class: "ex-name", text: name }), role),
+      h("div", { class: "ex-procs" }, procs),
+      h("div", { class: "ex-foot", text: "QNX 8.0 · same software" }),
+      miss,
+    );
+    const api = {
+      el,
+      role(r) {
+        el.dataset.role = r;
+        role.textContent = ROLE_TEXT[r];
+      },
+      proc(p, state, note = "") {
+        const row = procs.find((x) => x.dataset.p === p);
+        row.dataset.state = state;
+        row.querySelector("em").textContent = note;
+      },
+      miss(n) {
+        miss.textContent = n ? `missed heartbeats: ${"●".repeat(n)} ${n}` : "";
+        on(miss, "in", Boolean(n));
+      },
+    };
+    api.role("off");
+    return api;
+  }
+
+  function explainer() {
+    const A = nodeCard("Node A", "exA");
+    const B = nodeCard("Node B", "exB");
+    const wires = svg(
+      "svg",
+      { class: "ex-wires", viewBox: "0 0 1920 1080" },
+      svg("path", { id: "cmdA", class: "cmd idle", d: "M 520 500 L 860 330" }),
+      svg("path", { id: "cmdB", class: "cmd idle", d: "M 1400 500 L 1060 330" }),
+    );
+    const cmdA = wires.querySelector("#cmdA");
+    const cmdB = wires.querySelector("#cmdB");
+    const labA = h("div", { class: "ex-cmdlab a", style: "left:520px;top:368px" });
+    const labB = h("div", { class: "ex-cmdlab b", style: "left:1240px;top:368px" });
+    const drone = h("div", { class: "ex-drone" }, droneIcon(), h("div", { class: "ex-dlab", text: "the drone · holding 10 m" }));
+    const dotsAB = h("div", { class: "hb-dots ab" }, h("i"), h("i"), h("i"));
+    const dotsBA = h("div", { class: "hb-dots ba" }, h("i"), h("i"), h("i"));
+    const hb = h("div", { class: "ex-hb" }, dotsAB, dotsBA, h("div", { class: "hb-lab", text: "heartbeats, each way, every 20 ms" }));
+    const rungs = ["Log it", "Restart the task", "Hand over on purpose", "The standby takes command"].map((t, i) =>
+      h("div", { class: "rung2" }, h("b", { text: `L${i}` }), h("span", { text: t })),
+    );
+    const ladder = h("div", { class: "ex-ladder" }, h("div", { class: "ex-kicker", text: "Recovery ladder" }), rungs);
+    root.append(h("div", { class: "ex" }, wires, drone, labA, labB, A.el, B.el, hb, ladder));
+    const flow = (node, yes) => {
+      const [path, lab] = node === "A" ? [cmdA, labA] : [cmdB, labB];
+      on(path, "idle", !yes);
+      lab.textContent = yes ? "commands" : "ready";
+      on(lab, "live", yes);
+    };
+    const rung = (n) => rungs.forEach((r, i) => (on(r, "lit", i === n), on(r, "done", i < n)));
+    const show = (el) => el.classList.add("in");
+    return {
+      run(ev) {
+        switch (ev.op) {
+          case "nodes":
+            show(A.el);
+            later(250, () => show(B.el));
+            later(500, () => show(hb));
+            break;
+          case "fly":
+            show(drone);
+            A.role("command");
+            flow("A", true);
+            show(labA);
+            break;
+          case "standby":
+            B.role("standby");
+            flow("B", false);
+            show(labB);
+            break;
+          case "ladder":
+            show(ladder);
+            break;
+          case "L0":
+            rung(0);
+            A.proc("control", "late", "late · logged");
+            later(1200, () => A.proc("control", "", ""));
+            break;
+          case "L1":
+            rung(1);
+            A.proc("control", "down", "hung · restarting");
+            later(600, () => A.proc("control", "back", "restarted"));
+            later(1600, () => A.proc("control", "", ""));
+            break;
+          case "L2":
+            rung(2);
+            A.proc("control", "down", "keeps crashing");
+            A.role("handing");
+            later(700, () => {
+              A.role("standby");
+              A.proc("control", "", "");
+              B.role("command");
+              flow("A", false);
+              flow("B", true);
+            });
+            break;
+          case "L3":
+            rung(3);
+            B.role("frozen");
+            on(B.el, "frozen");
+            on(dotsBA, "stopped");
+            flow("B", false);
+            for (const n of [1, 2, 3]) later(300 + n * 330, () => A.miss(n));
+            later(1500, () => {
+              A.role("command");
+              flow("A", true);
+              on(drone, "dip");
+            });
+            break;
+          default:
+        }
+      },
+    };
+  }
+
+  function insideNode(d) {
+    const box = (id, name, sub, x, y, w) =>
+      h("div", { class: "nd-box", id, style: `left:${x}px;top:${y}px;width:${w}px` }, h("b", { text: name }), h("span", { text: sub }), h("em"));
+    const health = box("ndHealth", "health", "starts every task, watches its check-ins", 700, 150, 520);
+    const kids = [
+      box("ndControl", "control", "flies: the control law", 250, 500, 400),
+      box("ndRed", "redundancy", "who is in command", 760, 500, 400),
+      box("ndIo", "I/O gateway", "talks to the drone", 1270, 500, 400),
+    ];
+    const xs = [450, 960, 1470];
+    const wires = svg(
+      "svg",
+      { class: "nd-wires", viewBox: "0 0 1920 1080" },
+      xs.map((x, i) => svg("path", { class: "pulse", id: `ndP${i}`, d: `M ${x} 500 L ${x === 960 ? 960 : x + (960 - x) * 0.55} 258` })),
+      svg("path", { class: "spawn", id: "ndSpawn", d: "M 880 258 L 480 500" }),
+    );
+    const pulseLab = h("div", { class: "nd-lab pulse-lab", text: "check-ins: QNX pulses · MsgSendPulse()" });
+    const spawnLab = h("div", { class: "nd-lab spawn-lab", text: "restart one task: posix_spawn()" });
+    const chip = h("div", { class: "nd-chip" });
+    const steps = ["L0 log it", "L1 restart the task", "L2 hand over", "L3 switch computers"].map((t) => h("span", { text: t }));
+    const ladder = h("div", { class: "nd-ladder" }, steps);
+    const zone = h(
+      "div",
+      { class: "nd-zone" },
+      h("div", { class: "nd-title" }, h("b", { text: "Node A" }), h("span", { text: " · QNX 8.0 · one computer, separate processes" })),
+      chip,
+    );
+    root.append(h("div", { class: "nd" }, zone, wires, health, kids, pulseLab, spawnLab, ladder));
+    const show = (el) => el.classList.add("in");
+    const state = (el, s, note = "") => {
+      el.dataset.state = s;
+      el.querySelector("em").textContent = note;
+    };
+    return {
+      run(ev) {
+        switch (ev.op) {
+          case "frame":
+            show(zone);
+            break;
+          case "procs":
+            [health, ...kids].forEach((b, i) => later(i * 220, () => show(b)));
+            later(900, () => (on(wires, "in"), show(pulseLab)));
+            break;
+          case "fail":
+            state(kids[0], "down", "✕ crashed");
+            on(wires.querySelector("#ndP0"), "stopped");
+            break;
+          case "restart":
+            on(wires.querySelector("#ndSpawn"), "in");
+            show(spawnLab);
+            later(500, () => {
+              state(kids[0], "back", d.restart || "restarted");
+              on(wires.querySelector("#ndP0"), "stopped", false);
+            });
+            break;
+          case "steady":
+            on(wires.querySelector("#ndSpawn"), "in", false);
+            spawnLab.classList.remove("in");
+            chip.textContent = "still in command · no reboot";
+            show(chip);
+            kids.slice(1).forEach((k) => state(k, "fine", "kept running"));
+            break;
+          case "ladder":
+            show(ladder);
+            on(steps[1], "lit");
+            break;
+          case "last":
+            on(steps[1], "lit", false);
+            on(steps[3], "last");
+            break;
+          default:
+        }
+      },
+    };
+  }
+
+  function chapter(d) {
+    const parts = [
+      h("div", { class: "ch-bar rise" }),
+      h("div", { class: "ch-t rise" }, h("b", { text: d.title }), h("span", { text: d.sub || "" })),
+    ];
+    root.append(h("div", { class: "band" }), h("div", { class: "ch" }, parts));
+    return { start: () => parts.forEach((p, i) => later(60 + i * 140, () => p.classList.add("in"))) };
+  }
+
   // ----- captions and badges, on a clear background ----------------------------------------
 
   function caption(d) {
@@ -253,7 +495,7 @@
     return {};
   }
 
-  const kinds = { title, closing, terminal, code, results, caption, badge, karaoke, blank };
+  const kinds = { title, closing, terminal, code, results, caption, badge, karaoke, blank, explainer, insideNode, chapter };
   const view = kinds[C.kind](C.data || {});
   window.cardReady = document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => r(true))));
   window.startCard = () => {

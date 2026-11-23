@@ -107,3 +107,118 @@ body.clear { background: transparent; }
   background: var(--alert); color: var(--alert-ink); border: 3px solid #FFFFFF;
   font: 800 34px var(--font-head); letter-spacing: 0.04em;
 }
+
+/* ----- explainer: two computers, one drone, the ladder ---------------------------------- */
+/* Each node has its own colour, used for everything it sends: its card, its heartbeats, its
+   commands. Red stays for failures. */
+
+.ex { --a: #2F5BD3; --b: #C9820F; }
+.ex, .nd { position: absolute; inset: 0; }
+.ex .in, .nd .in { opacity: 1 !important; transform: none !important; }
+.ex-wires, .nd-wires { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.cmd { fill: none; stroke: var(--node); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 18 14; animation: flow 0.6s linear infinite; transition: opacity 0.3s; }
+#cmdA { --node: var(--a); }
+#cmdB { --node: var(--b); }
+.cmd.idle { stroke: var(--grid); stroke-width: 4; stroke-dasharray: 6 12; animation: none; opacity: 0.8; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.ex-cmdlab { position: absolute; width: 160px; text-align: center; font: 800 26px var(--font-head); color: var(--grid); opacity: 0; transition: opacity 0.3s; }
+.ex-cmdlab.live { color: var(--node); }
+.ex-cmdlab.a { --node: var(--a); }
+.ex-cmdlab.b { --node: var(--b); }
+.ex-drone { position: absolute; left: 790px; top: 150px; width: 340px; text-align: center; opacity: 0; transform: translateY(-20px); transition: opacity 0.5s, transform 0.5s; }
+.drone-icon { width: 300px; animation: bob 2.4s ease-in-out infinite; }
+.ex-drone.dip .drone-icon { animation: dip 0.9s ease-in-out 1, bob 2.4s ease-in-out 0.9s infinite; }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+@keyframes dip { 40% { transform: translateY(14px); } }
+.drone-icon .arm { stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
+.drone-icon .rotor { fill: var(--grid); opacity: 0.65; }
+.drone-icon .body { fill: var(--ink); stroke: var(--ink); stroke-width: 4; }
+.ex-dlab { font: 700 28px var(--font-head); color: var(--muted); margin-top: 6px; }
+
+.ex-node { position: absolute; top: 500px; width: 520px; height: 300px; background: var(--card); border: 5px solid var(--node); box-shadow: inset 0 10px 0 var(--node); border-radius: 18px; padding: 22px 28px; opacity: 0; transform: translateY(24px); transition: opacity 0.5s, transform 0.5s, background 0.3s, border-color 0.3s; }
+#exA { left: 170px; --node: var(--a); }
+#exB { left: 1230px; --node: var(--b); }
+.ex-head { display: flex; justify-content: space-between; align-items: center; }
+.ex-name { font: 900 46px var(--font-head); text-transform: uppercase; color: var(--node); }
+.ex-role { font: 800 22px var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 14px; border-radius: 8px; border: 3px solid var(--node); color: var(--node); }
+.ex-role:empty { display: none; }
+.ex-node[data-role="command"] .ex-role { background: var(--node); color: #FFFFFF; }
+.ex-node[data-role="handing"] .ex-role { background: #F3DCA2; }
+.ex-node[data-role="frozen"] .ex-role { background: var(--alert); color: var(--alert-ink); border-color: var(--alert); }
+.ex-node.frozen { background: #E4E1DA; --node: var(--alert); }
+.ex-node.frozen .ex-procs { opacity: 0.35; }
+.ex-procs { margin-top: 14px; display: grid; gap: 4px; }
+.ex-proc { display: flex; align-items: center; gap: 12px; font: 600 27px var(--font-body); height: 38px; }
+.ex-proc i { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); flex: none; transition: background 0.2s; }
+.ex-proc em { font: 700 22px var(--font-mono); font-style: normal; margin-left: auto; padding: 2px 10px; border-radius: 6px; }
+.ex-proc em:empty { display: none; }
+.ex-proc[data-state="late"] em { background: #F3DCA2; }
+.ex-proc[data-state="down"] i { background: var(--alert); }
+.ex-proc[data-state="down"] em { background: var(--alert-tint); color: var(--alert-text); }
+.ex-proc[data-state="back"] em { background: var(--ok-tint); color: var(--ok-text); }
+.ex-foot { position: absolute; bottom: 16px; left: 28px; font: 600 22px var(--font-mono); color: var(--muted); }
+.ex-miss { position: absolute; top: 34px; left: calc(100% + 22px); font: 800 28px var(--font-head); color: var(--alert); opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+.ex-miss.in { opacity: 1; }
+
+.ex-hb { position: absolute; left: 690px; top: 610px; width: 540px; height: 90px; opacity: 0; transition: opacity 0.5s; }
+/* Two lanes: A's heartbeats travel right in A's colour, B's travel left in B's. */
+.hb-dots { position: absolute; left: 0; right: 0; height: 18px; border-top: 3px solid var(--lane); }
+.hb-dots::after { content: ""; position: absolute; top: -10px; border: 8px solid transparent; }
+.hb-dots.ab { top: 18px; --lane: var(--a); }
+.hb-dots.ab::after { right: -14px; border-left: 12px solid var(--a); }
+.hb-dots.ba { top: 48px; --lane: var(--b); }
+.hb-dots.ba::after { left: -14px; border-right: 12px solid var(--b); }
+.hb-dots i { position: absolute; top: -10px; width: 18px; height: 18px; border-radius: 50%; background: var(--lane); animation: hbAB 1.2s linear infinite; }
+.hb-dots.ba i { animation-name: hbBA; }
+.hb-dots i:nth-child(2) { animation-delay: -0.4s; }
+.hb-dots i:nth-child(3) { animation-delay: -0.8s; }
+.hb-dots.stopped { opacity: 0.2; }
+.hb-dots.stopped i { animation-play-state: paused; }
+@keyframes hbAB { from { left: 0; } to { left: 520px; } }
+@keyframes hbBA { from { left: 520px; } to { left: 0; } }
+.hb-lab { position: absolute; top: 66px; left: 0; right: 0; text-align: center; font: 700 26px var(--font-head); color: var(--muted); }
+
+.ex-ladder { position: absolute; left: 90px; top: 70px; width: 600px; opacity: 0; transform: translateX(-20px); transition: opacity 0.5s, transform 0.5s; }
+.ex-kicker { font: 800 24px var(--font-head); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.rung2 { display: flex; align-items: center; gap: 16px; padding: 7px 14px; margin-bottom: 8px; border: 3px solid var(--grid); border-radius: 12px; background: var(--card); font: 700 28px var(--font-head); color: var(--muted); transition: all 0.25s; }
+.rung2 b { font: 800 24px var(--font-mono); width: 44px; }
+.rung2.done { color: var(--ink); border-color: var(--ink); }
+.rung2.lit { color: var(--alert-ink); background: var(--alert); border-color: var(--alert); transform: translateX(14px); }
+
+/* ----- inside one node ------------------------------------------------------------------ */
+
+.nd-zone { position: absolute; left: 160px; top: 60px; width: 1600px; height: 760px; background: var(--strip); border: 4px solid var(--line); border-radius: 22px; opacity: 0; transition: opacity 0.5s; }
+.nd-title { position: absolute; left: 34px; top: 22px; font: 600 30px var(--font-head); color: var(--muted); }
+.nd-title b { font-weight: 900; color: var(--ink); text-transform: uppercase; }
+.nd-chip { position: absolute; right: 30px; top: 18px; padding: 8px 18px; border-radius: 10px; background: var(--ok); color: var(--ok-ink); font: 800 26px var(--font-head); letter-spacing: 0.03em; opacity: 0; transition: opacity 0.4s; }
+.nd-box { position: absolute; padding: 18px 26px; background: var(--card); border: 4px solid var(--line); border-radius: 16px; opacity: 0; transform: scale(0.92); transition: opacity 0.35s, transform 0.35s, background 0.25s, border-color 0.25s; }
+.nd-box b { display: block; font: 800 40px var(--font-mono); }
+.nd-box span { display: block; font: 500 25px var(--font-body); color: var(--muted); margin-top: 4px; }
+.nd-box em { display: block; font: 800 26px var(--font-head); font-style: normal; margin-top: 6px; min-height: 0; }
+.nd-box em:empty { display: none; }
+#ndHealth { border-width: 6px; }
+.nd-box[data-state="down"] { background: var(--alert-tint); border-color: var(--alert); }
+.nd-box[data-state="down"] em { color: var(--alert-text); }
+.nd-box[data-state="back"] em { color: var(--ok-text); }
+.nd-box[data-state="fine"] em { color: var(--muted); font-weight: 700; }
+.nd-wires { opacity: 0; transition: opacity 0.4s; }
+.nd-wires.in { opacity: 1; }
+.nd-wires .pulse { fill: none; stroke: var(--ink); stroke-width: 5; stroke-dasharray: 4 16; stroke-linecap: round; animation: up 0.8s linear infinite; }
+.nd-wires .pulse.stopped { animation-play-state: paused; stroke: var(--alert); opacity: 0.4; }
+@keyframes up { to { stroke-dashoffset: 20; } }
+.nd-wires .spawn { fill: none; stroke: var(--alert); stroke-width: 8; stroke-linecap: round; opacity: 0; transition: opacity 0.3s; }
+.nd-wires .spawn.in { opacity: 1; }
+.nd-lab { position: absolute; font: 700 27px var(--font-mono); opacity: 0; transition: opacity 0.4s; background: var(--strip); padding: 4px 12px; border-radius: 8px; }
+.pulse-lab { left: 1010px; top: 365px; color: var(--ink); }
+.spawn-lab { left: 220px; top: 365px; color: var(--alert-text); }
+.nd-ladder { position: absolute; left: 200px; top: 700px; width: 1520px; display: flex; gap: 14px; opacity: 0; transition: opacity 0.4s; }
+.nd-ladder span { flex: 1; text-align: center; padding: 10px; border: 3px solid var(--grid); border-radius: 12px; background: var(--card); font: 700 26px var(--font-head); color: var(--muted); transition: all 0.25s; }
+.nd-ladder span.lit { border-color: var(--ink); color: var(--ink); background: var(--ok-tint); }
+.nd-ladder span.last { border-color: var(--alert); color: var(--alert-ink); background: var(--alert); }
+
+/* ----- chapter cards --------------------------------------------------------------------- */
+
+.ch { position: absolute; inset: 0; display: flex; align-items: center; gap: 56px; padding: 0 220px 120px; }
+.ch-bar { width: 22px; height: 230px; border-radius: 11px; background: var(--alert); flex: none; }
+.ch-t b { display: block; font: 900 104px/1.02 var(--font-head); letter-spacing: -0.01em; }
+.ch-t span { display: block; font: 600 46px var(--font-head); color: var(--muted); margin-top: 14px; }

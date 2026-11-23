@@ -25,20 +25,34 @@ TAIL = 0.7  # and the beat runs on this long after it ends
 # (the dashboard's "pause after step") for as long as its beat lasts, so the footage under
 # the narration is live, not a freeze frame.
 NARRATED_STEPS = {2: "g_step2", 3: "g_step3", 7: "g_step7", 8: "g_step8", 9: "g_step9"}
-# Where the gauntlet page is scrolled while each step runs: the top (headline, system,
-# flight, progress) or the step's own row (with the handover close-up beside it).
-STEP_VIEW = {
-    1: "top",
-    2: "top",
-    3: "top",
-    4: "top",
-    5: "step",
-    6: "step",
-    7: "step",
-    8: "step",
-    9: "top",
-    10: "top",
+
+# The camera (record.py zooms the page with a CSS transform): what it frames while each
+# gauntlet step runs, so the viewer looks where the narration points. None: the whole page.
+# Selectors match the dashboard; "panel:<title>" is the card with that title.
+Shot = tuple[list[str], float] | None  # (elements to frame, the most it may zoom)
+STEP_SHOTS: dict[int, Shot] = {
+    1: None,
+    2: ([".col-side .progress-text", ".steps > li:nth-child(1)", ".steps > li:nth-child(2)"], 1.9),
+    3: (["h1.headline", "section.system.compact"], 1.7),  # Node B is flying the drone
+    4: None,
+    5: None,
+    6: None,
+    7: (["panel:Handover close-up"], 1.7),  # misses 1, 2, 3, then the takeover column
+    8: ([".steps > li:nth-child(7)", ".steps > li:nth-child(8)"], 1.8),  # stood down
+    9: (["h1.headline", "section.system.compact"], 1.7),  # link cut, A still flying
+    10: None,
 }
+BASELINE_SHOTS: dict[str, Shot] = {
+    "calm": ([".system"], 1.3),  # both computers and the drone
+    "fall": (["h1.headline", '[aria-label="Drone simulator"]'], 1.6),  # altitude, then crash
+}
+CHAPTERS = {
+    "ch_without": ("Without failover", "One flight computer, and it stops"),
+    "ch_gauntlet": ("The gauntlet", "10 faults in one flight, live on QNX"),
+    "ch_why": ("Why QNX", "Restart a task, not the computer"),
+    "ch_results": ("Results", "Measured on the QNX nodes"),
+}
+CHAPTER_S = 1.6
 
 
 @dataclass
@@ -53,9 +67,11 @@ class Beat:
 
 def _beats() -> list[Beat]:
     return [
+        Beat("ch_without", None, min_s=CHAPTER_S),
         Beat("baseline", 1),
         Beat("idea", 2),
         Beat("terminal", 3),
+        Beat("ch_gauntlet", None, min_s=CHAPTER_S),
         Beat("g_start", 4),
         Beat("g_step2", 5),
         Beat("g_step3", 6),
@@ -64,7 +80,9 @@ def _beats() -> list[Beat]:
         Beat("g_step8", 8),
         Beat("g_step9", 9),
         Beat("g_end", 10, min_s=4.6, lead=1.9),
+        Beat("ch_why", None, min_s=CHAPTER_S),
         Beat("why", 11),
+        Beat("ch_results", None, min_s=CHAPTER_S),
         Beat("results", 12, min_s=21.0),
     ]
 
@@ -103,18 +121,35 @@ class Plan:
 
 
 def idea_parts(p: Plan) -> list[tuple[str, float, float]]:
-    """The idea beat: the title card, then the system row, then the recovery ladder."""
+    """The idea beat: the title card, then the explainer diagram."""
     t1 = p.at("idea", "applications.", edge="end") + 0.35
-    t2 = p.at("idea", "A") - 0.25
-    return [("title", 0.0, t1), ("system", t1, t2), ("ladder", t2, p.beat("idea").dur)]
+    return [("title", 0.0, t1), ("explainer", t1, p.beat("idea").dur)]
 
 
 LADDER_WORDS = [("log", "L0"), ("restart", "L1"), ("hand", "L2"), ("let", "L3")]
 
 
-def ladder_clicks(p: Plan) -> list[tuple[float, str]]:
-    """Picks on the Console's scenario list, one per rung, as the narration names it."""
-    return [(p.at("idea", w) - 0.15, tag) for w, tag in LADDER_WORDS]
+def explainer_schedule(p: Plan) -> list[dict]:
+    """The explainer acts out the narration: two computers, one flies, the other shadows it,
+    then each rung of the recovery ladder as it is named. Times from the explainer's start."""
+    t1 = idea_parts(p)[1][1]
+    cues = [("Two", "nodes"), ("one", "fly"), ("shadows", "standby"), ("A", "ladder")]
+    cues += [(w, rung) for w, rung in LADDER_WORDS]
+    return [{"t": round(max(0.0, p.at("idea", w) - t1 - 0.1), 3), "op": op} for w, op in cues]
+
+
+def why_parts(p: Plan) -> list[tuple[str, float, float]]:
+    """The "Why QNX" beat: inside one node, then the check-in code."""
+    t1 = p.at("why", "Check-ins") - 0.3
+    return [("node", 0.0, t1), ("code", t1, p.beat("why").dur)]
+
+
+def node_schedule(p: Plan) -> list[dict]:
+    cues = [("every", "procs"), ("When", "fail"), ("restart", "restart"), ("without", "steady")]
+    cues += [("So", "ladder"), ("last", "last")]
+    return [{"t": 0.0, "op": "frame"}] + [
+        {"t": round(p.at("why", w) - 0.1, 3), "op": op} for w, op in cues
+    ]
 
 
 def terminal_schedule(p: Plan, commands: list[dict]) -> list[dict]:
@@ -129,25 +164,23 @@ def terminal_schedule(p: Plan, commands: list[dict]) -> list[dict]:
 
 
 def code_schedule(p: Plan) -> list[dict]:
-    """Show the QNX calls behind each claim of the "Why QNX" narration."""
+    """The check-in, in the code: control's pulse and the QNX call under it. Times from the
+    code part's start (why_parts)."""
+    t0 = why_parts(p)[1][1]
     return [
-        {"t": 0.0, "op": "show", "set": 0},
+        {"t": 0.0, "op": "show", "set": 0, "instant": True},
         {
-            "t": p.at("why", "every"),
-            "op": "mark",
-            "names": ["name_attach", "MsgReceive", "MsgSendPulse", "MsgSend"],
+            "t": round(p.at("why", "pulses,") - t0, 3),
+            "op": "line",
+            "pane": 0,
+            "match": "fo_conn_pulse(health",
         },
-        {"t": p.at("why", "When") - 0.3, "op": "show", "set": 1},
-        {"t": p.at("why", "restart"), "op": "line", "pane": 0, "match": "pid_of[p] = spawn("},
         {
-            "t": p.at("why", "milliseconds,"),
+            "t": round(p.at("why", "pulses,") - t0 + 0.7, 3),
             "op": "line",
             "pane": 1,
-            "match": "posix_spawn(&pid, path, NULL, &attr",
+            "match": "MsgSendPulse(",
         },
-        {"t": p.at("why", "Check-ins") - 0.3, "op": "show", "set": 2},
-        {"t": p.at("why", "pulses,"), "op": "line", "pane": 0, "match": "fo_conn_pulse(health"},
-        {"t": p.at("why", "pulses,") + 0.6, "op": "line", "pane": 1, "match": "MsgSendPulse("},
     ]
 
 
@@ -196,18 +229,6 @@ def captions(p: Plan, facts: dict) -> list[tuple[str, float, float, str]]:
             ),
         ),
         (
-            "idea",
-            p.at("idea", "Two") - 0.1,
-            p.at("idea", "A") - 0.35,
-            "Two QNX computers · one in command, one on standby",
-        ),
-        (
-            "idea",
-            p.at("idea", "A") - 0.1,
-            end("idea"),
-            "Recovery ladder: log → restart → hand over → take over",
-        ),
-        (
             "terminal",
             0.6,
             end("terminal"),
@@ -217,7 +238,6 @@ def captions(p: Plan, facts: dict) -> list[tuple[str, float, float, str]]:
                 "QNX in QEMU · separate processes, real-time priorities",
             ),
         ),
-        ("g_start", 0.6, end("g_start"), "The gauntlet: 10 faults, one flight, no resets"),
         (
             "g_step2",
             p.at("g_step2", "Health") - 0.2,
@@ -263,12 +283,6 @@ def captions(p: Plan, facts: dict) -> list[tuple[str, float, float, str]]:
             "Step 9 · link cut → no takeover, no split brain",
         ),
         ("g_end", 0.3, end("g_end"), num("gauntlet_passed", "{} / 10 passed", "Gauntlet finished")),
-        (
-            "why",
-            p.at("why", "When") - 0.2,
-            p.at("why", "Check-ins") - 0.35,
-            "Restart a task, not the computer",
-        ),
         (
             "why",
             p.at("why", "Check-ins") - 0.1,

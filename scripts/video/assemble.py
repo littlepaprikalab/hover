@@ -116,6 +116,9 @@ class Edit:
 
     def build(self) -> None:
         p = self.plan
+        for beat in P.CHAPTERS:
+            b = p.beat(beat)
+            self.part(b, 0.0, b.dur, f"card_{beat}", 0.0)
         # No failover: calm flight, then the demo from just after its reset; the primary
         # freezes as the narration says "It falls".
         b = p.beat("baseline")
@@ -138,16 +141,10 @@ class Edit:
             until=base.marks.get("reset_after", base.end) - 0.05,
         )
 
-        # The idea: title card, the system row, the recovery ladder (picks timed by record.py).
+        # The idea: the title card, then the explainer diagram (cued by the narration).
         b = p.beat("idea")
-        parts = {n: (x, y) for n, x, y in P.idea_parts(p)}
-        con = self.take("console")
-        x, y = parts["title"]
-        self.part(b, x, y - x, "card_title", 0.0)
-        x, y = parts["system"]
-        self.part(b, x, y - x, "console", con.mark("system_from"))
-        x, y = parts["ladder"]
-        self.part(b, x, y - x, "console", con.mark("ladder_from"))
+        for name, x, y in P.idea_parts(p):
+            self.part(b, x, y - x, f"card_{name}", 0.0)
 
         b = p.beat("terminal")
         self.part(b, 0.0, b.dur, "card_terminal", 0.0)
@@ -169,10 +166,13 @@ class Edit:
         self.fit(b, 0.0, fast, "gauntlet", g.mark("r9") - 0.2, g.mark("end") + 0.3)
         self.part(b, fast, b.dur - fast, "gauntlet", g.mark("end") + 0.3)
 
+        # Why QNX: inside one node, then the check-in code.
         b = p.beat("why")
-        self.part(b, 0.0, b.dur, "card_code", 0.0)
+        for name, x, y in P.why_parts(p):
+            self.part(b, x, y - x, f"card_{name}", 0.0)
         b = p.beat("results")
         self.part(b, 0.0, b.dur, "card_results", 0.0)
+        self.parts.sort(key=lambda part: part["start"])  # chapters were added first
 
     def step(self, b: P.Beat, g: Take, step: int) -> None:
         src = g.mark(f"s{step}") - 0.4
