@@ -1,0 +1,114 @@
+{"node": "rig", "type": "run_started", "script": "gauntlet", "mode": "gauntlet", "rx_ns": 10752289811881}
+{"node": "rig", "type": "reset_started", "rx_ns": 10752289855487}
+{"node": "rig", "type": "inject", "op": "cut_link", "target": null, "rx_ns": 10752289869050}
+{"node": "rig", "type": "inject", "op": "resume_node", "target": "A", "rx_ns": 10752326037539}
+{"node": "rig", "type": "inject", "op": "resume_node", "target": "B", "rx_ns": 10752326194637}
+{"node": "rig", "type": "plant_reset", "rx_ns": 10752326268162}
+{"node": "rig", "type": "inject", "op": "soft_reset", "target": "A", "rx_ns": 10752326360381}
+{"node": "rig", "type": "inject", "op": "soft_reset", "target": "B", "rx_ns": 10752326457175}
+{"node": "A", "src": "faultd", "seq": 75, "t_ns": 4543115111114, "type": "fault_applied", "op": "soft_reset", "process": "", "ms": 0, "rx_ns": 10752327405746}
+{"node": "B", "src": "faultd", "seq": 30, "t_ns": 4541961543535, "type": "fault_applied", "op": "soft_reset", "process": "", "ms": 0, "rx_ns": 10752327668937}
+{"node": "A", "src": "health", "seq": 310, "t_ns": 4543121164212, "type": "health_change", "from": "ok", "to": "degraded", "rx_ns": 10752333417186}
+{"node": "A", "src": "health", "seq": 311, "t_ns": 4543121565608, "type": "process_started", "process": "iogw", "ms_to_checkin": 6, "rx_ns": 10752333893143}
+{"node": "A", "src": "health", "seq": 312, "t_ns": 4543121702474, "type": "process_started", "process": "redundancy", "ms_to_checkin": 6, "rx_ns": 10752333959255}
+{"node": "A", "src": "redundancy", "seq": 0, "t_ns": 4543122156944, "type": "boot", "initial_primary": true, "rx_ns": 10752334367981}
+{"node": "B", "src": "health", "seq": 154, "t_ns": 4541970065799, "type": "health_change", "from": "ok", "to": "degraded", "rx_ns": 10752335935013}
+{"node": "B", "src": "redundancy", "seq": 0, "t_ns": 4541970680943, "type": "boot", "initial_primary": false, "rx_ns": 10752336494509}
+{"node": "A", "src": "health", "seq": 313, "t_ns": 4543140570310, "type": "process_started", "process": "control", "ms_to_checkin": 25, "rx_ns": 10752352799425}
+{"node": "A", "src": "health", "seq": 314, "t_ns": 4543140792309, "type": "health_change", "from": "degraded", "to": "ok", "rx_ns": 10752353176108}
+{"node": "B", "src": "health", "seq": 155, "t_ns": 4541988580679, "type": "process_started", "process": "control", "ms_to_checkin": 27, "rx_ns": 10752354656662}
+{"node": "B", "src": "health", "seq": 156, "t_ns": 4541991531032, "type": "process_started", "process": "redundancy", "ms_to_checkin": 30, "rx_ns": 10752357403244}
+{"node": "B", "src": "health", "seq": 157, "t_ns": 4541994430495, "type": "process_started", "process": "iogw", "ms_to_checkin": 32, "rx_ns": 10752360284798}
+{"node": "B", "src": "health", "seq": 158, "t_ns": 4541994653870, "type": "health_change", "from": "degraded", "to": "ok", "rx_ns": 10752360403587}
+{"node": "A", "src": "redundancy", "seq": 1, "t_ns": 4543322427762, "type": "role_change", "from": "BOOT", "to": "PRIMARY", "epoch": 1, "reason": "initial_primary", "rx_ns": 10752534790473}
+{"node": "A", "src": "redundancy", "seq": 2, "t_ns": 4543322651800, "type": "no_standby", "on": true, "rx_ns": 10752534897747}
+{"node": "B", "src": "redundancy", "seq": 1, "t_ns": 4542171378191, "type": "role_change", "from": "BOOT", "to": "STANDBY", "epoch": 0, "reason": "boot", "rx_ns": 10752537414779}
+{"node": "rig", "type": "inject", "op": "restore_link", "target": null, "rx_ns": 10752572460868}
+{"node": "A", "src": "redundancy", "seq": 3, "t_ns": 4543402514419, "type": "no_standby", "on": false, "rx_ns": 10752614953045}
+{"node": "rig", "type": "reset_done", "epoch": 1, "rx_ns": 10754618926043}
+{"node": "rig", "type": "step_started", "step": 1, "name": "One missed deadline", "targets": {"primary": "A", "standby": "B"}, "rx_ns": 10754619031669}
+{"node": "rig", "type": "inject", "op": "delay_cycle", "target": "A", "ms": 30, "rx_ns": 10754619155906}
+{"node": "A", "src": "faultd", "seq": 76, "t_ns": 4545406307497, "type": "fault_applied", "op": "delay_cycle", "process": "", "ms": 30, "rx_ns": 10754620410240}
+{"node": "A", "src": "health", "seq": 315, "t_ns": 4545451743488, "type": "deadline_missed", "process": "control", "cycle": 115, "late_ms": 16, "rx_ns": 10754665565349}
+{"node": "rig", "type": "step_passed", "step": 1, "rx_ns": 10756622621765}
+{"node": "rig", "type": "step_started", "step": 2, "name": "Control task hangs", "targets": {"primary": "A", "standby": "B"}, "rx_ns": 10756622718666}
+{"node": "rig", "type": "inject", "op": "hang", "target": "A", "process": "control", "rx_ns": 10756622806763}
+{"node": "A", "src": "faultd", "seq": 77, "t_ns": 4547408837950, "type": "fault_applied", "op": "hang", "process": "control", "ms": 0, "rx_ns": 10756623846207}
+{"node": "A", "src": "health", "seq": 316, "t_ns": 4547478891681, "type": "process_restart", "process": "control", "attempt": 1, "reason": "hang", "rx_ns": 10756693983373}
+{"node": "A", "src": "health", "seq": 317, "t_ns": 4547479036585, "type": "health_change", "from": "ok", "to": "degraded", "rx_ns": 10756694131649}
+{"node": "A", "src": "health", "seq": 318, "t_ns": 4547502768711, "type": "process_started", "process": "control", "ms_to_checkin": 26, "rx_ns": 10756717906193}
+{"node": "A", "src": "health", "seq": 319, "t_ns": 4547503080131, "type": "health_change", "from": "degraded", "to": "ok", "rx_ns": 10756718091843}
+{"node": "rig", "type": "step_passed", "step": 2, "rx_ns": 10758623893771}
+{"node": "rig", "type": "step_started", "step": 3, "name": "Control task keeps crashing", "targets": {"primary": "A", "standby": "B"}, "rx_ns": 10758624044534}
+{"node": "rig", "type": "inject", "op": "crash_loop", "target": "A", "process": "control", "rx_ns": 10758624128602}
+{"node": "A", "src": "faultd", "seq": 78, "t_ns": 4549408698818, "type": "fault_applied", "op": "crash_loop", "process": "control", "ms": 0, "rx_ns": 10758624913217}
+{"node": "A", "src": "health", "seq": 320, "t_ns": 4549417607189, "type": "process_restart", "process": "control", "attempt": 2, "reason": "exit", "rx_ns": 10758633920823}
+{"node": "A", "src": "health", "seq": 321, "t_ns": 4549417736512, "type": "health_change", "from": "ok", "to": "degraded", "rx_ns": 10758634051893}
+{"node": "A", "src": "health", "seq": 322, "t_ns": 4549436501440, "type": "yield_requested", "process": "control", "reason": "restarts_exhausted", "rx_ns": 10758652773806}
+{"node": "A", "src": "health", "seq": 323, "t_ns": 4549436720264, "type": "health_change", "from": "degraded", "to": "yield", "rx_ns": 10758652882011}
+{"node": "A", "src": "redundancy", "seq": 4, "t_ns": 4549442515111, "type": "role_change", "from": "PRIMARY", "to": "YIELDING", "epoch": 1, "reason": "yield", "rx_ns": 10758658844590}
+{"node": "B", "src": "redundancy", "seq": 2, "t_ns": 4548291358113, "type": "takeover", "epoch": 2, "kind": "planned", "peer_misses": 0, "rx_ns": 10758662573535}
+{"node": "B", "src": "redundancy", "seq": 3, "t_ns": 4548291745960, "type": "role_change", "from": "STANDBY", "to": "PRIMARY", "epoch": 2, "reason": "takeover", "rx_ns": 10758662847130}
+{"node": "B", "src": "redundancy", "seq": 4, "t_ns": 4548291931500, "type": "no_standby", "on": true, "rx_ns": 10758663035075}
+{"node": "A", "src": "redundancy", "seq": 5, "t_ns": 4549462460371, "type": "role_change", "from": "YIELDING", "to": "HALTED", "epoch": 1, "reason": "handed_over", "rx_ns": 10758678791138}
+{"node": "rig", "type": "step_passed", "step": 3, "rx_ns": 10760680461420}
+{"node": "rig", "type": "step_started", "step": 4, "name": "Recover Node A", "targets": {"primary": "B"}, "rx_ns": 10760680585992}
+{"node": "rig", "type": "inject", "op": "recover", "target": "A", "rx_ns": 10760680655356}
+{"node": "A", "src": "faultd", "seq": 79, "t_ns": 4551463960426, "type": "fault_applied", "op": "recover", "process": "", "ms": 0, "rx_ns": 10760681470344}
+{"node": "A", "src": "health", "seq": 324, "t_ns": 4551467577143, "type": "health_change", "from": "yield", "to": "degraded", "rx_ns": 10760685113038}
+{"node": "A", "src": "health", "seq": 325, "t_ns": 4551467796189, "type": "process_started", "process": "iogw", "ms_to_checkin": 3, "rx_ns": 10760685323977}
+{"node": "A", "src": "redundancy", "seq": 0, "t_ns": 4551470051606, "type": "boot", "initial_primary": false, "rx_ns": 10760687578105}
+{"node": "B", "src": "redundancy", "seq": 5, "t_ns": 4550331370679, "type": "peer_miss", "count": 1, "rx_ns": 10760704295023}
+{"node": "A", "src": "health", "seq": 326, "t_ns": 4551488575431, "type": "process_started", "process": "control", "ms_to_checkin": 24, "rx_ns": 10760706178854}
+{"node": "A", "src": "health", "seq": 327, "t_ns": 4551490845985, "type": "process_started", "process": "redundancy", "ms_to_checkin": 26, "rx_ns": 10760708423292}
+{"node": "A", "src": "health", "seq": 328, "t_ns": 4551491068818, "type": "health_change", "from": "degraded", "to": "ok", "rx_ns": 10760708566226}
+{"node": "B", "src": "redundancy", "seq": 6, "t_ns": 4550351452024, "type": "peer_miss", "count": 2, "rx_ns": 10760724392877}
+{"node": "B", "src": "redundancy", "seq": 7, "t_ns": 4550371357925, "type": "peer_miss", "count": 3, "rx_ns": 10760744365140}
+{"node": "A", "src": "redundancy", "seq": 1, "t_ns": 4551670421398, "type": "role_change", "from": "BOOT", "to": "STANDBY", "epoch": 0, "reason": "boot", "rx_ns": 10760888175813}
+{"node": "B", "src": "redundancy", "seq": 8, "t_ns": 4550531368288, "type": "no_standby", "on": false, "rx_ns": 10760904475452}
+{"node": "rig", "type": "step_passed", "step": 4, "rx_ns": 10762891085443}
+{"node": "rig", "type": "step_started", "step": 5, "name": "Standby goes silent", "targets": {"primary": "B", "standby": "A"}, "rx_ns": 10762891193940}
+{"node": "rig", "type": "inject", "op": "freeze_node", "target": "A", "rx_ns": 10762891271958}
+{"node": "B", "src": "redundancy", "seq": 9, "t_ns": 4552551479715, "type": "peer_miss", "count": 1, "rx_ns": 10762926296049}
+{"node": "B", "src": "redundancy", "seq": 10, "t_ns": 4552571342276, "type": "peer_miss", "count": 2, "rx_ns": 10762946139951}
+{"node": "B", "src": "redundancy", "seq": 11, "t_ns": 4552591357839, "type": "peer_miss", "count": 3, "rx_ns": 10762966238250}
+{"node": "B", "src": "redundancy", "seq": 12, "t_ns": 4552591637749, "type": "no_standby", "on": true, "rx_ns": 10762966393378}
+{"node": "rig", "type": "step_passed", "step": 5, "rx_ns": 10764892635387}
+{"node": "rig", "type": "step_started", "step": 6, "name": "Recover Node A", "targets": {"primary": "B"}, "rx_ns": 10764892733116}
+{"node": "rig", "type": "inject", "op": "resume_node", "target": "A", "rx_ns": 10764892787141}
+{"node": "A", "src": "redundancy", "seq": 2, "t_ns": 4555674552186, "type": "peer_miss", "count": 1, "rx_ns": 10764894869321}
+{"node": "B", "src": "redundancy", "seq": 13, "t_ns": 4554551498401, "type": "no_standby", "on": false, "rx_ns": 10764928088485}
+{"node": "rig", "type": "step_passed", "step": 6, "rx_ns": 10766894103790}
+{"node": "rig", "type": "step_started", "step": 7, "name": "Primary goes silent", "targets": {"primary": "B", "standby": "A"}, "rx_ns": 10766894204258}
+{"node": "rig", "type": "inject", "op": "freeze_node", "target": "B", "rx_ns": 10766894271428}
+{"node": "A", "src": "redundancy", "seq": 3, "t_ns": 4557693550909, "type": "peer_miss", "count": 1, "rx_ns": 10766915224604}
+{"node": "A", "src": "redundancy", "seq": 4, "t_ns": 4557713654384, "type": "peer_miss", "count": 2, "rx_ns": 10766935281701}
+{"node": "A", "src": "redundancy", "seq": 5, "t_ns": 4557733670508, "type": "peer_miss", "count": 3, "rx_ns": 10766955298606}
+{"node": "A", "src": "redundancy", "seq": 6, "t_ns": 4557734015071, "type": "takeover", "epoch": 3, "kind": "detected", "peer_misses": 3, "rx_ns": 10766955533264}
+{"node": "A", "src": "redundancy", "seq": 7, "t_ns": 4557734205499, "type": "role_change", "from": "STANDBY", "to": "PRIMARY", "epoch": 3, "reason": "takeover", "rx_ns": 10766955703302}
+{"node": "A", "src": "redundancy", "seq": 8, "t_ns": 4557734385739, "type": "no_standby", "on": true, "rx_ns": 10766955877272}
+{"node": "rig", "type": "step_passed", "step": 7, "rx_ns": 10768957813182}
+{"node": "rig", "type": "step_started", "step": 8, "name": "Stale primary wakes up", "targets": {"primary": "A"}, "rx_ns": 10768957904110}
+{"node": "rig", "type": "inject", "op": "resume_node", "target": "B", "rx_ns": 10768957957499}
+{"node": "B", "src": "redundancy", "seq": 14, "t_ns": 4558580829108, "type": "peer_miss", "count": 1, "rx_ns": 10768960714332}
+{"node": "B", "src": "redundancy", "seq": 15, "t_ns": 4558599430322, "type": "stand_down", "epoch_seen": 3, "reason": "peer_higher_epoch", "rx_ns": 10768979381564}
+{"node": "B", "src": "redundancy", "seq": 16, "t_ns": 4558599675323, "type": "role_change", "from": "PRIMARY", "to": "STANDBY", "epoch": 2, "reason": "stand_down", "rx_ns": 10768979515058}
+{"node": "A", "src": "redundancy", "seq": 9, "t_ns": 4559773459119, "type": "no_standby", "on": false, "rx_ns": 10768996422470}
+{"node": "rig", "type": "step_passed", "step": 8, "rx_ns": 10770983350677}
+{"node": "rig", "type": "step_started", "step": 9, "name": "Cut the link", "targets": {"primary": "A", "standby": "B"}, "rx_ns": 10770983451272}
+{"node": "rig", "type": "inject", "op": "cut_link", "target": null, "rx_ns": 10770983516576}
+{"node": "B", "src": "redundancy", "seq": 17, "t_ns": 4560639439045, "type": "peer_miss", "count": 1, "rx_ns": 10771021132824}
+{"node": "A", "src": "redundancy", "seq": 10, "t_ns": 4561813522491, "type": "peer_miss", "count": 1, "rx_ns": 10771037789351}
+{"node": "B", "src": "redundancy", "seq": 18, "t_ns": 4560659416826, "type": "peer_miss", "count": 2, "rx_ns": 10771041106884}
+{"node": "A", "src": "redundancy", "seq": 11, "t_ns": 4561833508130, "type": "peer_miss", "count": 2, "rx_ns": 10771057825237}
+{"node": "B", "src": "redundancy", "seq": 19, "t_ns": 4560679573310, "type": "peer_miss", "count": 3, "rx_ns": 10771061310469}
+{"node": "B", "src": "redundancy", "seq": 20, "t_ns": 4560679837812, "type": "peer_link_lost", "on": true, "rx_ns": 10771061427091}
+{"node": "A", "src": "redundancy", "seq": 12, "t_ns": 4561853733401, "type": "peer_miss", "count": 3, "rx_ns": 10771078069500}
+{"node": "A", "src": "redundancy", "seq": 13, "t_ns": 4561854162663, "type": "no_standby", "on": true, "rx_ns": 10771078308326}
+{"node": "rig", "type": "step_passed", "step": 9, "rx_ns": 10772988322116}
+{"node": "rig", "type": "step_started", "step": 10, "name": "Restore the link", "targets": {"primary": "A", "standby": "B"}, "rx_ns": 10772988416276}
+{"node": "rig", "type": "inject", "op": "restore_link", "target": null, "rx_ns": 10772988484803}
+{"node": "B", "src": "redundancy", "seq": 21, "t_ns": 4562639512177, "type": "peer_link_lost", "on": false, "rx_ns": 10773022916218}
+{"node": "A", "src": "redundancy", "seq": 14, "t_ns": 4563813626736, "type": "no_standby", "on": false, "rx_ns": 10773039366148}
+{"node": "rig", "type": "step_passed", "step": 10, "rx_ns": 10774991267961}
+{"node": "rig", "type": "run_finished", "state": "passed", "rx_ns": 10774991362471}
