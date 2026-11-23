@@ -53,6 +53,7 @@ Build in this order:
 - M0: `scripts/check_env.sh` passes every line (docs/06).
 - M1: after a reset, with Node B frozen, Node A alone held 10.0 m within 0.007 m for 61 s. `delay_cycle` 30 ms gave one `deadline_missed` (late 16 ms) and nothing else. `hang` on control gave a restart, with `process_started` 77 ms after the injection, a 25 ms check-in and a 0.054 m dip. Logic tests pass.
 - M2: the suite passed three runs in a row, the gauntlet ten in a row, and in the baseline demo the drone hit the ground 1.57 s after the primary froze. A detected takeover took 73.7–92.1 ms, under the 100 ms limit. All measured values are in docs/04, "Limits used".
+- M3: the gauntlet was run from a browser (Cloud Shell Web Preview, through an SSH tunnel to the rig on qnx-dev) and followed on the dashboard: 10/10 steps, 34/34 checks (`20261123T085220Z-gauntlet`: detected takeover 81 ms, planned-handover gap 91 ms, restart 25 ms, link-cut gap 21 ms, largest dip 0.061 m). With `--limit takeover_ms=10` the run stopped at step 7 with the "Stopped at step 7" banner, Node A still flying the drone and the run record offered for download (`20261123T091003Z-gauntlet`; the dashboard showed the takeover at +77 ms). A repeat after PR #23 records the takeover too (`20261123T093239Z-gauntlet`: +62 ms). Screenshots: [`docs/screenshots/`](screenshots/).
 
 ## M3 · Dashboard (by Thu, Dec 10)
 
