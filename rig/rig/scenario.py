@@ -2,6 +2,11 @@
 
 All validation happens here, at load time, so a typo in a script fails before any fault is
 injected rather than halfway through a flight.
+
+``load`` keeps the scripts it has parsed and parses a file again only when it changes. The
+dashboard server loads every script each time a browser connects, on the event loop the plant
+runs on, and parsing them all took about 20 ms: a page reload stalled the drone's sensor loop
+for a whole cycle.
 """
 
 from __future__ import annotations
@@ -14,6 +19,9 @@ import yaml
 
 from rig.protocol import Role
 from rig.system import ALL_OPS, NODE_OPS
+
+# libyaml's loader when PyYAML was built with it (about five times faster), else pure Python.
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 NODE_SPECS = {"A", "B", "primary", "standby", "any", "rig"}
 ROLE_KEYS = {"primary", "standby"}
@@ -274,13 +282,25 @@ def parse_step(d: Any, where: str) -> Step:
     )
 
 
+# Parsed scripts by resolved path: ((mtime_ns, size), Script). Scripts are frozen and nothing
+# mutates them, so callers can share one.
+_loaded: dict[Path, tuple[tuple[int, int], Script]] = {}
+
+
 def load(path: str | Path) -> Script:
     path = Path(path)
     try:
-        doc = yaml.safe_load(path.read_text())
+        st = path.stat()
+        stamp = (st.st_mtime_ns, st.st_size)
+        hit = _loaded.get(path.resolve())
+        if hit and hit[0] == stamp and hit[1].path == path:
+            return hit[1]
+        doc = yaml.load(path.read_text(), Loader=_YAML_LOADER)
     except (OSError, yaml.YAMLError) as e:
         raise ScenarioError(f"{path}: {e}") from e
-    return parse(doc, str(path), path)
+    script = parse(doc, str(path), path)
+    _loaded[path.resolve()] = (stamp, script)
+    return script
 
 
 def parse(doc: Any, where: str = "script", path: Path | None = None) -> Script:

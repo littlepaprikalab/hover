@@ -195,7 +195,7 @@ All times are rig monotonic nanoseconds (`rx_ns`, `t_ns`); the browser shows the
 | `scripts` *(added in M3)* | once, on connect | what each script will do, in plain words, before it runs (below) |
 | `notice` *(added in M3)* | when a browser command cannot be done, or to confirm a reset | `level` (`error`, `info`), `text` |
 
-On connect the rig sends `scripts`, the last `run_update` and its `cycle_record`s, the last 200 events, the altitude history (`replace: true`) and a `snapshot`, so a browser that connects or reloads mid-run is complete.
+On connect the rig sends `scripts`, the last `run_update` and its `cycle_record`s, the last 200 events, the altitude history (`replace: true`) and a `snapshot`, so a browser that connects or reloads mid-run is complete. The server runs on the same event loop as the plant, so nothing it does for a browser may take a cycle: scripts are parsed once and again only when a file changes (parsing all three on every connect took about 20 ms, and ten browsers connecting at once stalled the plant for 250 ms), and a run record's zip is built in a worker thread.
 
 `snapshot` in full:
 

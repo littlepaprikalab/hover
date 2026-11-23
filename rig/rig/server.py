@@ -20,6 +20,7 @@ import re
 import urllib.parse
 import zipfile
 from collections import deque
+from collections.abc import Awaitable
 from dataclasses import replace
 from http import HTTPStatus
 from pathlib import Path
@@ -776,7 +777,9 @@ class DashboardServer:
 
     # ----- HTTP: static files and run records ---------------------------------------------
 
-    def _http(self, conn: ServerConnection, request: Request) -> Response | None:
+    def _http(
+        self, conn: ServerConnection, request: Request
+    ) -> Response | Awaitable[Response] | None:
         path = urllib.parse.unquote(request.path.split("?", 1)[0])
         if path == "/ws":
             origin = request.headers.get("Origin")
@@ -792,7 +795,8 @@ class DashboardServer:
                 return self._response(403, b"WebSocket from another origin refused\n")
             return None
         if path.startswith("/runs/") and path.endswith(".zip"):
-            return self._run_zip(path[len("/runs/") : -len(".zip")])
+            # Compressing a run record takes 10-15 ms: off the event loop the plant runs on.
+            return asyncio.to_thread(self._run_zip, path[len("/runs/") : -len(".zip")])
         return self._static(path)
 
     def origin_allowed(self, origin: str, host: str | None) -> bool:
