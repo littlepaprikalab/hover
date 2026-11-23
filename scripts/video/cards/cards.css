@@ -145,7 +145,7 @@ body.clear { background: transparent; }
 .ex-node[data-role="command"] .ex-role { background: var(--node); color: #FFFFFF; }
 .ex-node[data-role="handing"] .ex-role { background: #F3DCA2; }
 .ex-node[data-role="frozen"] .ex-role { background: var(--alert); color: var(--alert-ink); border-color: var(--alert); }
-.ex-node.frozen { background: #E4E1DA; --node: var(--alert); }
+.ex-node.frozen { background: #E4E1DA; }
 .ex-node.frozen .ex-procs { opacity: 0.35; }
 .ex-procs { margin-top: 14px; display: grid; gap: 4px; }
 .ex-proc { display: flex; align-items: center; gap: 12px; font: 600 27px var(--font-body); height: 38px; }
