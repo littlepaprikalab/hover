@@ -45,8 +45,8 @@ static inline int fo_output_enabled(int32_t v) { return ((uint32_t)v >> 31) != 0
 static inline uint32_t fo_output_epoch(int32_t v) { return (uint32_t)v & 0x7FFFFFFFu; }
 
 /* ----- messages (send/receive/reply), all served by iogw --------------- */
-/* User message types start well above the QNX system range.
- * TODO(verify-qnx): confirm _IO_MAX and pick the base from it. */
+/* User message types start well above the QNX system range, 0.._IO_MAX
+ * (0 to 511; QNX SDP 8.0, name_attach()). qnx/glue.c asserts this. */
 enum fo_msg_type {
     FO_MSG_GET_INPUT = 0x4000, /* control: latest application input */
     FO_MSG_PUT_OUTPUT,         /* control: this cycle's application output */
@@ -105,7 +105,7 @@ typedef struct {
     int kind;
     int code;      /* pulses */
     int32_t value; /* pulses */
-    int rcvid;     /* messages: pass to fo_loop_reply() */
+    int64_t rcvid; /* messages: pass to fo_loop_reply() (wide enough for QNX rcvid_t) */
     size_t len;    /* messages */
     uint8_t msg[FO_MSG_MAX];
 } fo_input_t;
@@ -120,7 +120,7 @@ int fo_loop_add_fd(fo_loop_t *loop, int fd, int code);
 int fo_loop_rearm(fo_loop_t *loop, int fd);
 /* Block until the next pulse or message. Returns 0, or -1 on error. */
 int fo_loop_wait(fo_loop_t *loop, fo_input_t *in);
-int fo_loop_reply(fo_loop_t *loop, int rcvid, const void *data, size_t len);
+int fo_loop_reply(fo_loop_t *loop, int64_t rcvid, const void *data, size_t len);
 
 /* A connection to another process's channel; NULL if it is not there yet. */
 fo_conn_t *fo_conn_open(char node, const char *name);

@@ -189,7 +189,7 @@ int fo_loop_wait(fo_loop_t *l, fo_input_t *in)
     }
 }
 
-int fo_loop_reply(fo_loop_t *l, int rcvid, const void *data, size_t len)
+int fo_loop_reply(fo_loop_t *l, int64_t rcvid, const void *data, size_t len)
 {
     uint8_t buf[sizeof(wire_hdr_t) + FO_MSG_MAX];
     wire_hdr_t h = {.kind = K_REPLY};

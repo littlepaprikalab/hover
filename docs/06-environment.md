@@ -106,6 +106,19 @@ Two options; pick the first that works and record it here.
 
 Node config file (`target/node-a.conf`, `target/node-b.conf`): `node_id`, `initial_primary`, own address, peer address, rig address, ports, and every timing parameter from docs/02.
 
+## First QNX build
+
+`make -C node` (after `source ~/qnx800/qnxsdp-env.sh`) builds every node process with `node/qnx/glue.c`. That file was written without a QNX toolchain: every call was checked against the QNX SDP 8.0 C Library Reference, and what could not be confirmed is marked `TODO(verify-qnx)`. Expect the first build to need small fixes. Then check each TODO on a running node:
+
+| TODO | How to check |
+|---|---|
+| Public channel ability (`name_attach`) | The processes start and `ls /dev/name/local` shows `hover-A-health` and the others |
+| `SIGEV_MAKE_UPDATEABLE` for `ionotify` on io-sock sockets | iogw receives sensor packets (the rig sees commands); try without the macro |
+| `struct _pulse` value member | `deadline_missed` events carry the right cycle (CHECKIN pulse values decode correctly) |
+| `_IO_CONNECT` from `name_open()` | `fo_conn_open()` succeeds; if it fails with ENOSYS, the reply branch is wrong |
+
+The Linux glue (`node/posix/glue.c`) implements the same interface and is what the end-to-end tests run, so it is the reference for expected behaviour.
+
 ## Linux local mode (no QNX)
 
 For logic and rig work where QNX is not available:
