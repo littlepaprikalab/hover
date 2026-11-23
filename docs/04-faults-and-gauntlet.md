@@ -94,7 +94,7 @@ Severity rises through the run; both handover directions are covered (A to B pla
 | 6 | Recover Node A | B primary | `resume_node` A | A STANDBY within 1 s; B clears `no_standby` |
 | 7 | Primary goes silent | B primary, A standby | `freeze_node` primary (B) | A counts 3 misses and takes over (`detected`); `takeover_ms` ≤ 100; epoch 3 |
 | 8 | Stale primary wakes up | A primary | `resume_node` B | B `stand_down` within 200 ms; A PRIMARY, B STANDBY within 500 ms; epoch still 3 |
-| 9 | Cut the link | A primary, B standby | `cut_link` | B raises `peer_link_lost` within 200 ms; no takeover for 2 s; epoch still 3; command gap ≤ 30 ms |
+| 9 | Cut the link | A primary, B standby | `cut_link` | B raises `peer_link_lost` within 200 ms; no takeover for 2 s; epoch still 3; command gap ≤ 40 ms (see "Limits used") |
 | 10 | Restore the link | A primary, B standby | `restore_link` | B clears `peer_link_lost`; final state A primary, B standby, epoch 3, all healthy |
 
 Write `rig/scenarios/gauntlet.yaml` from this table, and `rig/scenarios/suite.yaml` with one entry per catalogue scenario except `baseline_no_failover` (which gets its own `demo_baseline.yaml`).
@@ -105,13 +105,13 @@ The mockups (made before this spec) show nine steps. This spec has ten: step 8 (
 
 ## Limits used
 
-Measured in Linux local mode (Nov 22, 2026); re-measure on QEMU in M2 and record the values here.
+Measured in Linux local mode (Nov 22, 2026; the link-cut gap again on Nov 23); re-measure on QEMU in M2 and record the values here.
 
 | Limit | Value | Measured | Why |
 |---|---|---|---|
 | `takeover_ms` (detected) | 100 ms | 67–92 ms over 15 runs | 3 missed heartbeats at the standby's ticks, then its next control cycle |
 | `command_gap_ms` (planned, crash loop) | 160 ms | 66–120 ms over 12 runs | A sum of whole cycles: three crashes, each seen at a health tick (two restarts, then yield), then one cycle for redundancy to yield and one for the standby to take over. The first draft of this spec said 100 ms, which the design cannot meet reliably. Faster: health could reap a dead child the moment it exits instead of at its next tick |
-| `command_gap_ms` (link cut) | 30 ms | 20 ms | Commands keep flowing; only jitter |
+| `command_gap_ms` (link cut) | 40 ms (was 30) | 20.2–21.8 ms over 13 runs; 30.7 and 33.5 ms in two more (Nov 23) | Commands keep flowing; only jitter. The gap is whole 20 ms cycles plus jitter, so a single late command makes it up to 40 ms, and 30 ms left about 10 ms of headroom. Two of 15 local runs failed on one late arrival: 30.7 ms in a plain `make e2e`, and 33.5 ms with a browser redrawing on the same 4-core host (before the dashboard was throttled to 10 redraws a second); in the second, the rig's own plant loop also stalled for 42 ms. In local mode the rig and both nodes share the host and none is real-time scheduled, so host load shows up here whichever side is late. Two more runs after the change: 20.2 and 22.4 ms. At 40 ms one late command passes and a missed one sits right at the limit. Split brain is caught by the step's other checks (no takeover for 2 s, epoch unchanged), not by this one |
 
 ## Suite reset between scenarios
 
