@@ -14,6 +14,7 @@ import contextlib
 import email.utils
 import io
 import json
+import logging
 import mimetypes
 import re
 import urllib.parse
@@ -26,7 +27,7 @@ from typing import Any
 
 from websockets.asyncio.server import ServerConnection, broadcast, serve
 from websockets.datastructures import Headers
-from websockets.exceptions import ConnectionClosed
+from websockets.exceptions import ConnectionClosed, InvalidStatus
 from websockets.http11 import Request, Response
 
 from rig.explain import LADDER, script_info
@@ -50,6 +51,31 @@ FLAGS = {
 }
 TYPES = {".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}
 RUN_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
+log = logging.getLogger("rig.server")
+
+
+class _QuietReplies(logging.Filter):
+    """websockets logs every plain HTTP reply (each page, file or deliberate 403) as a failed
+    opening handshake, with a traceback. Those replies are the server's own; real handshake
+    errors still get through."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        exc = record.exc_info[1] if record.exc_info else None
+        return not (
+            record.getMessage() == "opening handshake failed" and isinstance(exc, InvalidStatus)
+        )
+
+
+ws_log = logging.getLogger("rig.server.ws")
+ws_log.addFilter(_QuietReplies())
+
+
+def normalize_origin(origin: str) -> str:
+    """ "https://Host:443/" -> "https://host:443": how a browser sends an Origin header."""
+    parts = urllib.parse.urlsplit(origin.strip())
+    return f"{parts.scheme.lower()}://{parts.netloc.lower()}"
+
+
 NEXT_THING = {"step_started", "reset_started", "run_paused"}  # where a step's story ends
 
 
@@ -248,6 +274,7 @@ class DashboardServer:
         limits: dict[str, float] | None = None,
         bind: str | None = None,
         port: int | None = None,
+        allow_origins: list[str] | None = None,
     ) -> None:
         self.system = system
         rig = system.rig
@@ -259,6 +286,9 @@ class DashboardServer:
         self.bind = bind if bind is not None else rig.http_bind
         self.port = port if port is not None else rig.http_port
         self.target_m = system.plant_config.target_altitude_m
+        # Pages from these origins may open the WebSocket even though the server was reached
+        # under another name: a reverse proxy such as Cloud Shell's Web Preview.
+        self.allow_origins = {normalize_origin(o) for o in allow_origins or []}
 
         self.history = History(int(rig.history_s * 1e9))
         self.nodes = {n: NodeTracker(n) for n in NODES}
@@ -291,6 +321,7 @@ class DashboardServer:
             self.port,
             process_request=self._http,
             max_size=64 * 1024,
+            logger=ws_log,
         )
         self.port = self._server.sockets[0].getsockname()[1]
         self._ticker = asyncio.create_task(self._tick_loop())
@@ -732,12 +763,27 @@ class DashboardServer:
         path = urllib.parse.unquote(request.path.split("?", 1)[0])
         if path == "/ws":
             origin = request.headers.get("Origin")
-            if origin and urllib.parse.urlsplit(origin).netloc != request.headers.get("Host"):
+            host = request.headers.get("Host")
+            if origin and not self.origin_allowed(origin, host):
+                log.warning(
+                    "refused a WebSocket from origin %s (the server was reached as %s); "
+                    "if that page is yours, restart with --allow-origin %s",
+                    origin,
+                    host,
+                    normalize_origin(origin),
+                )
                 return self._response(403, b"WebSocket from another origin refused\n")
             return None
         if path.startswith("/runs/") and path.endswith(".zip"):
             return self._run_zip(path[len("/runs/") : -len(".zip")])
         return self._static(path)
+
+    def origin_allowed(self, origin: str, host: str | None) -> bool:
+        """The page's own server, or an origin allowed by name. Anything else could be another
+        site in the same browser trying to inject faults."""
+        if urllib.parse.urlsplit(origin).netloc == host:
+            return True
+        return normalize_origin(origin) in self.allow_origins
 
     @staticmethod
     def _response(

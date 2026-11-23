@@ -179,7 +179,7 @@ The rig stamps every event and heartbeat with its own receive time (`rx_ns`, hos
 
 ## JSON: dashboard WebSocket (`/ws`)
 
-The rig serves the dashboard's static files and this WebSocket on one port (8080, `rig/rig/server.py`). It binds to `127.0.0.1` by default; reach it through an SSH tunnel, or start it with `--bind 0.0.0.0` on a trusted network (the dashboard can inject faults). A WebSocket whose `Origin` is not the page's own host is refused. `GET /runs/<run directory>.zip` downloads a run record.
+The rig serves the dashboard's static files and this WebSocket on one port (8080, `rig/rig/server.py`). It binds to `127.0.0.1` by default; reach it through an SSH tunnel, or start it with `--bind 0.0.0.0` on a trusted network (the dashboard can inject faults). A WebSocket whose `Origin` is not the page's own host is refused, and the rig logs one warning naming the origin. Behind a reverse proxy that reaches the server under another name, such as Cloud Shell's Web Preview, allow the page's origin by name: `--allow-origin https://8080-cs-….cloudshell.dev`. `GET /runs/<run directory>.zip` downloads a run record.
 
 All times are rig monotonic nanoseconds (`rx_ns`, `t_ns`); the browser shows them relative to each other, never as wall-clock times. Fields marked *(added in M3)* fill in what the first draft of this table left open; nothing in the first draft was renamed or removed.
 
