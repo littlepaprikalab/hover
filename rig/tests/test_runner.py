@@ -1,154 +1,21 @@
-"""The scenario runner against a fake system: no nodes, no sockets.
+"""The scenario runner against a fake system (tests/fakes.py): no nodes, no sockets.
 
-``FakeSystem`` plays two nodes in a few lines: it publishes heartbeats, plant samples and
-accepted commands every cycle, and reacts to a handful of faults the way the real nodes do
-(freeze the primary: the standby takes over one epoch up). That is enough to test the
-runner's lifecycle: reset, preconditions, injection, checks, settle, stop and continue.
+That is enough to test the runner's lifecycle: reset, preconditions, injection, checks,
+settle, pause, stop and continue.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
-import time
 from pathlib import Path
 from typing import Any
 
 import pytest
+from fakes import FakeSystem
 
-from rig.config import PlantConfig, RigConfig
-from rig.obs import CommandObs, EventObs, HeartbeatObs, Hub, PlantObs
-from rig.protocol import CommandResultCode, Health, Heartbeat, HeartbeatFlag, Role, Sender
 from rig.runner import Runner
 from rig.scenario import parse
-from rig.view import View
-
-SENDER = {"A": Sender.NODE_A, "B": Sender.NODE_B}
-
-
-class FakePlant:
-    def __init__(self) -> None:
-        self.held = False
-
-    def hold(self) -> None:
-        self.held = True
-
-    def release(self) -> None:
-        self.held = False
-
-
-class FakeSystem:
-    def __init__(self, fail_ops: dict[str, str] | None = None) -> None:
-        self.rig = RigConfig(poll_ms=2, reset_timeout_s=2.0)
-        self.plant_config = PlantConfig()
-        self.clock = time.monotonic_ns
-        self.hub = Hub()
-        self.view = View(self.rig, self.plant_config)
-        self.hub.subscribe(self.view.on_obs)
-        self.plant = FakePlant()
-        self.fail_ops = fail_ops or {}
-        self.injected: list[tuple[str, str | None]] = []
-        self.nodes = {
-            "A": {"role": Role.PRIMARY, "epoch": 1, "alive": True},
-            "B": {"role": Role.STANDBY, "epoch": 0, "alive": True},
-        }
-        self.epoch = 1
-        self._task: asyncio.Task[None] | None = None
-
-    def start(self) -> None:
-        self._task = asyncio.get_running_loop().create_task(self._loop())
-
-    def close(self) -> None:
-        if self._task:
-            self._task.cancel()
-
-    def event(self, node: str, type_: str, **fields: Any) -> None:
-        self.hub.publish(
-            EventObs(self.clock(), node, type_, {"node": node, "type": type_, **fields})
-        )
-
-    def primary(self) -> str | None:
-        """The live primary with the highest epoch (a frozen one still thinks it is primary)."""
-        live = [n for n, s in self.nodes.items() if s["role"] == Role.PRIMARY and s["alive"]]
-        return max(live, key=lambda n: self.nodes[n]["epoch"], default=None)
-
-    async def _loop(self) -> None:
-        seq = 0
-        while True:
-            now = self.clock()
-            for n, s in self.nodes.items():
-                if s["alive"] and s["role"] != Role.BOOT:
-                    other = "B" if n == "A" else "A"
-                    flags = HeartbeatFlag.NONE
-                    if s["role"] == Role.PRIMARY and not self.nodes[other]["alive"]:
-                        flags |= HeartbeatFlag.NO_STANDBY
-                    hb = Heartbeat(
-                        SENDER[n], seq, s["epoch"], now, s["role"], Health.OK, flags, seq, 0, 0
-                    )
-                    self.hub.publish(HeartbeatObs(now, n, hb))
-            p = self.primary()
-            if not self.plant.held:
-                if p:
-                    self.hub.publish(
-                        CommandObs(
-                            now,
-                            p,
-                            seq,
-                            self.nodes[p]["epoch"],
-                            CommandResultCode.ACCEPTED,
-                            p,
-                            self.epoch,
-                        )
-                    )
-                self.hub.publish(
-                    PlantObs(now, seq, 10.0, 0.0, 14.7, p or "rig", self.epoch, 5, False, True)
-                )
-            seq += 1
-            await asyncio.sleep(0.02)
-
-    async def _later(self, ms: float, fn: Any) -> None:
-        await asyncio.sleep(ms / 1000)
-        fn()
-
-    def _soon(self, ms: float, fn: Any) -> None:
-        asyncio.get_running_loop().create_task(self._later(ms, fn))
-
-    async def inject(self, op: str, node: str | None = None, **args: Any) -> str | None:
-        self.injected.append((op, node))
-        if op in self.fail_ops:
-            return self.fail_ops[op]
-        if op == "soft_reset":
-            s = self.nodes[node]
-            s.update(role=Role.BOOT, alive=True, epoch=0)
-            self._soon(2, lambda: self.event(node, "boot"))
-
-            def booted() -> None:
-                self.epoch = 1
-                s.update(
-                    role=Role.PRIMARY if node == "A" else Role.STANDBY,
-                    epoch=1 if node == "A" else 0,
-                )
-
-            self._soon(30, booted)
-        elif op == "freeze_node":
-            was_primary = self.nodes[node]["role"] == Role.PRIMARY
-            self.nodes[node]["alive"] = False
-            other = "B" if node == "A" else "A"
-            if was_primary:
-
-                def take() -> None:
-                    self.epoch += 1
-                    self.nodes[other].update(role=Role.PRIMARY, epoch=self.epoch)
-                    self.event(other, "takeover", kind="detected", epoch=self.epoch)
-                    self.event(other, "role_change", to="PRIMARY")
-
-                self._soon(60, take)
-        elif op == "resume_node":
-            self.nodes[node]["alive"] = True
-        elif op == "delay_cycle":
-            self._soon(20, lambda: self.event(node, "deadline_missed"))
-        return None
-
 
 SCRIPT = {
     "name": "mini",
@@ -301,3 +168,56 @@ def test_forcing_a_failure_with_a_tight_limit(limit: int, state: str) -> None:
     script["steps"][0]["expect"][1] = {"metric": "takeover_ms"}
     results, _ = run(script)
     assert results["state"] == state
+
+
+def test_pause_holds_before_the_next_step_and_resume_carries_on() -> None:
+    async def go() -> tuple[dict, list[bool]]:
+        system = FakeSystem()
+        system.start()
+        paused_seen: list[bool] = []
+
+        def on_update(results: dict) -> None:
+            paused_seen.append(results["paused"])
+
+        try:
+            runner = Runner(system, parse(SCRIPT), "fake", None, on_update)  # type: ignore[arg-type]
+            runner.pause()
+            task = asyncio.create_task(runner.run())
+            while not runner.results["paused"]:
+                await asyncio.sleep(0.01)
+            # Paused before step 1: nothing injected yet, however long we wait.
+            await asyncio.sleep(0.2)
+            assert ops(system, "delay_cycle") == 0
+            runner.resume()
+            return await task, paused_seen
+        finally:
+            system.close()
+
+    results, paused_seen = asyncio.run(go())
+    assert results["state"] == "passed" and results["paused"] is False
+    assert True in paused_seen
+
+
+def test_stop_cancels_the_run_and_marks_it_stopped(tmp_path: Path) -> None:
+    async def go() -> tuple[dict, FakeSystem]:
+        system = FakeSystem()
+        system.start()
+        try:
+            runner = Runner(system, parse(SCRIPT), "fake", tmp_path)  # type: ignore[arg-type]
+            task = asyncio.create_task(runner.run())
+            while ops(system, "delay_cycle") == 0:
+                await asyncio.sleep(0.01)
+            runner.stop()
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            return runner.results, system
+        finally:
+            system.close()
+
+    results, system = asyncio.run(go())
+    assert results["state"] == "stopped"
+    step = results["scenarios"][0]["steps"][0]
+    assert step["state"] == "failed" and step["message"] == "stopped by request"
+    assert ops(system, "freeze_node") == 0
+    assert json.loads((tmp_path / "results.json").read_text())["state"] == "stopped"

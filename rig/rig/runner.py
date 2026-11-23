@@ -40,6 +40,8 @@ class Runner:
         self.view = system.view
         self.on_update = on_update
         self.stop_requested = False
+        self.pause_requested = False
+        self._resume = asyncio.Event()
         self.results: dict[str, Any] = {
             "script": script.name,
             "mode": script.mode,
@@ -47,6 +49,7 @@ class Runner:
             "target": target,
             "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "state": "pending",
+            "paused": False,
             "limits": vars(script.limits),
             "scenarios": [
                 {
@@ -79,6 +82,33 @@ class Runner:
     def _update(self) -> None:
         if self.on_update:
             self.on_update(self.results)
+
+    # ----- control from outside (the dashboard) -------------------------------------------
+
+    def pause(self) -> None:
+        """Hold before the next step starts; the flight carries on meanwhile."""
+        self.pause_requested = True
+        self._resume.clear()
+
+    def resume(self) -> None:
+        self.pause_requested = False
+        self._resume.set()
+
+    def stop(self) -> None:
+        """Start no further step. The caller cancels the run task to stop the current one."""
+        self.stop_requested = True
+        self._resume.set()
+
+    async def _pause_point(self) -> None:
+        if not self.pause_requested or self.stop_requested:
+            return
+        self.results["paused"] = True
+        self.system.hub.rig_event(self.now(), "run_paused")
+        self._update()
+        await self._resume.wait()
+        self.results["paused"] = False
+        self.system.hub.rig_event(self.now(), "run_resumed")
+        self._update()
 
     def _sleep(self) -> Any:
         return asyncio.sleep(self.system.rig.poll_ms / 1000)
@@ -322,6 +352,7 @@ class Runner:
                 self._update()
                 return False
         for step, sr in zip(sc.steps, scr["steps"], strict=True):
+            await self._pause_point()
             if self.stop_requested:
                 scr["state"], scr["message"] = "failed", "stopped by request"
                 return False
@@ -356,7 +387,17 @@ class Runner:
                     self.results["message"] = f"final reset failed: {err}"
             ok = ok and all(sc["state"] == "passed" for sc in self.results["scenarios"])
             self.results["state"] = "passed" if ok else "failed"
+            if self.stop_requested:
+                self.results["state"] = "stopped"
             hub.rig_event(self.now(), "run_finished", state=self.results["state"])
+        except asyncio.CancelledError:
+            for sc in self.results["scenarios"]:
+                for st in [sc, *sc["steps"]]:
+                    if st["state"] == "running":
+                        st["state"], st["message"] = "failed", "stopped by request"
+            self.results["state"] = "stopped"
+            hub.rig_event(self.now(), "run_finished", state="stopped")
+            raise
         finally:
             if self.results["state"] == "running":
                 self.results["state"] = "failed"

@@ -71,6 +71,19 @@ class RigConfig:
     reset_timeout_s: float = 10.0
     # Local mode only: heartbeat relay addresses (docs/06), one per destination node.
     relay_addrs: tuple[tuple[str, str], ...] = ()
+    # Dashboard server (docs/05). Loopback by default: reach it through an SSH tunnel, or pass
+    # --bind 0.0.0.0. The dashboard can inject faults, so do not expose it to the internet.
+    http_bind: str = "127.0.0.1"
+    http_port: int = 8080
+    # How often the server sends snapshot and altitude messages (docs/03: 10 times a second).
+    snapshot_ms: int = 100
+    # How much the server remembers, to build cycle records and sentences when a step ends.
+    history_s: float = 40.0
+    # A step's sentence and cycle record are written at least this long after its t0, so a
+    # step that failed early (a tight limit) still shows the handover that came after.
+    story_after_ms: int = 1000
+    # Events sent to a browser that connects mid-run, so its event log is not empty.
+    replay_events: int = 200
 
     @classmethod
     def local(cls) -> RigConfig:
