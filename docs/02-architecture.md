@@ -120,9 +120,10 @@ The primary raises `no_standby` when the peer's heartbeat has been missing for `
 
 ## Plant and arbiter (in the rig)
 
-- **Dynamics:** one vertical axis. Mass 1.5 kg, gravity 9.81 m/s², linear drag 0.5 N·s/m, thrust 0–30 N. Integrate at 1 ms. Small random gusts (configurable, default ±0.3 N) and sensor noise (±5 mm) so the trace is not perfectly flat. Ground at 0 m: if altitude reaches 0 with downward speed, mark `crashed` and stop.
+- **Dynamics:** one vertical axis. Mass 1.5 kg, gravity 9.81 m/s², linear drag 0.5 N·s/m, thrust 0–30 N. Integrate at 1 ms. Small random gusts (configurable, default ±0.3 N, a new value every 200 ms) and sensor noise (±5 mm, ±5 mm/s) so the trace is not perfectly flat. Randomness is seeded, so a run can be repeated exactly. Ground at 0 m: if altitude reaches 0 with downward speed, mark `crashed` and stop.
+- **Start:** after a reset the drone holds position at 10.0 m until the first command is accepted, like a vehicle held on a stand, so the nodes' boot time does not cost altitude.
 - **Sensor:** every 20 ms, send altitude, vertical speed and plant status to both nodes.
-- **Command hold and failsafe:** an accepted command is applied for at most `plant_hold_ms` after it arrives. After that thrust drops to 0 (motors idle) until a new command is accepted. This makes command gaps physically visible.
+- **Command hold and failsafe:** an accepted command is applied for at most `plant_hold_ms` after it arrives. After that thrust drops to 0 (motors idle) until a new command is accepted. This makes command gaps physically visible: with no failover the drone hits the ground about 1.6 s after its last command; a 66 ms gap costs under a centimetre. An accepted command whose application payload is malformed is counted and not applied (a bug in the node, not a fault to simulate).
 - **Epoch arbiter:** the plant keeps `(current_epoch, owner)`. A command is **accepted** if its epoch is greater than `current_epoch` (the sender becomes owner) or equal to it and the sender is the owner. Otherwise it is **rejected** and the sender is told the current epoch and owner.
 - **Witness data:** every sensor packet carries `current_epoch`, `owner` and `last_accept_age_ms`.
 
