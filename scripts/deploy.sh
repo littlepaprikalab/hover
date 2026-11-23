@@ -5,8 +5,8 @@
 #   scripts/deploy.sh [--no-start] [--stop] [a] [b]     default: both nodes
 #
 # Copies node/build/qnx/bin/* and target/node-<x>.conf (as node.conf) to /data/fo/ over scp,
-# stops any running node processes, then starts `/data/fo/health /data/fo/node.conf` in the
-# background; health spawns the rest. Its stderr goes to /data/fo/node.log on the node.
+# stops any running node processes, then starts `/data/fo/health /data/fo/node.conf` detached
+# with `on -d`; health spawns the rest. Its stderr goes to /data/fo/node.log on the node.
 # --stop only stops the node software; --no-start copies without starting.
 # Build first: source ~/qnx800/qnxsdp-env.sh && make -C node
 set -euo pipefail
@@ -34,19 +34,27 @@ if [ $copy = 1 ]; then
 fi
 
 for n in "${nodes[@]}"; do
-    # health first, so it does not restart the others while they are being stopped. slay
-    # exits non-zero when nothing matched; a fresh node has nothing running.
-    "${SSH[@]}" "node-$n" "for p in $PROCS; do slay -f -Q \$p 2>/dev/null; done; true"
+    # SIGKILL, health first, so it does not restart the others while they are being stopped
+    # and nothing can ignore it. slay exits non-zero when nothing matched.
+    "${SSH[@]}" "node-$n" "for i in 1 2 3 4 5 6 7 8 9 10; do
+            for p in $PROCS; do slay -9 -f -Q \$p 2>/dev/null; done
+            pidin -f an | grep -q 'data/fo/' || exit 0
+            sleep 0.2
+        done; echo 'node software still running' >&2; exit 1"
     if [ $copy = 1 ]; then
-        "${SSH[@]}" "node-$n" "mkdir -p $DEST"
+        # Remove first: a running binary cannot be overwritten in place.
+        "${SSH[@]}" "node-$n" "mkdir -p $DEST && cd $DEST && rm -f $PROCS"
         scp -q -o BatchMode=yes "$BIN"/* "node-$n:$DEST/"
         scp -q -o BatchMode=yes "$ROOT/target/node-$n.conf" "node-$n:$DEST/node.conf"
         echo "node $n: copied $(cd "$BIN" && echo *) and node.conf to $DEST"
     fi
     if [ $start = 1 ]; then
-        "${SSH[@]}" "node-$n" "cd $DEST && nohup ./health $DEST/node.conf >/dev/null 2>>$DEST/node.log </dev/null &"
-        sleep 0.5
-        "${SSH[@]}" "node-$n" "pidin -f an | grep -E '/data/fo/' || true"
+        # `on -d` (QNX: spawn detached) returns at once and outlives the ssh session. Do not
+        # write `cd ... && nohup ... &`: the `&` backgrounds the whole list in a subshell that
+        # keeps the ssh session's output open, and ssh never returns (docs/06).
+        "${SSH[@]}" "node-$n" "cd $DEST; on -d ./health $DEST/node.conf >/dev/null 2>>$DEST/node.log </dev/null"
+        sleep 1
+        "${SSH[@]}" "node-$n" "pidin -f an | grep -E 'data/fo/' || true"
         echo "node $n: started"
     elif [ $copy = 0 ]; then
         echo "node $n: stopped"

@@ -146,12 +146,12 @@ The rig calls `sudo -n scripts/fo-link.sh cut` and `sudo -n scripts/fo-link.sh r
 
 Two options; pick the first that works and record it here.
 
-1. **Copy over the network** (chosen): `scripts/deploy.sh` copies `node/build/qnx/bin/*` and the node's config (as `node.conf`) to `/data/fo/` on each node with `scp`, stops any running node processes with `slay`, then starts `/data/fo/health /data/fo/node.conf` over `ssh` with `nohup` (health takes the config path as its only argument; its stderr goes to `/data/fo/node.log`). The image has `sshd`; log in as `root` with the key from `--ssh-ident` (see "QEMU and the two nodes"). `/data` is a persistent qnx6 partition (63 MB), so the software stays on the node across reboots.
+1. **Copy over the network** (chosen): `scripts/deploy.sh` copies `node/build/qnx/bin/*` and the node's config (as `node.conf`) to `/data/fo/` on each node with `scp`, stops any running node processes with `slay -9`, then starts `/data/fo/health /data/fo/node.conf` over `ssh` with `on -d` (health takes the config path as its only argument; its stderr goes to `/data/fo/node.log`). Verified Nov 23; see "First QNX build" for why `on -d`. The image has `sshd`; log in as `root` with the key from `--ssh-ident` (see "QEMU and the two nodes"). `/data` is a persistent qnx6 partition (63 MB), so the software stays on the node across reboots.
 2. **Bake into the image**: stage binaries and a startup script in a directory and pass it to mkqnximage through `--repos` so the node starts the software at boot (verify the mechanism for adding a startup command).
 
 Node config file (`target/node-a.conf`, `target/node-b.conf`): `node_id`, `initial_primary`, own address, peer address, rig address, ports, and every timing parameter from docs/02.
 
-**`/tmp` on the image is on disk:** it is a symlink to `/data/var/tmp` on the qnx6 data partition, so it is not RAM-backed and survives a reboot. The RAM-backed filesystem is `/dev/shmem`. Where the crash-loop flags (`state_dir`) go is settled in "First QNX build".
+**`/tmp` on the image is on disk:** it is a symlink to `/data/var/tmp` on the qnx6 data partition, so it is not RAM-backed and survives a reboot. The RAM-backed filesystem is `/dev/shmem`. The node configs therefore put the crash-loop flags (`state_dir`) in `/dev/shmem` ("First QNX build").
 
 ## M0 record
 
@@ -159,7 +159,7 @@ Node config file (`target/node-a.conf`, `target/node-b.conf`): `node_id`, `initi
 
 ## First QNX build
 
-`make -C node` (after `source ~/qnx800/qnxsdp-env.sh`) builds every node process with `node/qnx/glue.c`. That file was written without a QNX toolchain: every call was checked against the QNX SDP 8.0 C Library Reference, and what could not be confirmed is marked `TODO(verify-qnx)`. Expect the first build to need small fixes. Then check each TODO on a running node:
+`make -C node` (after `source ~/qnx800/qnxsdp-env.sh`) builds every node process with `node/qnx/glue.c`. That file was written without a QNX toolchain: every call was checked against the QNX SDP 8.0 C Library Reference, and what could not be confirmed was marked `TODO(verify-qnx)`. Each TODO was then checked on a running node:
 
 | TODO | How to check |
 |---|---|
@@ -167,6 +167,24 @@ Node config file (`target/node-a.conf`, `target/node-b.conf`): `node_id`, `initi
 | `SIGEV_MAKE_UPDATEABLE` for `ionotify` on io-sock sockets | iogw receives sensor packets (the rig sees commands); try without the macro |
 | `struct _pulse` value member | `deadline_missed` events carry the right cycle (CHECKIN pulse values decode correctly) |
 | `_IO_CONNECT` from `name_open()` | `fo_conn_open()` succeeds; if it fails with ENOSYS, the reply branch is wrong |
+
+**Results (Nov 23, 2026, SDP 8.0.0, both QEMU nodes):**
+
+The first build failed on one line, a `_Static_assert` comparing `enum fo_msg_type` with `enum _msg_bases` (`-Werror=enum-compare`); both are now cast to `int`. After that, `make -C node` and `make -C node HOST=linux` build with no warnings, and the suite passed on the first run.
+
+| TODO | Result | Change |
+|---|---|---|
+| Public channel ability | **Resolved.** Every process attaches; `/dev/name/local` lists `hover-A-control`, `-faultd`, `-health`, `-iogw`, `-redundancy`. `sys/procmgr.h` lists `PROCMGR_AID_PUBLIC_CHANNEL` as allowed to root and non-root by default; the processes run as root | Comment only |
+| `SIGEV_MAKE_UPDATEABLE` | **Resolved: not needed.** A diagnostic build logged the value of each socket pulse: io-sock delivers the registered value (the fd) unchanged with the macro and without it, and the full suite passes without it. The QNX 8.0 `ionotify()` page requires `MsgRegisterEvent()` but does not mention updateable events; `sigevent` says the flag only lets a server change `sigev_value`, which the glue does not use (it tells sockets apart by pulse code) | Macro removed |
+| `struct _pulse` value | **Resolved.** `sys/neutrino.h` declares `union sigval value`. On the node, a `deadline_missed` event reported cycle 114, 2291 ms (114.5 cycles) after control started, with `late_ms` 16 for a 30 ms delay against the 15 ms deadline, so both halves of the CHECKIN value decode correctly | Comment only |
+| `_IO_CONNECT` from `name_open()` | **Resolved: not sent.** The diagnostic build logged every system message a channel received and every `name_open()` result. Over two full suites, including reopens after every restart, every `name_open()` succeeded and no channel received any system message. The special case that answered `_IO_CONNECT` with `EOK` is removed; all system messages are refused with `ENOSYS`, as in the QNX 8.0 `name_attach()` example | Branch removed |
+
+Also found on the node:
+
+- **Starting the software over ssh:** `cd /data/fo && nohup ./health … &` makes ssh hang: the `&` backgrounds the whole `&&` list in a subshell that keeps the session's output open. `deploy.sh` runs `cd /data/fo; on -d ./health /data/fo/node.conf` instead (QNX's `on -d` spawns the command detached). `pidin` then lists health as `./health` and its children as `data/fo/<name>`.
+- **Stopping it:** `slay` sends `SIGTERM` by default; `deploy.sh` uses `slay -9`, health first so it cannot restart the others, and removes the old binaries before copying (a running binary cannot be overwritten).
+- **Crash-loop flags:** `/tmp` is on disk on this image, so a flag left there would survive a reboot. `target/node-a.conf` and `node-b.conf` set `state_dir = /dev/shmem` (RAM-backed; create, test and unlink work there). The crash-loop scenario passes with it.
+- **Not done yet:** the process priorities proposed in docs/02 (health above control, `SCHED_FIFO`). Every node process runs at the default priority 10 (`pidin`, column `10r`). Neither glue sets them so far.
 
 The Linux glue (`node/posix/glue.c`) implements the same interface and is what the end-to-end tests run, so it is the reference for expected behaviour.
 
