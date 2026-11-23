@@ -285,12 +285,57 @@ class Edit:
             if b.clip
         ]
 
+    def karaoke(self) -> tuple[Path, int, int]:
+        """The subtitles as one transparent video: each word's PNG for as long as it is said."""
+        info = json.loads((self.out / "captions" / "captions.json").read_text())["karaoke"]
+        blank = (self.out / info["blank"]).as_posix()
+        lines, t = [], 0.0
+
+        def show(path: str, d: float) -> None:
+            lines.extend([f"file '{path}'", f"duration {max(0.001, d):.4f}"])
+
+        for f in sorted(info["frames"], key=lambda f: f["start"]):
+            if f["start"] > t + 0.001:
+                show(blank, f["start"] - t)
+            start = max(t, f["start"])
+            show((self.out / f["file"]).as_posix(), f["end"] - start)
+            t = max(t, f["end"])
+        show(blank, self.plan.total - t + 1.0)
+        lines.append(f"file '{blank}'")
+        lst = self.out / "parts" / "karaoke.txt"
+        lst.write_text("\n".join(lines) + "\n")
+        mov = self.out / "parts" / "karaoke.mov"
+        run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(lst),
+                "-vf",
+                f"fps={P.FPS},format=argb",
+                "-t",
+                f"{self.plan.total:.3f}",
+                "-c:v",
+                "qtrle",
+                str(mov),
+            ]
+        )
+        return mov, info["x"], info["y"]
+
     def finish(self, raw: Path) -> Path:
         overlays = self.overlays()
         clips = self.audio_inputs()
+        kmov, kx, ky = self.karaoke()
         cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(raw)]
         for png, *_ in overlays:
             cmd += ["-loop", "1", "-framerate", str(P.FPS), "-i", str(self.out / png)]
+        cmd += ["-i", str(kmov)]
         for mp3, _ in clips:
             cmd += ["-i", str(mp3)]
         graph, last = [], "[0:v]"
@@ -305,7 +350,11 @@ class Edit:
                 f"{last}[o{i}]overlay=x={x}:y={y}:enable='between(t,{a:.3f},{b:.3f})':eof_action=pass[v{i}]"
             )
             last = f"[v{i}]"
-        n0 = 1 + len(overlays)
+        k = 1 + len(overlays)  # the karaoke subtitles, over everything else
+        graph.append(f"[{k}:v]format=rgba[kar]")
+        graph.append(f"{last}[kar]overlay=x={kx}:y={ky}:eof_action=pass[vk]")
+        last = "[vk]"
+        n0 = k + 1
         for j, (_, at) in enumerate(clips):
             ms = int(round(at * 1000))
             graph.append(f"[{n0 + j}:a]aresample=48000,adelay={ms}|{ms}[a{j}]")
@@ -349,23 +398,10 @@ class Edit:
     # ----- closed captions -----------------------------------------------------------------
 
     def srt(self) -> Path:
-        cues = []
-        for b in self.plan.beats:
-            if not b.clip:
-                continue
-            words = self.plan.clips[b.clip]["words"]
-            chunk: list[dict] = []
-            for k, w in enumerate(words):
-                chunk.append(w)
-                text = " ".join(x["w"] for x in chunk)
-                ends = w["w"][-1] in ".?!…:" or (w["w"][-1] in ",;" and len(text) > 28)
-                if ends or len(text) > 64 or k == len(words) - 1:
-                    a = b.start + b.lead + chunk[0]["start"]
-                    z = b.start + b.lead + chunk[-1]["end"] + 0.25
-                    cues.append([a, z, caption_text(text)])
-                    chunk = []
-        for c, nxt in zip(cues, cues[1:], strict=False):
-            c[1] = min(c[1], nxt[0] - 0.05)
+        cues = [
+            (ph["start"], ph["end"], " ".join(w["text"] for w in ph["words"]))
+            for ph in P.phrases(self.plan)
+        ]
         path = self.out / "hover-demo.srt"
         path.write_text(
             "".join(
@@ -373,13 +409,6 @@ class Edit:
             )
         )
         return path
-
-
-def caption_text(text: str) -> str:
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from narration import caption_form  # noqa: E402
-
-    return caption_form(text).replace("QNX eight", "QNX 8")
 
 
 def ts(t: float) -> str:

@@ -230,12 +230,30 @@
     return {};
   }
 
+  function karaoke() {
+    document.body.classList.add("clear");
+    const line = h("div", { class: "kara" });
+    line.hidden = true;
+    root.append(h("div", { class: "kara-wrap" }, line));
+    // words: the phrase; now: the word being said (-1: none, the line is hidden).
+    window.setKaraoke = (words, now) => {
+      line.hidden = now < 0;
+      line.replaceChildren(
+        ...words.flatMap((w, i) => [
+          h("span", { class: `w ${i < now ? "said" : i === now ? "said now" : ""}`, text: w }),
+          ...(i < words.length - 1 ? [" "] : []),
+        ]),
+      );
+    };
+    return {};
+  }
+
   function blank() {
     document.body.classList.add("clear");
     return {};
   }
 
-  const kinds = { title, closing, terminal, code, results, caption, badge, blank };
+  const kinds = { title, closing, terminal, code, results, caption, badge, karaoke, blank };
   const view = kinds[C.kind](C.data || {});
   window.cardReady = document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => r(true))));
   window.startCard = () => {

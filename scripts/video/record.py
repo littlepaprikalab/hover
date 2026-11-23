@@ -59,7 +59,7 @@ QNX_APIS = [
     "POSIX_SPAWN_SETSCHEDULER",
 ]
 PROCS = "health|control|redundancy|iogw|faultd"
-CAPTION_ZONE = 220  # px at the bottom of the frame that a caption may cover
+CAPTION_ZONE = 240  # px at the bottom of the frame that the label and subtitles may cover
 SPEEDS = (2, 3, 4, 5, 6, 8, 10, 12, 16)  # speed badges; assemble.py rounds up to one of these
 
 
@@ -307,6 +307,13 @@ class Recorder:
     # ----- baseline: no failover, the drone falls ------------------------------------------
 
     async def baseline(self) -> None:
+        for take in range(1, self.args.takes + 1):
+            if await self.baseline_take():
+                return
+            log(f"baseline take {take}: the drone did not crash; trying again")
+        raise RuntimeError(f"no baseline demo with a crash in {self.args.takes} takes")
+
+    async def baseline_take(self) -> bool:
         await self.until_ready()
         page = await self.page("console")
         d = self.take_dir("baseline")
@@ -366,9 +373,8 @@ class Recorder:
             d, cast, t0, marks, {"beat": "baseline", "state": (self.rig.run or {}).get("state")}
         )
         await page.context.close()
-        if "freeze_primary" not in marks:
-            raise RuntimeError("the baseline demo never froze the primary; see the rig's log")
         await self.until_ready(180)  # the demo resets both nodes after itself
+        return "freeze_primary" in marks and "crash" in marks and self.facts["ground_s"] is not None
 
     # ----- gauntlet ------------------------------------------------------------------------
 
@@ -767,13 +773,50 @@ class Recorder:
                 {"kind": "blank", "preview": True, "data": {}}, "#preview", d / "preview.png"
             ),
         }
+        karaoke = await self.karaoke(d)
         (d / "captions.json").write_text(
             json.dumps(
-                {"captions": index, "speed": badges, "preview": label}, indent=1, ensure_ascii=False
+                {"captions": index, "speed": badges, "preview": label, "karaoke": karaoke},
+                indent=1,
+                ensure_ascii=False,
             )
             + "\n"
         )
-        log(f"captions: {len(index)}")
+        log(f"captions: {len(index)}, karaoke frames: {len(karaoke['frames'])}")
+
+    async def karaoke(self, d: Path) -> dict:
+        """The subtitles, one PNG per spoken word: the phrase, with the word being said lit."""
+        kd = d / "karaoke"
+        kd.mkdir(exist_ok=True)
+        for f in kd.glob("*.png"):
+            f.unlink()
+        ctx = await self.browser.new_context(
+            viewport={"width": P.WIDTH, "height": P.HEIGHT}, device_scale_factor=1
+        )
+        card = {"skin": self.args.skin, "kind": "karaoke", "data": {}}
+        await ctx.add_init_script(f"window.CARD = {json.dumps(card)};")
+        page = await ctx.new_page()
+        await page.goto((P.CARDS / "index.html").as_uri())
+        await page.evaluate("window.cardReady")
+        band = page.locator(".kara-wrap")
+        phrases = P.phrases(self.plan)
+        frames = []
+        for n, f in enumerate(P.karaoke_frames(self.plan), 1):
+            words = [w["text"] for w in phrases[f["phrase"]]["words"]]
+            await page.evaluate("([w, k]) => window.setKaraoke(w, k)", [words, f["word"]])
+            name = f"karaoke/{n:04d}.png"
+            await band.screenshot(path=str(d / name), omit_background=True)
+            frames.append({"start": f["start"], "end": f["end"], "file": f"captions/{name}"})
+        await page.evaluate("window.setKaraoke([], -1)")
+        await band.screenshot(path=str(kd / "blank.png"), omit_background=True)
+        box = await band.bounding_box()
+        await ctx.close()
+        return {
+            "x": round(box["x"]),
+            "y": round(box["y"]),
+            "blank": "captions/karaoke/blank.png",
+            "frames": frames,
+        }
 
 
 async def main(args: argparse.Namespace) -> None:

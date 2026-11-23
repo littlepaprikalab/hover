@@ -7,6 +7,7 @@ inside a beat are seconds from the beat's start.
 
 from __future__ import annotations
 
+import itertools
 import json
 import re
 from dataclasses import dataclass
@@ -275,3 +276,96 @@ def captions(p: Plan, facts: dict) -> list[tuple[str, float, float, str]]:
             "Native QNX message passing and pulses",
         ),
     ]
+
+
+# ----- subtitles: the narration in phrases, word by word -----------------------------------
+
+PHRASE_MAX = 60  # characters: one line at the subtitle size
+SOFT_BREAKS = {"and", "but", "so", "or", "in", "without", "when", "that"}  # fine to start a line
+
+
+def written(spoken: list[str]) -> list[str]:
+    """Words as subtitles show them: the narration spells "Q-N-X eight" for the voice."""
+    out = []
+    for i, w in enumerate(spoken):
+        t = w.replace("Q-N-X", "QNX")
+        if bare(w) == "eight" and i > 0 and "Q-N-X" in spoken[i - 1]:
+            t = w.replace("eight", "8")
+        out.append(t)
+    return out
+
+
+def _lines(sentence: list[dict]) -> list[list[dict]]:
+    """A sentence as one line if it fits, else as few lines as fit, broken where the lines
+    come out even, preferring breaks after a comma or colon."""
+    texts = [w["text"] for w in sentence]
+    n = len(texts)
+
+    def length(i: int, j: int) -> int:
+        return len(" ".join(texts[i:j]))
+
+    def brk(c: int) -> int:  # the cost of breaking before word c
+        if texts[c - 1][-1] in ",;:":
+            return 0
+        return 250 if bare(texts[c]).lower() in SOFT_BREAKS else 1000
+
+    best: tuple[float, list[int]] | None = None
+    for k in range(1, 4):
+        for cuts in itertools.combinations(range(1, n), k - 1):
+            edges = [0, *cuts, n]
+            lens = [length(a, b) for a, b in zip(edges, edges[1:], strict=False)]
+            if max(lens) > PHRASE_MAX:
+                continue
+            mean = sum(lens) / k
+            cost = sum((x - mean) ** 2 for x in lens) + sum(brk(c) for c in cuts) + 150 * (k - 1)
+            if best is None or cost < best[0]:
+                best = (cost, edges)
+    edges = best[1] if best else [0, n]
+    return [sentence[a:b] for a, b in zip(edges, edges[1:], strict=False)]
+
+
+def phrases(p: Plan) -> list[dict]:
+    """The narration in subtitle-sized phrases, in video time, for the karaoke subtitles and
+    the SRT: {start, end, words: [{text, start, end}]}. Each sentence is one line if it fits,
+    else split evenly (see _lines), so no line is a stray word."""
+    out: list[dict] = []
+    for b in p.beats:
+        if not b.clip:
+            continue
+        words = p.clips[b.clip]["words"]
+        t0 = b.start + b.lead
+        timed = [
+            {"text": t, "start": round(t0 + w["start"], 3), "end": round(t0 + w["end"], 3)}
+            for w, t in zip(words, written([w["w"] for w in words]), strict=True)
+        ]
+        sentence: list[dict] = []
+        for w in timed:
+            sentence.append(w)
+            if w["text"][-1] in ".?!…" or w is timed[-1]:
+                out.extend({"words": ln} for ln in _lines(sentence))
+                sentence = []
+    for i, ph in enumerate(out):
+        ph["start"] = ph["words"][0]["start"]
+        end = ph["words"][-1]["end"] + 0.3
+        if i + 1 < len(out):
+            end = min(end, out[i + 1]["words"][0]["start"])
+        ph["end"] = round(end, 3)
+    return out
+
+
+def karaoke_frames(p: Plan) -> list[dict]:
+    """One subtitle state per spoken word: the phrase, which word is being said, and when."""
+    frames = []
+    for i, ph in enumerate(phrases(p)):
+        ws = ph["words"]
+        for k, w in enumerate(ws):
+            until = ws[k + 1]["start"] if k + 1 < len(ws) else ph["end"]
+            frames.append(
+                {
+                    "phrase": i,
+                    "word": k,
+                    "start": w["start"],
+                    "end": round(max(until, w["start"] + 0.05), 3),
+                }
+            )
+    return frames
