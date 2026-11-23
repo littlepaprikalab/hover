@@ -93,7 +93,14 @@ void fo_red_on_command_result(fo_red_t *r, uint8_t result, uint32_t current_epoc
     }
 }
 
-/* The plant reports that no command has been accepted recently. */
+/*
+ * The plant reports that no command has been accepted recently.
+ *
+ * Only the age the plant reports counts. Time since its last packet is not
+ * added: a plant that goes silent (or a rig that stalls) says nothing about
+ * the primary, and counting that silence as command age made a standby take
+ * over from a primary that was still commanding while the link was cut.
+ */
 static int witness_quiet(const fo_red_t *r, uint64_t now_ns)
 {
     uint64_t plant_fresh_ns = fo_ms_to_ns(r->t.takeover_misses * r->t.cycle_ms);
@@ -102,8 +109,7 @@ static int witness_quiet(const fo_red_t *r, uint64_t now_ns)
         return 0; /* cannot see the plant: no evidence either way */
     if (r->plant_age_ms == FO_NO_ACCEPT_YET)
         return 0; /* never commanded: no primary has failed, the initial one may still be booting */
-    uint64_t age_ms = (uint64_t)r->plant_age_ms + fo_since(now_ns, r->plant_rx_ns) / FO_NS_PER_MS;
-    return age_ms > r->t.witness_quiet_ms;
+    return r->plant_age_ms > r->t.witness_quiet_ms;
 }
 
 void fo_red_tick(fo_red_t *r, uint64_t now_ns, fo_events_t *ev, fo_red_out_t *out)

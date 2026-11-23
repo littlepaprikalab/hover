@@ -156,6 +156,26 @@ static void test_detected_takeover_when_peer_and_plant_go_quiet(void)
     CHECK_EQ_LL(misses, 3);
 }
 
+/*
+ * Found in Linux local mode (Nov 23): the rig stalled for about 50 ms during a
+ * link cut, so no sensor packet arrived. The witness used to add the time since
+ * the last packet to the age that packet reported (14 ms + 40 ms > 40 ms) and
+ * B took over from a primary that was still commanding. Silence from the plant
+ * says nothing about the primary: only the age the plant reports counts.
+ */
+static void test_silent_plant_on_a_cut_link_is_not_a_quiet_primary(void)
+{
+    fo_red_t r = standby_b();
+    cycles(&r, 5, (cycle_in_t){FO_HEALTH_OK, NONE, 0, A, 1, 14}); /* link cut */
+    CHECK(out.flags & FO_HB_PEER_LINK_LOST);
+    cycles(&r, 2, (cycle_in_t){FO_HEALTH_OK, NONE, 0, NONE, 0, 0}); /* plant silent 40 ms */
+    CHECK_EQ_LL(out.role, FO_ROLE_STANDBY);
+    CHECK_EQ_LL(fo_events_find(&ev, FO_EV_TAKEOVER), -1);
+    cycle(&r, (cycle_in_t){FO_HEALTH_OK, NONE, 0, A, 1, 14}); /* plant back: A still commanding */
+    CHECK_EQ_LL(out.role, FO_ROLE_STANDBY);
+    CHECK_EQ_LL(fo_events_find(&ev, FO_EV_TAKEOVER), -1);
+}
+
 static void test_cut_link_does_not_cause_a_takeover(void)
 {
     fo_red_t r = standby_b();
@@ -306,6 +326,7 @@ int main(void)
     test_other_boots_go_to_standby();
     test_standby_never_takes_an_uncommanded_plant();
     test_detected_takeover_when_peer_and_plant_go_quiet();
+    test_silent_plant_on_a_cut_link_is_not_a_quiet_primary();
     test_cut_link_does_not_cause_a_takeover();
     test_planned_takeover_is_immediate();
     test_unhealthy_standby_does_not_take_over();

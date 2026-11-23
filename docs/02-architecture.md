@@ -127,6 +127,8 @@ Health level: **DEGRADED** while any process is starting or restarting (includin
 
 Without it, cutting the link between the nodes causes ping-pong: B stops hearing A, promotes to epoch 2, the plant rejects A, A stands down, A now hears nothing from B either, promotes to epoch 3, and so on. With the witness, B sees through the plant that commands are still being accepted, so it stays standby and reports `peer_link_lost`. The plant stands in for the actuator-side feedback a real vehicle would provide.
 
+The witness is the age **the plant reports** in its latest sensor packet, nothing more. The standby does not add the time since that packet arrived: if the plant goes silent (in testing, the rig stalls), that silence says nothing about whether the primary is commanding. If no sensor packet has arrived for `takeover_misses` cycles, the witness gives no evidence either way, and condition 2 does not hold. A real quiet primary is still caught on time: the plant's own reported age passes `witness_quiet_ms` within one or two sensor packets, before the standby has counted `takeover_misses` missed heartbeats. (Found Nov 23 in Linux local mode: the rig stalled for about 50 ms during a link cut, and the standby, then adding the silence to the last reported age of 14 ms, took over from a primary that was still commanding.)
+
 ### Primary warnings
 
 The primary raises `no_standby` when the peer's heartbeat has been missing for `takeover_misses` cycles or the peer reports HALTED, and clears it when a STANDBY heartbeat returns.
