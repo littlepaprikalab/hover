@@ -1,0 +1,19 @@
+# Golden packets for the hover wire protocol (docs/03-interfaces.md).
+# Generated once from the byte layout with Python's struct module, independently
+# of node/common/protocol.c and rig/rig/protocol.py. Both test suites encode the
+# values below and must produce exactly these bytes, and must decode these bytes
+# back to the same values. Format: <name> <hex>. Do not regenerate to make a test pass.
+#
+# heartbeat:      sender A, seq 7, epoch 3, t 0x0102030405060708; role PRIMARY, health OK,
+#                 flags OUTPUT_ENABLED, cycle 1234, missed 5, restarts 2,
+#                 echo_t 0x1111111111111111, echo_rx 0x2222222222222222
+# sensor:         sender rig, seq 42, epoch 3, t 1000; plant_cycle 99, owner A, not crashed,
+#                 last_accept_age 17 ms, app = altitude_mm 10000, vspeed_mm_s -25 (8 bytes)
+# command:        sender B, seq 8, epoch 4, t 2000; cycle 500, for_plant_cycle 98,
+#                 app = thrust_mN 14715 (4 bytes)
+# command_result: sender rig, seq 9, epoch 4, t 3000; rejected stale epoch, owner B,
+#                 current_epoch 4, cmd_seq 77
+heartbeat 464f0101010000000700000003000000080706050403020102000400d2040000050000000200000011111111111111112222222222222222
+sensor 464f0102000000002a00000003000000e80300000000000063000000010008001100000010270000e7ffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+command 464f0103020000000800000004000000d007000000000000f401000062000000040000007b390000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+command_result 464f0104000000000900000004000000b80b00000000000001020000040000004d000000
