@@ -2,9 +2,10 @@
 # Cut or restore the link between the two QEMU nodes on the host bridge (docs/06,
 # "Cutting the link"). Node-to-host traffic (plant, rig) is not touched.
 #
-#   sudo -n scripts/fo-link.sh cut|restore
+#   sudo -n /usr/local/sbin/fo-link cut|restore
 #
-# Run as root through a sudoers rule that allows only this script. Verified on qnx-dev in M0
+# Installed root-owned as /usr/local/sbin/fo-link by scripts/install_fo_link.sh, which adds a
+# sudoers rule allowing only that copy. Verified on qnx-dev in M0
 # (docs/06): node-to-node traffic stops, node-to-host traffic continues.
 set -eu
 A=10.10.0.11

@@ -11,6 +11,7 @@
 # Build first: source ~/qnx800/qnxsdp-env.sh && make -C node
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+NODES_DIR=${NODES_DIR:-$HOME/nodes}
 BIN=$ROOT/node/build/qnx/bin
 DEST=/data/fo
 PROCS="health control redundancy iogw faultd"
@@ -33,6 +34,10 @@ if [ $copy = 1 ]; then
     done
 fi
 
+opt() {  # opt <node> <OPTION>: a value from that node's mkqnximage options
+    sed -n "s/^OPT_$2='\(.*\)'/\1/p" "$NODES_DIR/$1/local/options"
+}
+
 for n in "${nodes[@]}"; do
     # SIGKILL, health first, so it does not restart the others while they are being stopped
     # and nothing can ignore it. slay exits non-zero when nothing matched.
@@ -49,6 +54,11 @@ for n in "${nodes[@]}"; do
         echo "node $n: copied $(cd "$BIN" && echo *) and node.conf to $DEST"
     fi
     if [ $start = 1 ]; then
+        # A permanent ARP entry for the peer, so heartbeats reach it as soon as it resumes
+        # from a freeze (docs/06, "Freezing a node"). Lost when the node reboots; set again
+        # on every start.
+        peer=b; [ "$n" = b ] && peer=a
+        "${SSH[@]}" "node-$n" "arp -S $(opt $peer IP) $(opt $peer MACADDR) >/dev/null"
         # `on -d` (QNX: spawn detached) returns at once and outlives the ssh session. Do not
         # write `cd ... && nohup ... &`: the `&` backgrounds the whole list in a subshell that
         # keeps the ssh session's output open, and ssh never returns (docs/06).

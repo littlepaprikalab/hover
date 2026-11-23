@@ -157,6 +157,9 @@ def test_a_failed_reset_fails_the_scenario() -> None:
     sc = results["scenarios"][0]
     assert sc["state"] == "failed" and sc["message"].startswith("reset failed: soft_reset")
     assert ops(system, "delay_cycle") == 0
+    # The reset had cut the link; it must not leave it cut.
+    assert ops(system, "cut_link") == 1 and ops(system, "restore_link") == 1
+    assert system.injected.index(("restore_link", None)) > system.injected.index(("cut_link", None))
 
 
 @pytest.mark.parametrize("limit, state", [(200, "passed"), (10, "failed")])

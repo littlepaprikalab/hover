@@ -9,6 +9,7 @@ Host scripts for the Google Cloud VM `qnx-dev` (docs/06-environment.md).
 | `stop_nodes.sh [a] [b]` | stop them |
 | `deploy.sh [--no-start] [--stop] [a] [b]` | copy `node/build/qnx/bin/*` and the node config to `/data/fo/` and (re)start `health` |
 | `fo-link.sh cut\|restore` | (root) cut or restore the link between the nodes with an nftables bridge rule |
+| `install_fo_link.sh [user]` | (root) install `fo-link.sh` as root-owned `/usr/local/sbin/fo-link` and a sudoers rule allowing only it; rerun after changing `fo-link.sh` |
 | `check_env.sh` | M0 acceptance: PASS or FAIL for every environment item (docs/07) |
 | `envcheck/udpcheck.c` | hello-world and UDP tool for `check_env.sh` (the QNX image has no `nc`) |
 

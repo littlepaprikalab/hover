@@ -125,6 +125,13 @@ QNX 8.0 uses the `io-sock` network stack; standard BSD sockets work.
 
 `freeze_node` sends `SIGSTOP` to that node's QEMU process; `resume_node` sends `SIGCONT`. The start script writes each QEMU PID to `~/nodes/<a|b>/qemu.pid` (with `-daemonize`, that is the PID of the running QEMU). Verified Nov 23: a stopped node stops answering ping, and answers again right after `SIGCONT`. After a resume, the guest's monotonic clock will likely jump forward by the frozen time; this is realistic for a stale primary and the logic must handle it (it should simply see the higher epoch and stand down).
 
+**Permanent ARP entries (added Nov 23).** A frozen node does not answer ARP, while the plant keeps sending to it every 20 ms and its peer keeps sending heartbeats. The sender's ARP entry for it goes stale and then fails. After the resume, packets to the node wait for the next ARP retry. Measured on the host after a 45 s freeze, the entry went INCOMPLETE → FAILED → REACHABLE, and the first datagram reached the node 640 ms after `SIGCONT`. A 60 s freeze made a `soft_reset` arrive 520 ms late, past the rig's 500 ms reply timeout. Shorter freezes hit the same thing whenever the entry happens to be re-probing. On the nodes (io-sock, FreeBSD-style), 5 failed tries hold the entry down for 20 s. This is a property of the test network, not of the failover logic, and a fixed control network would use static entries anyway. So:
+
+- `scripts/start_nodes.sh` adds permanent entries for both nodes on `fobr0` (`sudo scripts/net_setup.sh neigh 10.10.0.11=<mac> 10.10.0.12=<mac>`, i.e. `ip neigh replace … nud permanent`), with the MACs from `~/nodes/<x>/local/options`.
+- `scripts/deploy.sh` sets a permanent entry for the peer on each node before starting health (`arp -S <peer ip> <peer mac>`). It is lost when the node reboots, and set again on every deploy.
+
+With them, the same 45 s freeze test delivers the first datagram 20 ms after `SIGCONT`.
+
 ### Cutting the link (verified Nov 23)
 
 With both nodes on `fobr0`, drop traffic between them on the host with an nftables bridge-family rule, both directions:
@@ -140,7 +147,15 @@ sudo nft delete table bridge fo
 
 The first draft named the chain `fwd`, which nftables 1.0.9 rejects (`syntax error, unexpected fwd`: it is a keyword); the chain is now `link`. Verified: with the rule in place, node-to-node ping and UDP stop in both directions while node-to-host and host-to-node UDP continue; after restore, node-to-node UDP flows again. The rig needs permission to run these: use a small root-owned helper script allowed through `sudoers` for exactly these commands, not a general sudo grant.
 
-The rig calls `sudo -n scripts/fo-link.sh cut` and `sudo -n scripts/fo-link.sh restore` (`rig/rig/hosts.py`, `QemuHost`). Install it root-owned and allow only it, for example in `/etc/sudoers.d/fo-link`: `<user> ALL=(root) NOPASSWD: /home/<user>/hover/scripts/fo-link.sh`. **Not installed yet (M0):** a NOPASSWD rule for a script inside the user's own checkout lets anyone who can edit that file run anything as root, so the rule should name a root-owned copy outside the repo instead (to be agreed with the owner in M2). On `qnx-dev` the owner's account already has passwordless sudo (group `google-sudoers`), which is why `check_env.sh` can run the cut today.
+The rig cuts and restores the link with `sudo -n /usr/local/sbin/fo-link cut|restore` (`rig/rig/hosts.py`, `QemuHost`). That is a root-owned copy of `scripts/fo-link.sh`, and a sudoers rule allows exactly that path, installed with:
+
+```
+sudo scripts/install_fo_link.sh          # copies to /usr/local/sbin/fo-link (root:root 0755)
+                                         # and writes /etc/sudoers.d/fo-link (0440, checked by visudo):
+                                         # <user> ALL=(root) NOPASSWD: /usr/local/sbin/fo-link
+```
+
+The rule names the copy, not `scripts/fo-link.sh` in the checkout: anything that can edit the checkout (or a `git pull`) could otherwise run as root. Rerun the installer after changing `fo-link.sh`; `check_env.sh` reports a stale copy. If the copy is not installed, `QemuHost` falls back to `scripts/fo-link.sh`, which then needs wider sudo rights. Installed on `qnx-dev` on Nov 23 with the owner's agreement.
 
 ## Getting the node software onto the nodes
 
