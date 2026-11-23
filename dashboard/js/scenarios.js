@@ -2,7 +2,7 @@
 // One continuous flight on the left (timeline, totals, handover close-up); the steps and
 // their live checks on the right. Every number shown is one the rig measured.
 
-import { gridPanel, nodeView, runName, sentenceEl, statusLine } from "./console.js";
+import { gridPanel, nodeView, runName, sentenceEl, statusChips, statusLine } from "./console.js";
 import { box, h, list, s, setAttr, setBox, setClass, setText } from "./dom.js";
 import { clock, dur, measured, metres } from "./format.js";
 import { busy, faultTime, runStatus, send, store } from "./store.js";
@@ -445,19 +445,24 @@ function runPanel() {
   const stop = h("button", { type: "button", class: "btn", onclick: () => send({ type: "stop_and_reset" }) });
   const record = h("a", { class: "btn", download: "", text: "Download run record" });
   const fine = h("p", { class: "fineprint" });
+  const chips = statusChips();
+  // The status and the buttons come first, so they are on screen without scrolling past the
+  // ten steps; the note on what a failure does stays with them.
   const el = h(
     "section",
     { class: "card panel col-side" },
     h("div", { class: "panel-head stacked" }, title, note),
+    chips.el,
+    h("div", { class: "actions" }, go, pause, stop, record),
+    fine,
     h("div", { class: "stack" }, progress, summary),
     stopped,
     stepsOl,
-    h("div", { class: "actions" }, go, pause, stop, record),
-    fine,
   );
   return {
     el,
     update(st, run, mode, scriptInfo) {
+      chips.update(st);
       const sc = scriptInfo?.scenarios || [];
       const isG = mode === "gauntlet";
       setText(title, isG ? "Gauntlet" : "Test suite");

@@ -45,6 +45,54 @@ export function runName(run) {
   return run.script === "gauntlet" ? "Gauntlet" : run.script === "suite" ? "Test suite" : run.script;
 }
 
+/**
+ * Whether a run can start, in words (with a glyph, so colour is not the only signal).
+ * Read from the connection and the rig's run status; the dashboard decides nothing else.
+ */
+export function readiness(st) {
+  if (st.conn !== "open") {
+    return { text: st.conn === "lost" ? "Not connected: lost the rig" : "Not connected yet", tone: "alert", mark: "!" };
+  }
+  const r = st.snap?.run || {};
+  const done = (r.steps_passed || 0) + (r.steps_failed || 0);
+  if (r.status === "resetting") return { text: "Resetting both nodes", tone: "busy", mark: "…" };
+  if (r.status === "running") {
+    const where = r.step_index ? `step ${r.step_index} of ${r.steps_total}` : done ? "between steps" : "resetting both nodes";
+    return { text: `Running · ${where}`, tone: "busy", mark: "▶" };
+  }
+  if (r.status === "paused") return { text: `Paused after step ${done} of ${r.steps_total}`, tone: "busy", mark: "❚❚" };
+  const silent = ["A", "B"].filter((n) => !st.snap?.nodes?.[n]?.alive);
+  if (silent.length) {
+    const frozen = silent.every((n) => st.snap?.nodes?.[n]?.frozen);
+    const nodes = `Node ${silent.join(" and Node ")}`;
+    return frozen
+      ? { text: `Ready · ${nodes} frozen; a run's reset resumes ${silent.length > 1 ? "them" : "it"}`, tone: "ok", mark: "✓" }
+      : { text: `Not ready · ${nodes} silent`, tone: "alert", mark: "!" };
+  }
+  return { text: "Ready to run", tone: "ok", mark: "✓" };
+}
+
+/** The readiness chip, and a second chip while the rig runs with overridden limits. */
+export function statusChips() {
+  const mark = h("span", { class: "status-mark", "aria-hidden": "true" });
+  const text = h("span");
+  const chip = h("span", { class: "status-chip" }, mark, text);
+  const limits = h("span", { class: "status-chip override" });
+  const el = h("div", { class: "ready-row", role: "status", "aria-live": "polite" }, chip, limits);
+  return {
+    el,
+    update(st) {
+      const r = readiness(st);
+      setText(mark, r.mark);
+      setText(text, r.text);
+      setClass(chip, "status-chip", { [r.tone]: true });
+      const over = Object.entries(st.scripts?.limit_overrides || {});
+      setText(limits, over.length ? `Limits overridden: ${over.map(([k, v]) => `${k} = ${v}`).join(", ")}` : "");
+      setAttr(limits, "hidden", over.length ? null : true);
+    },
+  };
+}
+
 export function lastTest(snapRun) {
   const r = snapRun || {};
   switch (r.status) {
@@ -548,10 +596,12 @@ function injectPanel() {
   );
   const reset = h("button", { type: "button", class: "btn", onclick: () => send({ type: "stop_and_reset" }) });
   const record = h("a", { class: "btn", download: "" , text: "Download run record" });
+  const chips = statusChips();
   const el = h(
     "section",
     { class: "card panel col-side", "aria-label": "Inject a fault" },
     h("div", { class: "panel-head stacked" }, h("h2", { class: "panel-title", text: "Inject a fault" }), h("span", { class: "panel-note", text: "Pick one to see what should happen before you run it" })),
+    chips.el,
     picker,
     h("div", { class: "stack" }, h("h3", { class: "sub-title", text: "Recovery ladder" }), ladder, ladderNote),
     h("div", { class: "stack" }, h("h3", { class: "sub-title", text: "What this does" }), does),
@@ -561,6 +611,7 @@ function injectPanel() {
   return {
     el,
     update(st) {
+      chips.update(st);
       const cat = catalogue();
       if (!cat.length) {
         setText(does, st.scripts ? "No scenarios could be loaded." : "Waiting for the rig…");
