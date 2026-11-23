@@ -133,8 +133,49 @@ def _event_phrase(spec: EventSpec, names: Names) -> str:
     return f"{text} within {_dur(spec.within_ms)}"
 
 
+SHORT_EVENTS = {
+    "deadline_missed": "missed deadline",
+    "process_restart": "restart",
+    "process_started": "back",
+    "yield_requested": "gave up",
+    "takeover": "takeover",
+    "stand_down": "stood down",
+    "plant_crashed": "crashed",
+}
+SHORT_METRICS = {
+    "takeover_ms": "takeover",
+    "command_gap_ms": "gap",
+    "restart_ms": "restart",
+    "altitude_dev_m": "dip",
+}
+
+
+def short(spec: CheckSpec) -> str:
+    """A word or two for a compact result chip ("takeover 85 ms")."""
+    if isinstance(spec, EventSpec):
+        on = spec.where.get("on")
+        if spec.type == "no_standby":
+            return "warned" if on else "standby back"
+        if spec.type == "peer_link_lost":
+            return "link lost" if on else "link back"
+        return SHORT_EVENTS.get(spec.type, spec.type.replace("_", " "))
+    if isinstance(spec, MetricSpec):
+        return SHORT_METRICS[spec.metric]
+    if isinstance(spec, RoleSpec):
+        return "roles"
+    if isinstance(spec, FinalStateSpec):
+        return "final state"
+    if isinstance(spec, EpochSpec):
+        return "epoch"
+    return "quiet"
+
+
 def phrase(spec: CheckSpec, names: Names, limits: Any) -> dict[str, str]:
     """A check in plain words, and how to show its measured value (``unit``)."""
+    return {**_phrase(spec, names, limits), "short": short(spec)}
+
+
+def _phrase(spec: CheckSpec, names: Names, limits: Any) -> dict[str, str]:
     if isinstance(spec, EventSpec):
         return {"text": _event_phrase(spec, names), "unit": "at_ms"}
     if isinstance(spec, NoEventSpec):

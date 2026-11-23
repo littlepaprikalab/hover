@@ -26,6 +26,8 @@ def test_gauntlet_steps_name_their_targets_and_outcomes() -> None:
     assert texts[0] == "Node A counts 3 missed heartbeats and takes over within 500 ms"
     assert texts[1] == "New primary's first command within 100 ms"
     assert [e["unit"] for e in s7["expect"]] == ["at_ms", "ms", "at_ms", "epoch"]
+    assert [e["short"] for e in s7["expect"]] == ["takeover", "takeover", "roles", "epoch"]
+    assert [e["short"] for e in steps[4]["expect"]] == ["warned", "quiet", "dip"]
 
 
 def test_suite_scenarios_carry_their_ladder_level() -> None:

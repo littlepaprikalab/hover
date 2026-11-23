@@ -55,6 +55,10 @@ export function measured(check, unit) {
       return { text: unit === "m" ? metres(m) : unit === "at_ms" ? `+${Math.round(m)} ms` : ms(m), tone: "alert" };
     }
     if (unit === "epoch" && m !== null && m !== undefined) return { text: `epoch ${m}`, tone: "alert" };
+    // Failed on time, before anything could be measured: say it was over the limit.
+    if ((unit === "ms" || unit === "at_ms") && check.limit !== null && check.limit !== undefined) {
+      return { text: `> ${Math.round(check.limit)} ms`, tone: "alert" };
+    }
     return { text: "failed", tone: "alert" };
   }
   const m = check.measured;
