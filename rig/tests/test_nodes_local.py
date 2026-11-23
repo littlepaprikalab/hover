@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from pathlib import Path
 
 import pytest
 
-from rig.hosts import build_local_nodes
+from rig.hosts import ROOT, LocalNodes, build_local_nodes
 from rig.runner import Runner
 from rig.scenario import parse
 from rig.system import local_system
@@ -106,3 +107,21 @@ def test_failover_end_to_end(built: None, tmp_path: Path) -> None:
     takeover = next(c for c in steps[0]["checks"] if c["text"].startswith("takeover_ms"))
     assert takeover["measured"] > 40  # three missed heartbeats cannot be faster
     assert (tmp_path / "summary.md").read_text().startswith("# smoke: PASSED (4/4")
+
+
+def test_health_clears_a_crash_loop_flag_left_behind(built: None, tmp_path: Path) -> None:
+    """A crash-loop flag outlives process restarts, not the node software: health removes it when
+    it starts, so a flag left by an interrupted run cannot keep a process down for good."""
+    conf = (ROOT / "target" / "node-a.local.conf").read_text()
+    (tmp_path / "node-a.local.conf").write_text(conf + f"state_dir = {tmp_path}\n")
+    flag = tmp_path / "hover-A-crashloop-redundancy"
+    flag.touch()
+    nodes = LocalNodes(conf_dir=tmp_path)
+    nodes.start("A")
+    try:
+        deadline = time.monotonic() + 3
+        while flag.exists() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert not flag.exists()
+    finally:
+        nodes.stop_all()

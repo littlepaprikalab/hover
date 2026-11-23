@@ -126,9 +126,9 @@ Over the 35 detected takeovers in the QNX records so far, the first "quiet" repo
 The gauntlet runs the same reset once before step 1 (`reset_first`, default true).
 
 1. `cut_link`, so neither node hears the other's old processes while they restart; `resume_node` both nodes.
-2. Wait until both nodes send heartbeats (a node that was just started needs a moment).
+2. Wait until both nodes send heartbeats (a node that was just started needs a moment), for up to `reset_silent_wait_s` (2 s). A node still silent then is reset all the same: one whose redundancy process was given up (a crash loop of redundancy) sends no heartbeats, and only the reset brings it back.
 3. Reset the plant (altitude 10.0 m, speed 0, epoch 0, no owner) and **hold** it: no sensor packets, commands ignored.
-4. `soft_reset` both nodes, wait for the `boot` event from each, then release the plant. Node A's boot listen ends after that, so it finds the plant unowned at epoch 0 and becomes primary at epoch 1; B becomes standby.
+4. `soft_reset` both nodes, sending it again to a node whose faultd does not reply in time, until `reset_timeout_s`: the reply, not a heartbeat, shows the node can take the reset. A second copy is harmless, because faultd applies the reset before it replies, so every copy lands while the plant is held. Wait for the `boot` event from each, then release the plant. Node A's boot listen ends after that, so it finds the plant unowned at epoch 0 and becomes primary at epoch 1; B becomes standby.
 5. Wait until heartbeats **sent after the reboot** show A PRIMARY and B STANDBY, both healthy, and a plant report **received after the reset began** shows the drone flying under A. (Heartbeats from the old processes stay fresh for up to `hb_fresh_ms`, and the held plant sends no reports, so its last one still shows the old A flying; counting either would end the reset before the new processes are up.)
 6. `restore_link`; wait until A no longer reports `no_standby` and B no longer reports `peer_link_lost`.
 7. Settle (`settle_s`), then start the scenario.

@@ -124,10 +124,12 @@ int main(int argc, char **argv)
     for (;;) {
         if (fo_loop_wait(loop, &in) != 0 || in.kind != FO_IN_PULSE || in.code != FO_CODE_SOCKET)
             continue;
-        char req[512], ip[64], id[64] = "", op[32] = "", process[32] = "", ms[16] = "0";
+        char req[512], ip[64];
         uint16_t port;
         ssize_t n;
         while ((n = fo_udp_recv(udp, req, sizeof req - 1, ip, sizeof ip, &port)) > 0) {
+            /* Per request: a field one request leaves out must not come from the one before. */
+            char id[64] = "", op[32] = "", process[32] = "", ms[16] = "0";
             req[n] = 0;
             json_field(req, "id", id, sizeof id);
             json_field(req, "op", op, sizeof op);

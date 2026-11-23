@@ -136,6 +136,15 @@ int main(int argc, char **argv)
     if (!loop || fo_loop_add_timer(loop, cfg.timing.cycle_ms, FO_CODE_TICK) != 0)
         return 1;
 
+    /* A crash-loop flag outlives restarts by design (docs/03), but not the node software: one
+     * left behind by an interrupted run would kill that process at every start, and a node
+     * without redundancy sends no heartbeats, so nothing could reset it. */
+    for (int p = 0; p < FO_PROC_COUNT; p++) {
+        char flag[320];
+        fo_crashloop_path(&cfg, proc_bin[p], flag, sizeof flag);
+        unlink(flag);
+    }
+
     fo_health_init(&h, &cfg.timing, fo_now_ns());
     for (int p = 0; p < FO_PROC_COUNT; p++)
         pid_of[p] = spawn(proc_bin[p], 0);

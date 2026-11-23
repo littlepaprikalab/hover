@@ -9,12 +9,14 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fakes import FakeSystem
 
+from rig.protocol import Role
 from rig.runner import Runner
 from rig.scenario import parse
 
@@ -153,8 +155,29 @@ def test_a_fault_the_node_rejects_fails_the_step() -> None:
     assert step["message"] == "inject delay_cycle: control unreachable"
 
 
+def test_reset_resets_a_silent_node_and_resends_while_faultd_does_not_answer() -> None:
+    """A node whose redundancy was given up after a crash loop sends no heartbeats, so the
+    reset cannot wait for them; and a faultd that does not answer gets the reset again."""
+
+    async def go() -> tuple[dict, FakeSystem]:
+        system = FakeSystem(no_reply={"A": 2})
+        system.nodes["A"].update(role=Role.BOOT)  # alive, but no redundancy: no heartbeats
+        system.rig = replace(system.rig, reset_silent_wait_s=0.2)
+        system.start()
+        try:
+            results = await Runner(system, parse(SCRIPT), "fake").run()  # type: ignore[arg-type]
+            return results, system
+        finally:
+            system.close()
+
+    results, system = asyncio.run(go())
+    assert results["state"] == "passed", results["scenarios"][0]["message"]
+    assert system.injected.count(("soft_reset", "A")) == 3
+    assert system.injected.count(("soft_reset", "B")) == 1
+
+
 def test_a_failed_reset_fails_the_scenario() -> None:
-    results, system = run(SCRIPT, fail_ops={"soft_reset": "no reply from faultd"})
+    results, system = run(SCRIPT, fail_ops={"soft_reset": "health unreachable"})
     sc = results["scenarios"][0]
     assert sc["state"] == "failed" and sc["message"].startswith("reset failed: soft_reset")
     assert ops(system, "delay_cycle") == 0

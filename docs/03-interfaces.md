@@ -135,7 +135,7 @@ Request:
 
 Reply (to the sender's address): `{"id": "f-0007", "ok": true, "error": null}`.
 
-The crash-loop flag must survive the process restart, so faultd keeps it in a file in the node's `state_dir` that `control` checks at startup: `/dev/shmem` (RAM-backed) on the QEMU nodes, `/tmp` by default and in Linux local mode.
+The crash-loop flag must survive the process restart, so faultd keeps it in a file in the node's `state_dir` that `control` checks at startup: `/dev/shmem` (RAM-backed) on the QEMU nodes, `/tmp` by default and in Linux local mode. Health removes the flags when the node software starts, so a fault does not outlive the run that injected it.
 
 Faults the rig applies on the host, not through faultd:
 
@@ -162,9 +162,9 @@ One object per datagram:
 | `role_change` | `from`, `to`, `epoch`, `reason` |
 | `health_change` | `from`, `to` |
 | `deadline_missed` | `process`, `cycle`, `late_ms` |
-| `process_restart` | `process`, `attempt`, `reason` (`hang`, `exit`) |
+| `process_restart` | `process`, `attempt`, `reason` (`hang`, `exit`, or `budget`: a restarted process did not check in within `restart_budget_ms`) |
 | `process_started` | `process`, `ms_to_checkin` |
-| `yield_requested` | `reason` |
+| `yield_requested` | `process` (the one given up), `reason` (`restarts_exhausted`) |
 | `takeover` | `epoch`, `kind` (`detected`, `planned`), `peer_misses` |
 | `stand_down` | `epoch_seen`, `reason` (`plant_reject`, `peer_higher_epoch`) |
 | `peer_miss` | `count` (1, 2, 3 ...) |
