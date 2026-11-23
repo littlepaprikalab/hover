@@ -18,18 +18,22 @@ ifeq ($(HOST),qnx)
   # io-sock applications link the shared libsocket (QNX SDP 8.0 migration guide).
   LDLIBS   := -l socket
   DEPFLAGS :=
+  # _POSIX_C_SOURCE alone hides QNX extensions; _QNX_SOURCE adds them back
+  # (QNX SDP 8.0 Programmer's Guide, "Conforming to standards").
+  HOSTDEFS := -D_QNX_SOURCE
 else ifeq ($(HOST),linux)
   CC       := cc
   ARCH     :=
   GLUE     := posix
   LDLIBS   :=
   DEPFLAGS := -MMD -MP
+  HOSTDEFS :=
 else
   $(error HOST must be qnx or linux, not '$(HOST)')
 endif
 
 BUILD    := build/$(HOST)
-CPPFLAGS := -Icommon -Ilogic -I$(GLUE) -D_POSIX_C_SOURCE=200809L
+CPPFLAGS := -Icommon -Ilogic -I$(GLUE) -D_POSIX_C_SOURCE=200809L $(HOSTDEFS)
 CFLAGS   := -std=c11 -Wall -Wextra -Werror -O2 -g $(ARCH)
 
 PROCS := control health redundancy iogw faultd
