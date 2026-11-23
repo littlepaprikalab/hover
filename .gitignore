@@ -1,0 +1,25 @@
+# Build output
+build/
+node/build/
+
+# Run records (one example run is committed under docs/evidence/)
+runs/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Never commit the QNX SDP or generated QNX images (CLAUDE.md, rule 8)
+qnx800/
+.qnx/
+*.qcow2
+*.img
+*.ifs
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
