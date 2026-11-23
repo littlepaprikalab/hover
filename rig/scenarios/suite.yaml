@@ -109,7 +109,8 @@ scenarios:
           - {event: peer_link_lost, node: standby, where: {"on": true}, within_ms: 200}
           - {no_event: takeover, node: any, for_ms: 2000}
           - {epoch: "+0"}
-          - {metric: command_gap_ms, max: 30}
+          # 40 ms, not 30: one late command must not fail the step (docs/04, "Limits used").
+          - {metric: command_gap_ms, max: 40}
       - id: 2
         name: Restore the link
         requires: {primary: A, standby: B}
