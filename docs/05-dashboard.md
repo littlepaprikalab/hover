@@ -139,6 +139,8 @@ Implement skins as sets of CSS custom properties on `:root[data-skin="…"]`. **
 
 Placard also draws its header as an inset plate (16 px margin, rounded, outlined, offset shadow) with four small rivet dots in the corners. Logbook draws a red rule under every section heading (all skins do, in their `rule` colour).
 
+As built (M3): all three skins are in `dashboard/css/skins.css`, with a few extra tokens taken from the mockups (`tabBg`, `tabInk`, `boxRadius`, the header plate and whether cards take their state's colour). Every text pair the layout uses is at least 4.5:1 in each skin. The one pair under it, Placard's `muted` on `page` (4.33:1), is never used: muted text sits only on cards and strips, and the status line on the page uses `pageMuted`.
+
 Fonts: Archivo, JetBrains Mono and Courier Prime are open-licensed (SIL OFL). Either link Google Fonts with system fallbacks, or vendor the files into `dashboard/fonts/` with their licence files. The page must still work offline with fallbacks.
 
 ## Rules
