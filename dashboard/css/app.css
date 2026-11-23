@@ -7,6 +7,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+/* Light skins only: browsers must not darken them on their own (see index.html). */
+:root { color-scheme: only light; }
+
 html { background: var(--page); }
 
 body {
