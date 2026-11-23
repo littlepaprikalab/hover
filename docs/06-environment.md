@@ -39,6 +39,15 @@ Check nested virtualization inside the VM: `grep -cw vmx /proc/cpuinfo` must pri
 2. Install QNX Software Development Platform 8.0 to `~/qnx800` (the installer is graphical; the owner uses a remote desktop session for it).
 3. In a shell: `source ~/qnx800/qnxsdp-env.sh`. Check `qcc --version` and `which mkqnximage`.
 
+**Recorded on `qnx-dev`, Nov 23, 2026** (from `qnxsoftwarecenter_clt -listInstalled` and `use -i` on a node):
+
+| Item | Value |
+|---|---|
+| SDP | `com.qnx.qnx800` 8.0.0.00141 (QNX SDP 8.0.0), installed in `~/qnx800` |
+| qcc | package 8.0.0.00121; GCC 12.2.0; default target `12.2.0,gcc_ntox86_64` (`qcc -V` lists it) |
+| Microkernel on the nodes | `procnto-smp-instr` 8.0.0, package `microkernel.core` 2.8.0.00047 (Oct 30, 2026) |
+| `uname -a` on a node | `QNX node-a 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64` |
+
 ## QEMU and the two nodes
 
 ```
@@ -46,20 +55,41 @@ sudo apt install qemu-system qemu-utils bridge-utils
 sudo usermod -aG kvm $USER     # then log out and in
 ```
 
-QNX's own getting-started page lists additional packages; install those too.
+QNX's own getting-started page lists additional packages; install those too. On `qnx-dev` (Nov 23) these were already present: QEMU 8.2.2, bridge-utils 1.7.1, nftables 1.0.9, the user in group `kvm`, and `/usr/lib/qemu/qemu-bridge-helper` setuid root.
 
-Build one image directory per node:
+Build one image directory per node. **As built on Nov 23** (static address, hostname, SSH key for root login, 2 CPUs, 1 GB RAM; mkqnximage picks a random MAC per directory, so the two nodes differ):
 
 ```
 source ~/qnx800/qnxsdp-env.sh
+ssh-keygen -q -t ed25519 -N '' -C hover-nodes -f ~/.ssh/hover_nodes   # node-only key, never in the repo
 mkdir -p ~/nodes/a ~/nodes/b
-cd ~/nodes/a && mkqnximage --type=qemu --arch=x86_64 --build
-cd ~/nodes/b && mkqnximage --type=qemu --arch=x86_64 --build
+cd ~/nodes/a && mkqnximage --noprompt --type=qemu --arch=x86_64 --cpu=2 --ip=10.10.0.11 \
+    --hostname=node-a --ssh-ident=$HOME/.ssh/hover_nodes.pub --build
+cd ~/nodes/b && mkqnximage --noprompt --type=qemu --arch=x86_64 --cpu=2 --ip=10.10.0.12 \
+    --hostname=node-b --ssh-ident=$HOME/.ssh/hover_nodes.pub --build
 ```
 
-Then `mkqnximage --run` in each directory starts that node; `mkqnximage --getip` (from another shell, same directory) prints its address; `mkqnximage --stop` stops it. Give each node 2 virtual CPUs if the options allow it.
+Each build takes about 13 s. `mkqnximage --run` would start the node in a console on NAT (`virbr0`); this project starts QEMU itself instead (below), so `--run`, `--getip` and `--stop` are not used.
 
-### Networking target (verify)
+SSH: add to `~/.ssh/config` (not in the repo):
+
+```
+Host node-a
+    HostName 10.10.0.11
+Host node-b
+    HostName 10.10.0.12
+Host node-a node-b
+    User root
+    IdentityFile ~/.ssh/hover_nodes
+    IdentitiesOnly yes
+    StrictHostKeyChecking accept-new
+    UserKnownHostsFile ~/.ssh/known_hosts_hover
+    ConnectTimeout 5
+```
+
+The scripts use the names `node-a` and `node-b`. The image has `sshd`, `scp` and `sftp-server`, and allows root login with the key given by `--ssh-ident`. It has no `nc`, so the UDP checks use `scripts/envcheck/udpcheck.c`, built with qcc.
+
+### Networking (verified Nov 23)
 
 Goal: both nodes and the host on one bridge, fixed addresses:
 
@@ -69,42 +99,63 @@ Goal: both nodes and the host on one bridge, fixed addresses:
 | Node A | 10.10.0.11 |
 | Node B | 10.10.0.12 |
 
-1. Read `mkqnximage --help` and the mkqnximage page in the QNX 8.0 utilities reference for network options (an `--assumed-ip` option exists; check what else).
-2. If mkqnximage can attach each node to a tap device on `fobr0` with a fixed address, use that.
-3. If not: let mkqnximage build the images, then start QEMU directly from `scripts/start_nodes.sh` with the generated disk image and `-netdev tap,ifname=fo-a,script=no` (and `fo-b`) on `fobr0`, and set the node address in its startup. Record the exact command line here.
-4. Test: from the host, ping both nodes; from Node A, ping Node B; send a UDP datagram each way with `nc` or a 10-line test program.
+What worked:
+
+1. **Fixed address:** mkqnximage `--ip=<address>` writes `IP_ADDR` to the image's `/data/var/etc/settings/network`, and its `start_net.sh` runs `ifconfig vtnet0 <address>` at boot. There is no netmask option, so the node gets the classful default, `10.10.0.11 netmask 0xff000000` (/8). That is harmless here: everything the nodes talk to is on 10.10.0.0/24, and the guest has no other interface. (`--assumed-ip` only tells mkqnximage's `--getip` what address to report.)
+2. **Bridge:** mkqnximage's QEMU runner always uses `-netdev bridge` (through `qemu-bridge-helper`) on `virbr0` (NAT) or a named bridge; it has no tap option. So the step 3 fallback is used with the bridge helper instead of tap devices: `scripts/net_setup.sh` (run as root) creates `fobr0` with 10.10.0.1/24 and adds `allow fobr0` to `/etc/qemu/bridge.conf`. The bridge does not survive a VM restart; `scripts/start_nodes.sh` runs `sudo scripts/net_setup.sh` when `fobr0` is missing.
+3. **Start command:** `scripts/start_nodes.sh` starts each node headless with the arguments mkqnximage's `qemu/runimage` uses for x86_64, plus a pidfile and a serial console on a socket. Node A's exact command line (also written to `~/nodes/a/qemu.cmdline` on every start):
+
+   ```
+   qemu-system-x86_64 -name hover-node-a -smp 2 -enable-kvm -cpu host -m 1G
+     -kernel ~/nodes/a/output/ifs.bin
+     -drive file=~/nodes/a/output/disk-qemu.vmdk,if=ide,id=drv0
+     -netdev bridge,br=fobr0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:ff:56:ea
+     -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0
+     -display none
+     -chardev socket,id=ser0,path=~/nodes/a/console.sock,server=on,wait=off,logfile=~/nodes/a/console.log
+     -serial chardev:ser0 -pidfile ~/nodes/a/qemu.pid -daemonize
+   ```
+
+   Node B is the same with `b`, its own MAC (`52:54:00:e3:87:0c`) and directory. A node answers ping about 6 s after start. `scripts/stop_nodes.sh` stops them (it sends `SIGCONT` first, so a frozen node can be stopped).
+4. **Tested** by `scripts/check_env.sh`: the host pings both nodes, Node A pings Node B (about 1 ms), and UDP datagrams go host to each node, each node to the host, and each node to the other.
 
 QNX 8.0 uses the `io-sock` network stack; standard BSD sockets work.
 
 ### Freezing a node (for faults)
 
-`freeze_node` sends `SIGSTOP` to that node's QEMU process; `resume_node` sends `SIGCONT`. The start script writes each QEMU PID to `~/nodes/<a|b>/qemu.pid`. After a resume, the guest's monotonic clock will likely jump forward by the frozen time; this is realistic for a stale primary and the logic must handle it (it should simply see the higher epoch and stand down).
+`freeze_node` sends `SIGSTOP` to that node's QEMU process; `resume_node` sends `SIGCONT`. The start script writes each QEMU PID to `~/nodes/<a|b>/qemu.pid` (with `-daemonize`, that is the PID of the running QEMU). Verified Nov 23: a stopped node stops answering ping, and answers again right after `SIGCONT`. After a resume, the guest's monotonic clock will likely jump forward by the frozen time; this is realistic for a stale primary and the logic must handle it (it should simply see the higher epoch and stand down).
 
-### Cutting the link (verify)
+### Cutting the link (verified Nov 23)
 
 With both nodes on `fobr0`, drop traffic between them on the host with an nftables bridge-family rule, both directions:
 
 ```
 sudo nft add table bridge fo
-sudo nft add chain bridge fo fwd '{ type filter hook forward priority 0; }'
-sudo nft add rule bridge fo fwd ip saddr 10.10.0.11 ip daddr 10.10.0.12 drop
-sudo nft add rule bridge fo fwd ip saddr 10.10.0.12 ip daddr 10.10.0.11 drop
+sudo nft add chain bridge fo link '{ type filter hook forward priority 0; }'
+sudo nft add rule bridge fo link ip saddr 10.10.0.11 ip daddr 10.10.0.12 drop
+sudo nft add rule bridge fo link ip saddr 10.10.0.12 ip daddr 10.10.0.11 drop
 # restore:
 sudo nft delete table bridge fo
 ```
 
-Verify that node-to-node pings stop while node-to-host traffic (plant, rig) continues. The rig needs permission to run these: use a small root-owned helper script allowed through `sudoers` for exactly these commands, not a general sudo grant.
+The first draft named the chain `fwd`, which nftables 1.0.9 rejects (`syntax error, unexpected fwd`: it is a keyword); the chain is now `link`. Verified: with the rule in place, node-to-node ping and UDP stop in both directions while node-to-host and host-to-node UDP continue; after restore, node-to-node UDP flows again. The rig needs permission to run these: use a small root-owned helper script allowed through `sudoers` for exactly these commands, not a general sudo grant.
 
-The rig calls `sudo -n scripts/fo-link.sh cut` and `sudo -n scripts/fo-link.sh restore` (`rig/rig/hosts.py`, `QemuHost`). Install it root-owned and allow only it, for example in `/etc/sudoers.d/fo-link`: `<user> ALL=(root) NOPASSWD: /home/<user>/hover/scripts/fo-link.sh`. The script and its rules are unverified until M0 checks them.
+The rig calls `sudo -n scripts/fo-link.sh cut` and `sudo -n scripts/fo-link.sh restore` (`rig/rig/hosts.py`, `QemuHost`). Install it root-owned and allow only it, for example in `/etc/sudoers.d/fo-link`: `<user> ALL=(root) NOPASSWD: /home/<user>/hover/scripts/fo-link.sh`. **Not installed yet (M0):** a NOPASSWD rule for a script inside the user's own checkout lets anyone who can edit that file run anything as root, so the rule should name a root-owned copy outside the repo instead (to be agreed with the owner in M2). On `qnx-dev` the owner's account already has passwordless sudo (group `google-sudoers`), which is why `check_env.sh` can run the cut today.
 
 ## Getting the node software onto the nodes
 
 Two options; pick the first that works and record it here.
 
-1. **Copy over the network** (simplest during development): `scripts/deploy.sh` copies `node/build/qnx/*` and the node's config to `/data/fo/` on each node with `scp`, then starts `/data/fo/health /data/fo/node.conf` over `ssh` (health takes the config path as its only argument). Check that the generated image includes an SSH server and which user to log in as (verify).
+1. **Copy over the network** (chosen): `scripts/deploy.sh` copies `node/build/qnx/bin/*` and the node's config (as `node.conf`) to `/data/fo/` on each node with `scp`, stops any running node processes with `slay`, then starts `/data/fo/health /data/fo/node.conf` over `ssh` with `nohup` (health takes the config path as its only argument; its stderr goes to `/data/fo/node.log`). The image has `sshd`; log in as `root` with the key from `--ssh-ident` (see "QEMU and the two nodes"). `/data` is a persistent qnx6 partition (63 MB), so the software stays on the node across reboots.
 2. **Bake into the image**: stage binaries and a startup script in a directory and pass it to mkqnximage through `--repos` so the node starts the software at boot (verify the mechanism for adding a startup command).
 
 Node config file (`target/node-a.conf`, `target/node-b.conf`): `node_id`, `initial_primary`, own address, peer address, rig address, ports, and every timing parameter from docs/02.
+
+**`/tmp` on the image is on disk:** it is a symlink to `/data/var/tmp` on the qnx6 data partition, so it is not RAM-backed and survives a reboot. The RAM-backed filesystem is `/dev/shmem`. Where the crash-loop flags (`state_dir`) go is settled in "First QNX build".
+
+## M0 record
+
+`scripts/check_env.sh` checks every M0 item (docs/07) and prints PASS or FAIL per line; its exit status is the number of failures. It expects the nodes to be running (`scripts/start_nodes.sh`). First full pass: Nov 23, 2026, 46 of 46 in 28 s.
 
 ## First QNX build
 

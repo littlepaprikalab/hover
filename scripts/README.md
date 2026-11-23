@@ -1,3 +1,15 @@
 # scripts/
 
-Host scripts for the Google Cloud VM: start and stop the two QEMU nodes, set up the bridge network, deploy node software, freeze and resume a node, cut and restore the link. See `docs/06-environment.md`.
+Host scripts for the Google Cloud VM `qnx-dev` (docs/06-environment.md).
+
+| Script | What it does |
+|---|---|
+| `net_setup.sh` | (root) create the host bridge `fobr0`, 10.10.0.1/24, and allow QEMU's bridge helper to use it |
+| `start_nodes.sh [a] [b]` | start the QEMU nodes headless on `fobr0`; PID in `~/nodes/<x>/qemu.pid`, console in `~/nodes/<x>/console.log` |
+| `stop_nodes.sh [a] [b]` | stop them |
+| `deploy.sh [--no-start] [--stop] [a] [b]` | copy `node/build/qnx/bin/*` and the node config to `/data/fo/` and (re)start `health` |
+| `fo-link.sh cut\|restore` | (root) cut or restore the link between the nodes with an nftables bridge rule |
+| `check_env.sh` | M0 acceptance: PASS or FAIL for every environment item (docs/07) |
+| `envcheck/udpcheck.c` | hello-world and UDP tool for `check_env.sh` (the QNX image has no `nc`) |
+
+Freezing and resuming a node is `SIGSTOP`/`SIGCONT` to the PID in `qemu.pid`; the rig does it itself (`rig/rig/hosts.py`).
