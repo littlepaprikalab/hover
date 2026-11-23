@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import logging
 import zipfile
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -355,3 +356,37 @@ def test_flight_measures_a_gap_that_began_before_it_started() -> None:
     f.on_obs(accepted(1093, "B"), "s1")
     f.on_obs(accepted(1113, "B"), "s1")
     assert f.to_dict(0.5)["totals"]["longest_gap_ms"] == 98
+
+
+def test_an_origin_allowed_by_name_may_connect_others_still_may_not(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A reverse proxy (Cloud Shell's Web Preview) reaches the server under another name."""
+    preview = "https://8080-cs-1234.cs-us-west1-ijlt.cloudshell.dev"
+
+    async def body(server: DashboardServer, system: FakeSystem) -> None:
+        async with connect(ws_url(server), origin=preview) as ws:  # type: ignore[arg-type]
+            assert (await Browser(ws).wait("scripts"))["type"] == "scripts"
+        with pytest.raises(InvalidStatus) as e:
+            async with connect(ws_url(server), origin="https://elsewhere.example"):  # type: ignore[arg-type]
+                pass
+        assert e.value.response.status_code == 403
+
+    with caplog.at_level(logging.WARNING):
+        serve(tmp_path, body, allow_origins=[preview.upper() + "/"])  # normalized
+    refusals = [r for r in caplog.records if r.name == "rig.server"]
+    assert len(refusals) == 1
+    assert "--allow-origin https://elsewhere.example" in refusals[0].getMessage()
+
+
+def test_plain_page_requests_log_no_handshake_tracebacks(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def body(server: DashboardServer, system: FakeSystem) -> None:
+        for path in ("/", "/js/app.js", "/missing"):
+            await http_get(server.port, path)
+        await asyncio.sleep(0.1)
+
+    with caplog.at_level(logging.DEBUG):
+        serve(tmp_path, body)
+    assert not [r for r in caplog.records if "opening handshake failed" in r.getMessage()]

@@ -85,7 +85,12 @@ async def serve_and_run(
 ) -> int:
     """Start the dashboard, run any scripts through it, then keep serving until Ctrl-C."""
     server = DashboardServer(
-        system, target=target, limits=args.limits, bind=args.bind, port=args.port
+        system,
+        target=target,
+        limits=args.limits,
+        bind=args.bind,
+        port=args.port,
+        allow_origins=args.allow_origin,
     )
     try:
         await server.start()
@@ -162,6 +167,14 @@ def add_serve_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--port", type=int, default=None, help="dashboard port (default 8080)")
     p.add_argument(
         "--bind", default=None, help="dashboard address (default 127.0.0.1; 0.0.0.0 for all)"
+    )
+    p.add_argument(
+        "--allow-origin",
+        action="append",
+        default=[],
+        metavar="URL",
+        help="also accept the dashboard's live connection from this page origin, when the "
+        "dashboard is reached through a proxy (e.g. a Cloud Shell Web Preview URL)",
     )
 
 
