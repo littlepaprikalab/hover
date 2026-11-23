@@ -1,0 +1,141 @@
+# 05 · Dashboard
+
+A web page served by the rig at `http://<host>:8080/`. Plain HTML, CSS and JavaScript, no build step, no framework. Data arrives over the WebSocket described in docs/03.
+
+The owner has visual mockups (a design canvas; artboards "H · Light skin: Chart" and "I · Gauntlet run"). This document is the spec; where it and the mockups differ, follow this document. Everything in the mockups marked "Sample data" becomes live data.
+
+## Purpose
+
+Let someone who has never seen the project understand, in under a minute: who is in command, what fault was injected, what was supposed to happen, and whether it did. Every screen answers "what should happen" **before** a fault runs, and "what did happen" after.
+
+## Screens
+
+Header navigation: Console, Scenarios (gauntlet and suite), Timeline, Settings. Must-have: **Console** and **Gauntlet**. Timeline and Settings may be stubs.
+
+### Console (mockup H)
+
+Top to bottom:
+
+1. **Header band.** Wordmark "failover", subtitle "flight computer console", nav buttons, skin switcher.
+2. **Status line.** Small caption ("Last run · <scenario>"); headline in plain words: "Node B is flying the drone"; epoch in a large circle with the caption "goes up by 1 at each takeover"; cycle period; last test result.
+3. **System row.** Node A card, link, Node B card, arrow, Drone card.
+   - Node card: a status tab overlapping the top edge on the left (`In command`, `Standby`, `Failed · silent`, `Halted`, `Booting`), a time tab on the right ("since +61 ms", "4.2 s ago"); node name; role and epoch; one row per process with a check or cross box, name and status chip; heartbeat and command status; an action (Recover) or a warning ("No standby until Node A recovers").
+   - Link between nodes: solid when heartbeats flow both ways; dashed with a cross and "heartbeat lost" when not; "link cut" during that fault.
+   - Drone card: altitude and target as big numbers, a 10-second sparkline with takeovers marked, time without a command, largest dip with its limit.
+4. **Lower area, two columns.**
+   - Left: **How did it go?** (a generated sentence, below), **Cycle by cycle** (the grid, below), **Event log** (time, actor tag, text).
+   - Right: **Inject a fault.** Scenario list (selecting one does not run it); the recovery ladder with this scenario's level highlighted; "What this does"; "What should happen" as a checklist with limits, showing "not run" until results exist; result banner; Run and Reset buttons.
+
+### Gauntlet (mockup I)
+
+1. Header and status line as above, with "Gauntlet · step 7 of 10 · 0:41 into the flight", and a Test suite / Gauntlet switch.
+2. System row in compact form (three pills joined by the link and arrow).
+3. Left column:
+   - **The flight so far:** one timeline of the whole run: step markers (done, running, pending), a band showing who held command with epochs, a band showing standby availability, the altitude line, gap labels at each handover, a "now" line. Four totals below: handovers, longest gap, biggest dip, checks passed.
+   - **Handover close-up:** one button per handover so far ("step 3 · A to B, planned · 23 ms"); a generated sentence; the cycle grid for the selected handover.
+4. Right column, **Gauntlet:** progress bar of ten segments; the ten steps, each with number, name, target tag ("primary · B"), expected outcome, and result chip. The running step is outlined and expanded with its live checks. Buttons: "Pause after this step", "Stop and reset". A note: a failed check stops the run and keeps the drone flying.
+
+## The cycle grid
+
+Built from `cycle_record` (docs/03). 11 columns, one per 20 ms cycle, labelled in ms from the fault (−60 to +140). Four rows, depending on the handover kind:
+
+| Detected takeover (node silent) | Planned handover (crash loop) |
+|---|---|
+| `<failed node>` heartbeat | `<failed node>` control task (× crashed, R restarted) |
+| `<survivor>` counts misses (1, 2, 3) | `<failed node>` heartbeat (Y = gave up command) |
+| Who holds command (letter; dashed when that node is failing) | Who holds command |
+| Drone gets a command (filled; tinted with alert colour when none) | Drone gets a command |
+
+The fault column and the takeover column are outlined, with the column label in a filled circle (alert colour for the fault, accent colour for the takeover). A legend under the grid explains every mark. Each cell has an accessible label ("cycle +40 ms: no command").
+
+## Generated sentences
+
+Write them from the measurements, never from fixed text. Templates:
+
+- **Detected:** "Node B went silent at 0 ms. Node A counted 3 missed heartbeats and took command at +{takeover_ms} ms. The drone went {gap_ms} ms without a command and dipped {dip} m, {inside|outside} its {limit} m limit."
+- **Planned:** "Node A kept crashing, so it gave up command on purpose at 0 ms. Node B took over at +{takeover_ms} ms, so the drone missed {cycles} cycle(s)."
+- **Restart:** "Node A's control task stopped responding. Health restarted it in {restart_ms} ms and Node A kept command."
+- **No change:** "Node A missed one deadline by {late_ms} ms. It was logged; nothing else changed."
+- **Link cut:** "The link between the nodes was cut. Node B could see through the drone that Node A was still commanding, so it stayed on standby."
+
+Highlight the numbers: alert tint for the fault and the gap, accent tint for the recovery and results within limits.
+
+## States to design and build
+
+| State | What the screen shows |
+|---|---|
+| Connecting | "Connecting to the rig…" with the rig address; retry every 2 s |
+| Before the first run | Nodes live; "How did it go?" says "No fault injected yet. Pick one on the right."; cycle grid empty with its legend |
+| Both nodes healthy | System row with both cards green-path; no warnings |
+| Fault running | Selected scenario outlined; checks ticking live |
+| Run finished | Result banner; sentence; grid |
+| Gauntlet stopped on a failure | Failed step outlined in alert colour; failed check shows measured vs limit; a "Download run record" link |
+| Rig lost | Banner "Lost connection to the rig"; last data greyed out |
+
+## Motion (this is what makes the video)
+
+- Grid squares fill in as each cycle arrives.
+- The miss counter ticks 1, 2, 3.
+- The takeover column pulses once.
+- The command band in the flight timeline grows in real time; the "now" line moves.
+- Status tabs change with a short colour transition.
+
+All motion is CSS, under 400 ms per effect, and disabled under `prefers-reduced-motion: reduce`.
+
+## Skins
+
+Implement skins as sets of CSS custom properties on `:root[data-skin="…"]`. **Chart is required; Logbook and Placard are stretch.** Values:
+
+```json
+{
+  "chart": {
+    "page": "#EFE8DA", "pageMuted": "#3F466A",
+    "headerBg": "#C1351B", "headerInk": "#FFF5EC", "headerSub": "#FFE9DF",
+    "card": "#FBF7EE", "strip": "#E8E1D1", "ink": "#1B2559", "muted": "#4F5675",
+    "line": "#1B2559", "cardLine": "#1B2559", "borderWidth": "2px",
+    "radius": "14px", "tabRadius": "8px", "chipRadius": "6px", "cellRadius": "7px", "pill": "999px",
+    "shadow": "none", "buttonShadow": "none",
+    "ok": "#1B2559", "okInk": "#FFFFFF", "okTint": "#DCE2F4", "okText": "#1B2559",
+    "alert": "#C1351B", "alertInk": "#FFF5EC", "alertTint": "#F8DCD2", "alertText": "#8A2410",
+    "rule": "#C1351B", "gridLine": "#7A809D",
+    "fontHead": "Archivo 800", "fontBody": "Archivo", "fontMono": "JetBrains Mono"
+  },
+  "logbook": {
+    "page": "#E4DFD1", "pageMuted": "#4C4940",
+    "headerBg": "#146C38", "headerInk": "#FBF8EF", "headerSub": "#E3F0E6",
+    "card": "#FBF8EF", "strip": "#EEE8D9", "ink": "#22211D", "muted": "#58554B",
+    "line": "#6E6857", "cardLine": "#CFC7B2", "borderWidth": "1.5px",
+    "radius": "4px", "tabRadius": "3px", "chipRadius": "3px", "cellRadius": "3px", "pill": "4px",
+    "shadow": "0 2px 0 rgba(60,50,30,0.12)", "buttonShadow": "none",
+    "ok": "#146C38", "okInk": "#FBF8EF", "okTint": "#DCEBDF", "okText": "#0F5129",
+    "alert": "#B3261E", "alertInk": "#FFFFFF", "alertTint": "#F6DDD7", "alertText": "#7E1A14",
+    "rule": "#D2574C", "gridLine": "#8F8875",
+    "fontHead": "Courier Prime 700", "fontBody": "Courier Prime", "fontMono": "Courier Prime"
+  },
+  "placard": {
+    "page": "#E9B23F", "pageMuted": "#3A2A1E",
+    "headerBg": "#B8331B", "headerInk": "#FFF6E6", "headerSub": "#FFE6D2",
+    "card": "#FFF6E6", "strip": "#F3E2C2", "ink": "#22160F", "muted": "#5E4A3C",
+    "line": "#22160F", "cardLine": "#22160F", "borderWidth": "3px",
+    "radius": "18px", "tabRadius": "10px", "chipRadius": "8px", "cellRadius": "8px", "pill": "999px",
+    "shadow": "5px 5px 0 #22160F", "buttonShadow": "3px 3px 0 #22160F",
+    "ok": "#2348A6", "okInk": "#FFFFFF", "okTint": "#D6E0F7", "okText": "#18307A",
+    "alert": "#B8331B", "alertInk": "#FFF6E6", "alertTint": "#F6D3C6", "alertText": "#7A1F0E",
+    "rule": "#22160F", "gridLine": "#5E4A3C",
+    "fontHead": "Archivo 900", "fontBody": "Archivo", "fontMono": "JetBrains Mono"
+  }
+}
+```
+
+Placard also draws its header as an inset plate (16 px margin, rounded, outlined, offset shadow) with four small rivet dots in the corners. Logbook draws a red rule under every section heading (all skins do, in their `rule` colour).
+
+Fonts: Archivo, JetBrains Mono and Courier Prime are open-licensed (SIL OFL). Either link Google Fonts with system fallbacks, or vendor the files into `dashboard/fonts/` with their licence files. The page must still work offline with fallbacks.
+
+## Rules
+
+- **Colour is never the only signal.** Every state also has a word, letter or shape (tab text, A/B letters, ×, check, dashed border).
+- Text contrast at least 4.5:1 (the token values above were chosen to pass; re-check any new colour).
+- Real `<button>` elements, minimum 44 px tall; visible focus ring.
+- Works from 1280 px wide down to a phone (columns stack, grid scrolls sideways in its box).
+- Numbers in monospace; times always with units.
+- The dashboard only displays and sends commands to the rig. All logic (pass/fail, metrics, sentences' numbers) lives in the rig.
