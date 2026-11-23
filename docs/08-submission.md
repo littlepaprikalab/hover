@@ -1,0 +1,80 @@
+# 08 · Submission
+
+## Checklist (from the official rules)
+
+- [ ] Public repo on GitHub with all source, assets and instructions.
+- [ ] `LICENSE` at the repo root (MIT), detected by GitHub and shown in the About section.
+- [ ] The repo shows the project genuinely builds for and runs on QNX 8.0: QNX build files, QNX-specific code, run records from QNX.
+- [ ] Build and run instructions state the QNX version, the target (QEMU x86_64) and the toolchain (`qcc` from SDP 8.0).
+- [ ] Category selected: **Robotics & Medical**.
+- [ ] Text description explaining features, with the QNX-specific files, functions and output named so reviewers can verify them.
+- [ ] Demo video under 3 minutes, public on YouTube, showing the project running on QNX. No copyrighted music, no third-party trademarks without permission.
+- [ ] Everything in English.
+- [ ] Optional: tutorial URL for the Best Codelab / Tutorial bonus.
+- [ ] Submitted before Dec 15, 2026, 2:00 PM Eastern.
+
+## README outline
+
+1. **Title and one sentence:** "A failover kit for QNX 8.0 control applications. Two QNX computers fly a simulated drone; when one fails, the other takes over in under 100 ms."
+2. **Demo:** the video link and one dashboard screenshot.
+3. **What it does:** the recovery ladder (table), takeover and epochs in three sentences, the gauntlet.
+4. **Results:** the `summary.md` table from the committed run record, with measured values (takeover time, gap, dip, restart time).
+5. **Why QNX:** process isolation lets a failing task be restarted without rebooting the node, so switching computers is the last resort; native message passing and pulses keep the control loop from blocking on monitoring; timer pulses give the 20 ms cycle.
+6. **Where QNX is used** (judges check this):
+
+   | What | File | Functions or tools |
+   |---|---|---|
+   | Periodic 20 ms cycle | `node/qnx/timer.c` | timer delivering pulses (fill in the actual calls) |
+   | Control ↔ I/O gateway exchange | `node/qnx/ipc.c` | `MsgSend`, `MsgReceive`, `MsgReply` |
+   | Check-ins and health pulses | `node/qnx/ipc.c` | `MsgSendPulse` |
+   | Named channels | `node/qnx/ipc.c` | `name_attach`, `name_open` |
+   | Process start and restart | `node/qnx/spawn.c` | (fill in) |
+   | Node images | `target/`, `scripts/` | `mkqnximage`, buildfiles |
+   | Toolchain | `node/Makefile` | `qcc -V…` |
+   | Evidence | `docs/evidence/` | run record produced on QNX 8.0 in QEMU |
+
+   Fill the table from the real code at M4; never list a function the code does not call.
+7. **Architecture:** the diagram from docs/02 and the process table.
+8. **Build and run:** prerequisites (QNX SDP 8.0, version recorded; Ubuntu 24.04 host; QEMU), exact commands from a fresh clone to a running gauntlet.
+9. **Linux local mode:** one paragraph saying it exists for testing logic only.
+10. **What was built during the hackathon:** all of it, started Nov 2026.
+11. **License.**
+
+## Devpost text description
+
+Use Devpost's sections:
+
+- **Inspiration:** flight software experience on VxWorks: the watchdog that hands control to another computer, and why QNX's microkernel changes that design.
+- **What it does:** the kit, the reference drone, the ladder, the gauntlet, the dashboard.
+- **How we built it:** QNX 8.0 in QEMU on a cloud VM; C on the nodes with QNX native IPC; Python rig; plain web dashboard. Include the "Where QNX is used" table.
+- **Challenges:** timing in emulation; avoiding split-brain ping-pong (the plant-witness rule); stale primaries waking up after a freeze.
+- **Accomplishments:** the measured numbers.
+- **What we learned:** a few honest lines.
+- **What's next:** real hardware (two Raspberry Pis), a hardware watchdog, more than two nodes, other reference apps.
+
+## Video (under 3:00)
+
+| Time | Shot | Point it makes |
+|---|---|---|
+| 0:00–0:15 | Baseline demo: no failover, drone altitude collapses to the ground | What is at stake |
+| 0:15–0:35 | The idea: two QNX nodes, the recovery ladder (simple graphic) | What the kit does |
+| 0:35–0:45 | Terminal on each node showing it is QNX 8.0, processes running | It really runs on QNX |
+| 0:45–1:55 | Gauntlet from the dashboard. Show steps 2 (restart), 3 (planned handover), 7 (silent primary, cycle grid filling in), 8 (stale primary stands down), 9 (link cut, no takeover). Speed up the waits; caption each step | It works, under pressure, in both directions |
+| 1:55–2:20 | Why QNX: the process-restart point, a glimpse of the IPC code | Technical depth |
+| 2:20–2:45 | Results table; repo link; one-line close | The numbers |
+
+Record at 1920×1080. Use the Chart skin (it survives YouTube compression best). Music: none, or a track you have the rights to.
+
+## Tutorial (bonus, only if M0–M4 are done)
+
+Working title: **"A self-healing process on QNX 8.0: heartbeats, pulses and restarts, for VxWorks developers."**
+
+The rules require it to teach a task on or for QNX 8.0 and be written during the hackathon. It does not have to be about this project, but drawing from it is easiest. Outline:
+
+1. What changes from VxWorks: tasks in one address space versus isolated processes.
+2. A worker process with a 20 ms timer pulse.
+3. A monitor process receiving check-in pulses.
+4. Detecting a missed check-in and restarting the worker.
+5. Testing it: make the worker hang; watch the restart time.
+
+Publish as `docs/tutorial/` in the repo (rendered on GitHub) or as a blog post; submit its URL.
