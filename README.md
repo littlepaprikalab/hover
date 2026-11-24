@@ -73,7 +73,7 @@ Everything QNX-specific is in [`node/qnx/`](node/qnx/), behind the interface in 
 | Start and stop on the node | [`scripts/deploy.sh`](scripts/deploy.sh) | QNX's `on -d` (spawn detached) to start health, `slay -9` to stop |
 | Node images | [`docs/06-environment.md`](docs/06-environment.md#qemu-and-the-two-nodes), [`scripts/start_nodes.sh`](scripts/start_nodes.sh) | `mkqnximage --type=qemu --arch=x86_64`; its `ifs.bin` booted headless in QEMU with KVM |
 | Toolchain | [`node/Makefile`](node/Makefile) | `qcc -Vgcc_ntox86_64` (QNX SDP 8.0.0, GCC 12.2.0) |
-| Evidence | [`docs/evidence/`](docs/evidence/) | run record produced on QNX 8.0 in QEMU |
+| Evidence | [`docs/evidence/`](docs/evidence/) | run records produced on QNX 8.0 in QEMU |
 
 On a node, `uname -a` prints `QNX node-a 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64`, and `pidin -F "%N %p %J"` shows control at `45f`, redundancy and iogw at `40f` and faultd at `10f` (`f` is FIFO). Health runs at 50; while it waits, `pidin` shows the priority of the last pulse it received, so it reads `50f` or `40f` ([docs/06, "First QNX build"](docs/06-environment.md#first-qnx-build)).
 
@@ -100,7 +100,7 @@ More diagrams in [`docs/diagrams/`](docs/diagrams/): [inside one node](docs/diag
 | [`rig/`](rig/) | The Python test rig: drone simulator and arbiter, monitor, fault injector, scenario runner, dashboard server; [`scenarios/`](rig/scenarios/) holds the gauntlet and the suite |
 | [`dashboard/`](dashboard/) | The web dashboard (static HTML, CSS and JavaScript, no build step) |
 | [`scripts/`](scripts/) | Host scripts: network, start and stop the nodes, deploy, link cut; [`video/`](scripts/video/) records the demo video |
-| [`docs/`](docs/) | Specs, diagrams, the evidence run record, screenshots |
+| [`docs/`](docs/) | Specs, diagrams, the evidence run records, screenshots |
 
 ## Build and run
 
