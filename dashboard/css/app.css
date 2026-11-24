@@ -253,6 +253,7 @@ body.stale .screen { filter: grayscale(0.7); opacity: 0.55; transition: opacity 
   text-transform: uppercase;
 }
 .panel-note { font-size: 13px; color: var(--muted); }
+.panel-meaning { display: block; margin-top: 2px; font-size: 15px; color: var(--alert-text); }
 .sub-title {
   margin: 0;
   font-size: 13px;

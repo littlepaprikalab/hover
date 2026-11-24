@@ -454,7 +454,10 @@ function updateStep(li, stp, info, opts = {}) {
 // ----- the right-hand panel ---------------------------------------------------------------
 
 function runPanel() {
-  const title = h("h2", { class: "panel-title" });
+  // The name, then what it means on its own line: "Gauntlet" is an idiom, not a description.
+  const titleName = h("span");
+  const titleMeaning = h("span", { class: "panel-meaning" });
+  const title = h("h2", { class: "panel-title" }, titleName, titleMeaning);
   const note = h("span", { class: "panel-note" });
   const progress = h("div", { class: "progress", "aria-hidden": "true" });
   const summary = h("span", { class: "progress-text" });
@@ -502,13 +505,14 @@ function runPanel() {
       chips.update(st);
       const sc = scriptInfo?.scenarios || [];
       const isG = mode === "gauntlet";
-      setText(title, isG ? "Gauntlet" : "Test suite");
       const n = isG ? sc[0]?.steps.length || 0 : sc.length;
+      setText(titleName, isG ? "Gauntlet" : "Test suite");
+      setText(titleMeaning, isG ? `${n} failures, one flight` : `${n} scenarios, each from a reset`);
       setText(
         note,
         isG
-          ? `${n} faults and recoveries in one flight. Each step waits for its checks before the next one starts.`
-          : `${n} scenarios, each from a fresh reset. A failure is recorded and the suite carries on.`,
+          ? "No resets between steps: each step waits for its checks before the next one starts."
+          : "A failure is recorded and the suite carries on.",
       );
       // One row per gauntlet step, or per suite scenario.
       const rows = isG
