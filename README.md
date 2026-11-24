@@ -48,7 +48,7 @@ From the committed run record [`docs/evidence/20261123T054530Z-gauntlet/`](docs/
 | 9 | Cut the link | B reports the lost link (78 ms) but stays standby: no takeover in 2 s | longest gap between commands **20 ms** | 40 ms |
 | 10 | Restore the link | A primary, B standby, epoch 3, all healthy (25 ms) | | |
 
-Over more runs: in the M2 acceptance (Nov 23, 2026), 3 full test suites and 10 gauntlets ran in a row on QNX and all passed. Detected takeovers took 77.7–82.2 ms in the gauntlets and 73.7–92.1 ms in the suites; restarts took 24–26 ms. One known timing race can make a takeover wait for a fourth missed heartbeat (96 ms, still under the limit); the gauntlet checks for exactly three, so it counts that run as a failure ([docs/04, "A late takeover"](docs/04-faults-and-gauntlet.md#a-late-takeover-gauntlet-nov-23-qnx)). Every range: [docs/04, "Limits used"](docs/04-faults-and-gauntlet.md#limits-used).
+Over more runs: in the M2 acceptance (Nov 23, 2026), 3 full test suites and 10 gauntlets ran in a row on QNX and all passed. Detected takeovers took 77.7–82.2 ms in the gauntlets and 73.7–92.1 ms in the suites; restarts took 24–26 ms. One known timing race can make a takeover wait for a fourth missed heartbeat (2 of 39 detected takeovers on QNX so far, at 88 and 96 ms, still under the limit); the gauntlet checks for exactly three, so it counts that run as a failure ([docs/04, "A late takeover"](docs/04-faults-and-gauntlet.md#a-late-takeover-gauntlet-nov-23-qnx)). Every range: [docs/04, "Limits used"](docs/04-faults-and-gauntlet.md#limits-used).
 
 ## Why QNX
 
@@ -168,7 +168,7 @@ cd rig
 python -m rig run gauntlet
 ```
 
-The gauntlet takes about 25 s. The rig prints each step's result and writes the run record to `runs/<UTC time>-gauntlet/` at the repository's root (exit status 0 if every step passed). `scripts/check_env.sh` checks the whole environment (SDP, both nodes, network, faults) and prints PASS or FAIL for each item.
+The gauntlet takes about 25 s. The rig prints each step's result and writes the run record to `runs/<UTC time>-gauntlet/` at the repository's root (exit status 0 if every step passed). If step 7 fails with `peer_misses=4`, that is the known late takeover (see Results): run the gauntlet again. A failed run leaves the nodes as they were, here Node B frozen; the next run starts with a reset that resumes it. `scripts/check_env.sh` checks the whole environment (SDP, both nodes, network, faults) and prints PASS or FAIL for each item.
 
 To watch it on the dashboard, serve it from `rig/` and open it through an SSH tunnel from your own machine:
 
