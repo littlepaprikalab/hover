@@ -59,7 +59,7 @@ def test_every_cue_word_is_in_the_narration(p):
     for beat, a, b, text in caps:
         assert 0 <= a < b <= p.beat(beat).dur, text
     ex = plan.explainer_schedule(p)
-    assert [e["op"] for e in ex][-4:] == ["L0", "L1", "L2", "L3"]
+    assert [e["op"] for e in ex][-7:] == ["L0", "L1", "L2", "handover", "L3", "silent", "takeover"]
     assert [e["t"] for e in ex] == sorted(e["t"] for e in ex)
     node = plan.node_schedule(p)
     assert [e["t"] for e in node] == sorted(e["t"] for e in node)

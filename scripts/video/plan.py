@@ -169,17 +169,31 @@ def idea_parts(p: Plan) -> list[tuple[str, float, float]]:
     return [("title", 0.0, t1), ("explainer", t1, p.beat("idea").dur)]
 
 
-LADDER_WORDS = [("write", "L0"), ("restart", "L1"), ("hand", "L2"), ("last", "L3")]
+# The ladder as the narration climbs it: each rung lights with its cause ("when ..."). L2 and
+# L3 end the same way, the backup flies, for different causes: at L2 the main computer, still
+# alive, hands over on purpose; at L3 it has gone silent, so the backup takes over by itself.
+# The explainer acts out both: the handover at "hand", then from "and if" a fresh start in
+# which the main computer goes silent and the backup counts the missed signals and takes over.
+# (word, which occurrence, op)
+LADDER_CUES = [
+    ("write", 1, "L0"),
+    ("restart", 1, "L1"),
+    ("keeps", 1, "L2"),
+    ("hand", 1, "handover"),
+    ("if", 2, "L3"),
+    ("silent,", 1, "silent"),
+    ("takes", 1, "takeover"),
+]
 
 
 def explainer_schedule(p: Plan) -> list[dict]:
     """The explainer acts out the narration: two computers, one flies, the other shadows it,
     then each rung of the recovery ladder as it is named. Times from the explainer's start."""
     t1 = idea_parts(p)[1][1]
-    cues = [("main", "nodes"), ("flies", "fly"), ("backup", "standby"), ("signal", "hb")]
-    cues += [("recovery", "ladder")]
-    cues += [(w, rung) for w, rung in LADDER_WORDS]
-    return [{"t": round(max(0.0, p.at("idea", w) - t1 - 0.1), 3), "op": op} for w, op in cues]
+    cues = [("main", 1, "nodes"), ("flies", 1, "fly"), ("backup", 1, "standby")]
+    cues += [("signal", 1, "hb"), ("recovery", 1, "ladder")]
+    cues += LADDER_CUES
+    return [{"t": round(max(0.0, p.at("idea", w, n) - t1 - 0.1), 3), "op": op} for w, n, op in cues]
 
 
 def why_parts(p: Plan) -> list[tuple[str, float, float]]:

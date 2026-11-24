@@ -274,7 +274,7 @@
     );
   }
 
-  const ROLE_TEXT = { command: "Main", standby: "Backup", handing: "Handing over", frozen: "Frozen", off: "" };
+  const ROLE_TEXT = { command: "Main", standby: "Backup", handing: "Handing over", stepped: "Stepped down", frozen: "Silent", off: "" };
 
   function nodeCard(name, id) {
     const role = h("span", { class: "ex-role" });
@@ -327,11 +327,26 @@
     const dotsAB = h("div", { class: "hb-dots ab" }, h("i"), h("i"), h("i"));
     const dotsBA = h("div", { class: "hb-dots ba" }, h("i"), h("i"), h("i"));
     const hb = h("div", { class: "ex-hb" }, dotsAB, dotsBA, h("div", { class: "hb-lab", text: "\u201cI\u2019m alive\u201d signals · each way · 50 times a second" }));
-    const rungs = ["Write a warning", "Restart the broken part", "Hand over on purpose", "Backup takes over"].map((t, i) =>
-      h("div", { class: "rung2" }, h("b", { text: `L${i}` }), h("span", { text: t })),
+    // Each rung: what hover does, when (its cause), and who flies after it. L2 and L3 end the
+    // same way, the backup flies, for different causes (plan.LADDER_CUES).
+    const RUNGS = [
+      ["Write a warning", "when a check-in is late", "main keeps flying", "a"],
+      ["Restart the broken part", "when a part hangs or crashes", "main keeps flying", "a"],
+      ["Hand over on purpose", "when a part keeps crashing", "backup flies", "b"],
+      ["Backup takes over", "when the main computer goes silent", "backup flies", "b"],
+    ];
+    const rungs = RUNGS.map(([name, when, who, node], i) =>
+      h(
+        "div",
+        { class: "rung2" },
+        h("b", { text: `L${i}` }),
+        h("div", { class: "rung-text" }, h("span", { class: "rung-name", text: name }), h("span", { class: "rung-when", text: when })),
+        h("span", { class: `rung-who ${node}`, text: who }),
+      ),
     );
     const ladder = h("div", { class: "ex-ladder" }, h("div", { class: "ex-kicker", text: "Recovery ladder" }), rungs);
-    root.append(h("div", { class: "ex" }, wires, drone, labA, labB, A.el, B.el, hb, ladder));
+    const stage = h("div", { class: "ex" }, wires, drone, labA, labB, A.el, B.el, hb, ladder);
+    root.append(stage);
     const flow = (node, yes) => {
       const [path, lab] = node === "A" ? [cmdA, labA] : [cmdB, labB];
       on(path, "idle", !yes);
@@ -384,27 +399,50 @@
             soon(600, () => A.proc("control", "back", "restarted"));
             soon(1600, () => A.proc("control", "", ""));
             break;
-          // One story up the ladder: the main computer, A, gets worse rung by rung, and only at
-          // L3 does command move, once, to the backup, B, as the narration names it. (L2 used
-          // to hand over to B and L3 then froze B: command flashed A → B → A in two seconds.)
+          // L2 and L3 end the same way, the backup flies, for different causes, and the
+          // narration says which: "if it keeps breaking, hand over to the backup on purpose; and
+          // if the main computer goes silent, the backup takes over by itself".
           case "L2":
             nextRung(2);
             A.proc("control", "down", "keeps crashing");
             A.role("handing");
             break;
+          case "handover":
+            // The main computer, still alive, hands command to the backup on purpose.
+            A.role("stepped");
+            flow("A", false);
+            labA.textContent = "";
+            B.role("command");
+            flow("B", true);
+            break;
           case "L3":
+            // "And if ...": the other case, from a fresh start. The stage dips briefly so it
+            // reads as a new case, not as command going back to A.
             nextRung(3);
+            stage.classList.remove("reset");
+            void stage.offsetWidth; // restart the dip
+            stage.classList.add("reset");
+            soon(220, () => {
+              A.proc("control", "", "");
+              A.role("command");
+              flow("A", true);
+              B.role("standby");
+              flow("B", false);
+            });
+            break;
+          case "silent":
             A.role("frozen");
             on(A.el, "frozen");
             on(dotsAB, "stopped");
             flow("A", false);
-            labA.textContent = ""; // a frozen computer is not "ready"
-            for (const n of [1, 2, 3]) later(300 + n * 330, () => B.miss(n));
-            later(1500, () => {
-              B.role("command");
-              flow("B", true);
-              on(drone, "dip");
-            });
+            labA.textContent = ""; // a silent computer is not "ready"
+            for (const n of [1, 2, 3]) soon(150 + n * 330, () => B.miss(n));
+            break;
+          case "takeover":
+            // Nobody hands over: the backup counted three missed signals and takes over itself.
+            B.role("command");
+            flow("B", true);
+            on(drone, "dip");
             break;
           default:
         }
