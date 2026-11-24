@@ -37,13 +37,13 @@ NARRATED_STEPS = {2: "g_step2", 3: "g_step3", 7: "g_step7", 8: "g_step8", 9: "g_
 Shot = tuple[list[str], float] | None  # (elements to frame, the most it may zoom)
 STEP_SHOTS: dict[int, Shot] = {
     1: None,
-    2: ([".col-side .progress-text", ".steps > li:nth-child(1)", ".steps > li:nth-child(2)"], 1.9),
+    2: ([".col-side .progress-text", ".focus-step"], 1.9),  # the Now card: restarted
     3: (["h1.headline", "section.system.compact"], 1.7),  # Node B is flying the drone
     4: None,
     5: None,
     6: None,
     7: (["panel:Handover close-up"], 1.7),  # misses 1, 2, 3, then the takeover column
-    8: ([".steps > li:nth-child(7)", ".steps > li:nth-child(8)"], 1.8),  # stood down
+    8: ([".col-side .progress-text", ".focus-step"], 1.8),  # the Now card: stood down
     9: (["h1.headline", "section.system.compact"], 1.7),  # link cut, A still flying
     10: None,
 }
@@ -62,7 +62,7 @@ RINGS: dict[str, list[Ring]] = {
         ("backup.", 1, '[aria-label="Node B"]', 2.0),
         ("falls.", 1, '[aria-label="Drone simulator"]', 2.2),
     ],
-    "g_step2": [("back", 1, ".steps > li:nth-child(2) .step-title .chip", 2.6)],
+    "g_step2": [("back", 1, ".focus-step .step-title .chip", 2.6)],
     "g_step3": [("hands", 1, "h1.headline", 2.6)],
     "g_step7": [
         ("one,", 1, "miss:1", 0.9),
@@ -70,7 +70,7 @@ RINGS: dict[str, list[Ring]] = {
         ("three,", 2, "miss:3", 1.0),  # the first "three" is "misses three"
         ("takes", 1, "takeover", 2.4),
     ],
-    "g_step8": [("steps", 1, ".steps > li:nth-child(8) .step-title .chip", 2.4)],
+    "g_step8": [("steps", 1, ".focus-step .step-title .chip", 2.4)],
     "g_step9": [
         ("cut", 1, "section.system.compact .wire.inline", 2.4),
         ("still", 1, "h1.headline", 2.2),
