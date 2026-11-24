@@ -89,7 +89,7 @@ def rings(p: Plan, beat: str) -> list[tuple[float, str, float]]:
 
 
 AUTHOR = "Samantha Chan"  # on the title and closing cards
-TITLE_LEAD = 1.0  # the title card is up this long before the narration, and stays to "Here"
+TITLE_LEAD = 0.7  # the title card is up this long before the narration, and stays to "Here"
 # The results card is the payoff, side by side, as the narration says it (docs/video/script.md):
 # without hover the drone hits the ground (record.py puts in the take's time, else "< 2 s");
 # with it the backup takes over under the 100 ms limit, every time (record.py checks the QNX
@@ -113,7 +113,7 @@ class Beat:
 
 def _beats() -> list[Beat]:
     return [
-        Beat("baseline", 1, tail=2.4),  # "It falls." then the crash, 1.6 s later
+        Beat("baseline", 1, tail=2.1),  # "It falls." then the crash, 1.6 s after the freeze
         Beat("idea", 2, lead=TITLE_LEAD),
         Beat("terminal", 3),
         Beat("g_start", 4),
@@ -123,7 +123,7 @@ def _beats() -> list[Beat]:
         Beat("g_step7", 7),
         Beat("g_step8", 8),
         Beat("g_step9", 9),
-        Beat("g_end", 10, min_s=4.6, lead=1.9),
+        Beat("g_end", 10, min_s=4.3, lead=1.9),
         Beat("why", 11),
         Beat("results", 12, tail=3.0),  # the closing card holds 3 s after the last word
     ]
@@ -203,8 +203,8 @@ def why_parts(p: Plan) -> list[tuple[str, float, float]]:
 
 
 def node_schedule(p: Plan) -> list[dict]:
-    cues = [("Why", "procs"), ("when", "fail"), ("restarts", "restart"), ("without", "steady")]
-    cues += [("Switching", "ladder"), ("last", "last")]
+    cues = [("Why", "procs"), ("so", "fail"), ("restarts", "restart"), ("without", "steady")]
+    cues += [("Switching", "ladder"), ("last", "last"), ("Only", "app")]
     return [{"t": 0.0, "op": "frame"}] + [
         {"t": round(p.at("why", w) - 0.1, 3), "op": op} for w, op in cues
     ]
@@ -244,7 +244,7 @@ def code_schedule(p: Plan) -> list[dict]:
 
 def results_schedule(p: Plan) -> list[dict]:
     """Each figure lights as it is said (a little early, as the rings do), then the closing."""
-    cues = [("Without", "crash"), ("With", "takeover"), ("Open", "repo")]
+    cues = [("Without", "crash"), ("With", "takeover"), ("Plug", "repo")]
     return [
         {"t": 0.0, "op": "show", "card": "results"},
         *(
@@ -308,8 +308,8 @@ def captions(p: Plan, facts: dict) -> list[tuple[str, float, float, str]]:
             end("g_step2"),
             num(
                 "restart_ms",
-                "Step 2 · flight software freezes → restarted, back in {:.0f} ms",
-                "Step 2 · flight software freezes → restarted",
+                "Step 2 · control program freezes → restarted, back in {:.0f} ms",
+                "Step 2 · control program freezes → restarted",
             ),
         ),
         (
