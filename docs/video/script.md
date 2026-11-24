@@ -35,9 +35,9 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 **On screen:** a terminal on the VM: `ssh node-a uname -a` (QNX node-a 8.0.0 … x86_64), then `pidin -F "%N %p %J"` (control 45f, redundancy 40f, iogw 40f, faultd 10f). A comment line under it explains health: it runs at 50, but while idle `pidin` shows the priority of the last message it handled (usually 40).
 
 **Narration:**
-> These are real Q-N-X eight computers. Each part is its own program, and the urgent ones go first.
+> These two computers really run Q-N-X, version eight. Each part is its own program, and the urgent ones go first.
 
-**Label:** "QNX 8.0.0 in QEMU · separate programs, real-time priorities"
+**Label:** "Two QNX 8.0.0 computers, in QEMU · separate programs, real-time priorities"
 
 ## The gauntlet, live on QNX
 

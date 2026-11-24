@@ -287,7 +287,7 @@
       { class: "ex-node", id },
       h("div", { class: "ex-head" }, h("span", { class: "ex-name", text: name }), role),
       h("div", { class: "ex-procs" }, procs),
-      h("div", { class: "ex-foot", text: "QNX 8.0 · same software" }),
+      h("div", { class: "ex-foot", text: "on board · QNX 8.0 · same software" }),
       miss,
     );
     const api = {

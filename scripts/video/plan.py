@@ -298,8 +298,8 @@ def captions(p: Plan, facts: dict) -> list[tuple[str, float, float, str]]:
             end("terminal"),
             num(
                 "qnx_version",
-                "QNX {} in QEMU · separate programs, real-time priorities",
-                "QNX in QEMU · separate programs, real-time priorities",
+                "Two QNX {} computers, in QEMU · separate programs, real-time priorities",
+                "Two QNX computers, in QEMU · separate programs, real-time priorities",
             ),
         ),
         (
