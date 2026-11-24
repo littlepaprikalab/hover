@@ -80,6 +80,7 @@ result "SDP environment script ($QNX_ENV)" test -r "$QNX_ENV"
 result "qcc on the path" which qcc
 result "mkqnximage on the path" which mkqnximage
 result "qcc has target gcc_ntox86_64" sh -c 'qcc -V 2>&1 | grep -q "gcc_ntox86_64"'
+mkdir -p "$HERE/envcheck/build"   # git-ignored, so missing in a fresh clone
 result "hello-world builds with qcc" qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror \
     -o "$HERE/envcheck/build/udpcheck" "$HERE/envcheck/udpcheck.c" -l socket
 

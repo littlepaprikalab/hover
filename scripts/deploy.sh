@@ -57,8 +57,13 @@ for n in "${nodes[@]}"; do
         # A permanent ARP entry for the peer, so heartbeats reach it as soon as it resumes
         # from a freeze (docs/06, "Freezing a node"). Lost when the node reboots; set again
         # on every start.
+        # `arp -S` deletes the old entry first. Just after a reboot there is none: it prints
+        # "writing to routing socket: No such file or directory" but sets the entry all the
+        # same, so check the entry rather than its output.
         peer=b; [ "$n" = b ] && peer=a
-        "${SSH[@]}" "node-$n" "arp -S $(opt $peer IP) $(opt $peer MACADDR) >/dev/null"
+        peer_ip=$(opt $peer IP)
+        "${SSH[@]}" "node-$n" "arp -S $peer_ip $(opt $peer MACADDR) >/dev/null 2>&1; arp -n $peer_ip | grep -q permanent" ||
+            { echo "node $n: no permanent ARP entry for node $peer ($peer_ip)" >&2; exit 1; }
         # `on -d` (QNX: spawn detached) returns at once and outlives the ssh session. Do not
         # write `cd ... && nohup ... &`: the `&` backgrounds the whole list in a subshell that
         # keeps the ssh session's output open, and ssh never returns (docs/06).
