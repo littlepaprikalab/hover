@@ -742,6 +742,21 @@ class Recorder:
         out["dates"] = [dates[0], dates[-1]] if dates else []
         return out
 
+    @staticmethod
+    def check_results(res: dict) -> None:
+        """The results card says what the narration says (plan.RESULTS). Warn if the QNX
+        run records no longer back it."""
+        t = res["takeover"]
+        problems = [
+            f"best {s} streak is {res[s]['streak']}, the card says {n} in a row"
+            for s, n in (("suite", 3), ("gauntlet", 10))
+            if res[s]["streak"] < n
+        ]
+        if t["max"] is None or t["max"] >= 100:
+            problems.append(f"slowest takeover {t['max']} ms, the card says under 100 ms")
+        for p in problems:
+            print(f"WARNING: results card: {p} (run records in --runs)", file=sys.stderr)
+
     async def cards(self) -> None:
         p = self.plan
         idea = dict((n, (a, b)) for n, a, b in P.idea_parts(p))
@@ -772,10 +787,6 @@ class Recorder:
             P.explainer_schedule(p),
             p.beat("idea").dur - idea["explainer"][0] + 0.6,
         )
-        for beat, (title, sub) in P.CHAPTERS.items():
-            await self.card(
-                f"card_{beat}", "chapter", {"title": title, "sub": sub}, [], P.CHAPTER_S + 0.6
-            )
         why = dict((n, (a, b)) for n, a, b in P.why_parts(p))
         restart = self.facts.get("restart_ms")
         await self.card(
@@ -795,54 +806,13 @@ class Recorder:
         res = self.results_data()
         self.facts["results"] = res
         self._save_facts()
-        t = res["takeover"]
-        to_range = f"{t['min']:.0f}–{t['max']:.0f} ms" if t["min"] is not None else "—"
-        where = "on QNX" if not self.preview else "in local preview"
-        dates = res["dates"]
-        span = (
-            f"{dates[0][:4]}-{dates[0][4:6]}-{dates[0][6:]}"
-            + (
-                f" to {dates[1][:4]}-{dates[1][4:6]}-{dates[1][6:]}"
-                if dates and dates[1] != dates[0]
-                else ""
-            )
-            if dates
-            else ""
-        )
+        if not self.preview:
+            self.check_results(res)
         data = {
             "heading": "On QNX 8.0" if not self.preview else "Local preview (Linux nodes)",
-            "tiles": [
-                {
-                    "key": "suite",
-                    "lab": "Test suite",
-                    "big": f"{res['suite']['streak']} in a row",
-                    "sub": f"{res['suite']['passed']} of {res['suite']['runs']} runs passed {where}",  # noqa: E501
-                },
-                {
-                    "key": "gauntlet",
-                    "lab": "10 failures, one flight",
-                    "big": f"{res['gauntlet']['streak']} in a row",
-                    "sub": f"{res['gauntlet']['passed']} of {res['gauntlet']['runs']} runs passed {where}",  # noqa: E501
-                },
-                {
-                    "key": "takeover",
-                    "lab": "Backup takes over in",
-                    "big": to_range,
-                    "sub": f"{t['n']} takeovers, "
-                    + ("all under the 100 ms limit" if (t["max"] or 999) < 100 else "limit 100 ms"),
-                },
-            ],
+            "tiles": [{"key": k, "lab": lab, "big": big} for k, lab, big in P.RESULTS],
             "repo": "github.com/littlepaprikalab/hover",
             "repo_note": "code · run records · build instructions",
-            "note": f"From the run records{', ' + span if span else ''}"
-            + (
-                f"; {res['excluded']} runs with tightened limits left out"
-                if res["excluded"]
-                else ""
-            )
-            + ".",
-            "qnx_used": "message passing · pulses · timers · ionotify · posix_spawn"
-            " · real-time priorities",
             "closing": {
                 "tagline": "Keep machines running when a computer fails.",
                 "repo": "github.com/littlepaprikalab/hover",

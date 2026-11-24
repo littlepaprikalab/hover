@@ -70,20 +70,17 @@ body.clear { background: transparent; }
 
 /* ----- results ------------------------------------------------------------------------- */
 
-.res { position: absolute; inset: 90px 150px 150px; display: flex; flex-direction: column; gap: 38px; }
+.res { position: absolute; inset: 60px 150px 150px; display: flex; flex-direction: column; justify-content: center; gap: 48px; }
 .res h1 { margin: 0; font: var(--head-weight) 76px var(--font-head); letter-spacing: 0.01em; text-transform: uppercase; }
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-.tile { background: var(--card); border: var(--bw) solid var(--card-line); border-radius: var(--radius); padding: 30px 34px; min-height: 300px; transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease; }
-.tile .lab { font: 800 24px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.tile .big { white-space: nowrap; font: 800 74px var(--font-head); line-height: 1.05; margin-top: 18px; }
-.tile .sub { font-size: 30px; line-height: 1.35; margin-top: 14px; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.tile { background: var(--card); border: var(--bw) solid var(--card-line); border-radius: var(--radius); padding: 34px 34px 44px; transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease; }
+.tile .lab { font: 800 26px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tile .big { white-space: nowrap; font: 800 80px var(--font-head); line-height: 1.05; margin-top: 22px; }
 .tile.focus, .repo.focus { border-color: var(--alert); box-shadow: 0 0 0 6px var(--alert); transform: translateY(-6px); }
 .repo { background: var(--card); border: var(--bw) solid var(--card-line); border-radius: var(--radius); padding: 26px 34px; display: flex; justify-content: space-between; align-items: center; gap: 24px; transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease; }
 .repo .url { font-size: 46px; }
 .repo .what { font-size: 28px; color: var(--muted); }
 .note { font-size: 24px; color: var(--muted); }
-.qnx-used { display: flex; gap: 22px; align-items: baseline; font-size: 28px; color: var(--ink); }
-.qnx-used b { font: 800 24px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--alert); white-space: nowrap; }
 
 /* ----- captions (laid over the footage) ------------------------------------------------ */
 
@@ -220,13 +217,6 @@ body.clear { background: transparent; }
 .nd-ladder span { flex: 1; text-align: center; padding: 10px; border: 3px solid var(--grid); border-radius: 12px; background: var(--card); font: 700 26px var(--font-head); color: var(--muted); transition: all 0.25s; }
 .nd-ladder span.lit { border-color: var(--ink); color: var(--ink); background: var(--ok-tint); }
 .nd-ladder span.last { border-color: var(--alert); color: var(--alert-ink); background: var(--alert); }
-
-/* ----- chapter cards --------------------------------------------------------------------- */
-
-.ch { position: absolute; inset: 0; display: flex; align-items: center; gap: 56px; padding: 0 220px 120px; }
-.ch-bar { width: 22px; height: 230px; border-radius: 11px; background: var(--alert); flex: none; }
-.ch-t b { display: block; font: 900 104px/1.02 var(--font-head); letter-spacing: -0.01em; }
-.ch-t span { display: block; font: 600 46px var(--font-head); color: var(--muted); margin-top: 14px; }
 
 /* ----- the drone view (384×864, beside the dashboard) ---------------------------------- */
 

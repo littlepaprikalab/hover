@@ -117,9 +117,6 @@ class Edit:
 
     def build(self) -> None:
         p = self.plan
-        for beat in P.CHAPTERS:
-            b = p.beat(beat)
-            self.part(b, 0.0, b.dur, f"card_{beat}", 0.0)
         # No failover: calm flight, then the demo from just after its reset; the primary
         # freezes as the narration says "It falls".
         b = p.beat("baseline")
@@ -176,7 +173,7 @@ class Edit:
             self.part(b, x, y - x, f"card_{name}", 0.0)
         b = p.beat("results")
         self.part(b, 0.0, b.dur, "card_results", 0.0)
-        self.parts.sort(key=lambda part: part["start"])  # chapters were added first
+        self.parts.sort(key=lambda part: part["start"])
         # A short dip to the page colour where one take gives way to another (a scene change),
         # and at the very start and end; continuous footage (the gauntlet's beats) runs on.
         for prev, part in zip([None, *self.parts], self.parts, strict=False):

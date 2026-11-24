@@ -89,13 +89,15 @@ def rings(p: Plan, beat: str) -> list[tuple[float, str, float]]:
 
 
 AUTHOR = "Samantha Chan"  # on the title and closing cards
-CHAPTERS = {
-    "ch_without": ("Without failover", "One computer, and it stops"),
-    "ch_gauntlet": ("The gauntlet", "10 failures in one flight, live on QNX"),
-    "ch_why": ("Why QNX", "Restart a part, not the computer"),
-    "ch_results": ("Results", "Measured on the QNX nodes"),
-}
-CHAPTER_S = 1.0
+TITLE_LEAD = 2.0  # the title card is up this long before "Hover makes that switch", so it reads
+# The results card shows exactly the three figures the narration says (docs/video/script.md):
+# the M2 acceptance on QNX (docs/07: 3 suites and 10 gauntlets in a row) and the takeover
+# limit. record.py checks that the QNX run records still back them.
+RESULTS = [
+    ("suite", "Full test suite", "3 in a row"),
+    ("gauntlet", "10 failures, one flight", "10 in a row"),
+    ("takeover", "Every takeover", "< 100 ms"),
+]
 
 
 @dataclass
@@ -111,11 +113,9 @@ class Beat:
 
 def _beats() -> list[Beat]:
     return [
-        Beat("ch_without", None, min_s=CHAPTER_S),
         Beat("baseline", 1, tail=2.4),  # "It falls." then the crash, 1.6 s later
-        Beat("idea", 2),
+        Beat("idea", 2, lead=TITLE_LEAD),
         Beat("terminal", 3),
-        Beat("ch_gauntlet", None, min_s=CHAPTER_S),
         Beat("g_start", 4),
         Beat("g_step2", 5),
         Beat("g_step3", 6),
@@ -124,9 +124,7 @@ def _beats() -> list[Beat]:
         Beat("g_step8", 8),
         Beat("g_step9", 9),
         Beat("g_end", 10, min_s=4.6, lead=1.9),
-        Beat("ch_why", None, min_s=CHAPTER_S),
         Beat("why", 11),
-        Beat("ch_results", None, min_s=CHAPTER_S),
         Beat("results", 12, min_s=21.0),
     ]
 
@@ -230,12 +228,14 @@ def code_schedule(p: Plan) -> list[dict]:
 
 
 def results_schedule(p: Plan) -> list[dict]:
+    """Each figure lights as it is said (a little early, as the rings do), then the closing."""
+    cues = [("test", "suite"), ("ten-failure", "gauntlet"), ("Every", "takeover"), ("Open", "repo")]
     return [
         {"t": 0.0, "op": "show", "card": "results"},
-        {"t": p.at("results", "test"), "op": "focus", "tile": "suite"},
-        {"t": p.at("results", "ten-failure"), "op": "focus", "tile": "gauntlet"},
-        {"t": p.at("results", "Every"), "op": "focus", "tile": "takeover"},
-        {"t": p.at("results", "Open"), "op": "focus", "tile": "repo"},
+        *(
+            {"t": round(p.at("results", w) - RING_EARLY, 3), "op": "focus", "tile": tile}
+            for w, tile in cues
+        ),
         {"t": p.at("results", "Hover:") - 0.4, "op": "show", "card": "closing"},
     ]
 
