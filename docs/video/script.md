@@ -24,7 +24,7 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 ## The idea
 
-**On screen:** the title card ("hover · a failover kit for QNX 8.0 · for robots, medical devices and drones that can't just stop", and the byline), up for about 6 s: from 1 s before the narration until "Here", while the voice says what hover is (a kit for any machine that runs on QNX). Then the explainer: Node A (blue) and Node B (amber), the drone, "I'm alive" signals each way, and the recovery ladder, each step acted out as it is named.
+**On screen:** the title card ("hover · a failover kit for QNX 8.0 · for robots, medical devices and drones that can't just stop", and the byline), up for about 6 s: from 1 s before the narration until "Here", while the voice says what hover is (a kit for any machine that runs on QNX). Then the explainer: Node A (blue) and Node B (amber), the drone, "I'm alive" signals each way, and the recovery ladder, each step acted out as it is named: one story up the ladder, in which the main computer, A, gets worse rung by rung (a late check-in, a restart, "keeps crashing", handing over) until at the last rung it freezes, B counts three missed signals and takes command. Command moves once, from A to B.
 
 **Narration:**
 > Hover is a kit that makes that switch, for any machine that runs on Q-N-X. Here, the main computer flies the drone; the backup follows along, ready, and the two send each other an "I'm alive" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.
@@ -63,7 +63,7 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 ## Results and close
 
-**On screen:** the results card: "On QNX 8.0", then the figures the narration says, two by two and each lit as it is said: "Without hover: on the ground in 1.6 s" (in red, the baseline take's time) beside "With hover: the backup takes over in < 100 ms", then "Full test suite · 3 in a row" and "10 failures, one flight · 10 in a row", and the repository address. Then the closing card with the repository address and the credits (Claude Code, ElevenLabs). The streaks are the M2 acceptance on QNX (docs/07); `record.py` warns if the QNX run records no longer back the figures.
+**On screen:** the results card: "On QNX 8.0", then the payoff side by side, each half lit as it is said: "Without hover: on the ground in 1.6 s" (in red, the baseline take's time) and "With hover: the backup takes over in < 100 ms"; and the repository address. Then the closing card with the repository address and the credits (Claude Code, ElevenLabs). `record.py` warns if a QNX run record has a takeover at 100 ms or more ("every time"). Pass streaks are left out on purpose: they are our evidence, not the viewer's point, and the gauntlet's "10 / 10" is already on screen.
 
 **Narration:**
-> Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. On Q-N-X, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Open source, built with Claude Code. Hover: keep machines running when a computer fails.
+> Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. Open source, built with Claude Code. Hover: keep machines running when a computer fails.

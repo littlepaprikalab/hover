@@ -76,7 +76,7 @@ body.clear { background: transparent; }
 .tile.tone-alert .big { color: var(--alert); }
 .tile { background: var(--card); border: var(--bw) solid var(--card-line); border-radius: var(--radius); padding: 34px 34px 44px; transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease; }
 .tile .lab { font: 800 26px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.tile .big { white-space: nowrap; font: 800 80px var(--font-head); line-height: 1.05; margin-top: 22px; }
+.tile .big { white-space: nowrap; font: 800 104px var(--font-head); line-height: 1.05; margin-top: 22px; }
 .tile.focus, .repo.focus { border-color: var(--alert); box-shadow: 0 0 0 6px var(--alert); transform: translateY(-6px); }
 .repo { background: var(--card); border: var(--bw) solid var(--card-line); border-radius: var(--radius); padding: 26px 34px; display: flex; justify-content: space-between; align-items: center; gap: 24px; transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease; }
 .repo .url { font-size: 46px; }
@@ -160,7 +160,7 @@ body.clear { background: transparent; }
 .ex-proc[data-state="down"] em { background: var(--alert-tint); color: var(--alert-text); }
 .ex-proc[data-state="back"] em { background: var(--ok-tint); color: var(--ok-text); }
 .ex-foot { position: absolute; bottom: 16px; left: 28px; font: 600 22px var(--font-mono); color: var(--muted); }
-.ex-miss { position: absolute; top: 34px; left: calc(100% + 22px); font: 800 28px var(--font-head); color: var(--alert); opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+.ex-miss { position: absolute; top: calc(100% + 18px); left: 0; font: 800 28px var(--font-head); color: var(--alert); opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
 .ex-miss.in { opacity: 1; }
 
 .ex-hb { position: absolute; left: 690px; top: 610px; width: 540px; height: 90px; opacity: 0; transition: opacity 0.5s; }

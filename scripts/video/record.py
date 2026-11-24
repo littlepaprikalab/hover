@@ -744,18 +744,15 @@ class Recorder:
 
     @staticmethod
     def check_results(res: dict) -> None:
-        """The results card says what the narration says (plan.RESULTS). Warn if the QNX
-        run records no longer back it."""
+        """The results card and the narration say every takeover is under 100 ms. Warn if
+        the QNX run records no longer back that."""
         t = res["takeover"]
-        problems = [
-            f"best {s} streak is {res[s]['streak']}, the card says {n} in a row"
-            for s, n in (("suite", 3), ("gauntlet", 10))
-            if res[s]["streak"] < n
-        ]
         if t["max"] is None or t["max"] >= 100:
-            problems.append(f"slowest takeover {t['max']} ms, the card says under 100 ms")
-        for p in problems:
-            print(f"WARNING: results card: {p} (run records in --runs)", file=sys.stderr)
+            print(
+                f"WARNING: results card: slowest takeover {t['max']} ms, the card says under"
+                " 100 ms every time (run records in --runs)",
+                file=sys.stderr,
+            )
 
     async def cards(self) -> None:
         p = self.plan

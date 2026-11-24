@@ -276,7 +276,7 @@
         row.querySelector("em").textContent = note;
       },
       miss(n) {
-        miss.textContent = n ? `missed heartbeats: ${"●".repeat(n)} ${n}` : "";
+        miss.textContent = n ? `missed signals: ${"●".repeat(n)} ${n}` : "";
         on(miss, "in", Boolean(n));
       },
     };
@@ -313,6 +313,15 @@
       on(lab, "live", yes);
     };
     const rung = (n) => rungs.forEach((r, i) => (on(r, "lit", i === n), on(r, "done", i < n)));
+    // A rung's follow-ups are cancelled by the next rung, so a late reset from one cannot
+    // wipe what the next one shows (L1's "restarted" cleared L2's "keeps crashing").
+    let pending = [];
+    const soon = (ms, fn) => pending.push(later(ms, fn));
+    const nextRung = (n) => {
+      pending.forEach(clearTimeout);
+      pending = [];
+      rung(n);
+    };
     const show = (el) => el.classList.add("in");
     return {
       run(ev) {
@@ -339,38 +348,35 @@
             show(ladder);
             break;
           case "L0":
-            rung(0);
+            nextRung(0);
             A.proc("control", "late", "late · logged");
-            later(1200, () => A.proc("control", "", ""));
+            soon(1200, () => A.proc("control", "", ""));
             break;
           case "L1":
-            rung(1);
+            nextRung(1);
             A.proc("control", "down", "hung · restarting");
-            later(600, () => A.proc("control", "back", "restarted"));
-            later(1600, () => A.proc("control", "", ""));
+            soon(600, () => A.proc("control", "back", "restarted"));
+            soon(1600, () => A.proc("control", "", ""));
             break;
+          // One story up the ladder: the main computer, A, gets worse rung by rung, and only at
+          // L3 does command move, once, to the backup, B, as the narration names it. (L2 used
+          // to hand over to B and L3 then froze B: command flashed A → B → A in two seconds.)
           case "L2":
-            rung(2);
+            nextRung(2);
             A.proc("control", "down", "keeps crashing");
             A.role("handing");
-            later(700, () => {
-              A.role("standby");
-              A.proc("control", "", "");
-              B.role("command");
-              flow("A", false);
-              flow("B", true);
-            });
             break;
           case "L3":
-            rung(3);
-            B.role("frozen");
-            on(B.el, "frozen");
-            on(dotsBA, "stopped");
-            flow("B", false);
-            for (const n of [1, 2, 3]) later(300 + n * 330, () => A.miss(n));
+            nextRung(3);
+            A.role("frozen");
+            on(A.el, "frozen");
+            on(dotsAB, "stopped");
+            flow("A", false);
+            labA.textContent = ""; // a frozen computer is not "ready"
+            for (const n of [1, 2, 3]) later(300 + n * 330, () => B.miss(n));
             later(1500, () => {
-              A.role("command");
-              flow("A", true);
+              B.role("command");
+              flow("B", true);
               on(drone, "dip");
             });
             break;
