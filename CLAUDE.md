@@ -67,7 +67,7 @@ scripts/                  host scripts: start/stop nodes, network, deploy, freez
 The coding session may run on a machine without QNX. So:
 
 - `node/logic/` is plain C11 with unit tests that build and run on Linux (`make -C node HOST=linux test`).
-- `node/posix/` is a Linux implementation of the same glue interface (timerfd, eventfd, fork/exec instead of QNX channels and pulses). With it, both nodes can run as Linux processes against the rig for end-to-end tests in CI.
+- `node/posix/` is a Linux implementation of the same glue interface (Unix-domain datagram sockets, timerfd, `poll()` and `posix_spawn` instead of QNX channels, pulses and timers). With it, both nodes can run as Linux processes against the rig for end-to-end tests in CI.
 - The rig's tests (`pytest`) cover the plant, arbiter, expectation checker and scenario runner without any nodes.
 - **The QNX build is the product.** The Linux glue exists to test logic, and the README must say so. Freezing a node is done differently on Linux (`SIGSTOP` on the node's processes) than on QEMU (`SIGSTOP` on the QEMU process); the rig hides this behind one interface.
 

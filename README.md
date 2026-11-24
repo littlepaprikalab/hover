@@ -2,7 +2,7 @@
 
 A failover kit for QNX 8.0 control applications. Two QNX computers fly a simulated drone; when one fails, the other takes over in under 100 ms.
 
-Built for the QNX Global Hackathon 2026, category **Robotics & Medical**.
+By Samantha Chan, for the QNX Global Hackathon 2026, category **Robotics & Medical**.
 
 ## Demo
 
