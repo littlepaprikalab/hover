@@ -92,6 +92,12 @@ def test_word_timing_matches_pauses_to_punctuation():
     assert words[-1]["end"] == pytest.approx(4.5, abs=0.01)
 
 
+def test_every_caption_line_fits_the_frame(p):
+    for ph in plan.phrases(p):
+        text = " ".join(w["text"] for w in ph["words"])
+        assert len(text) <= plan.PHRASE_MAX, text
+
+
 def test_caption_text_writes_qnx():
     assert narration.caption_form("Both run Q-N-X eight, Q-N-X.") == "Both run QNX 8, QNX."
 
