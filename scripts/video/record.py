@@ -10,7 +10,8 @@ terminal, code, results) and the captions. See scripts/video/README.md.
 
 Takes, in order: console (the system row and the recovery ladder), baseline (no failover:
 the drone falls), gauntlet (paused after each narrated step for as long as its narration),
-then the cards and captions. --only picks some of them.
+each followed by its drone view, then the cards and captions. --only picks some of them;
+--only drones redraws both drone views from the recorded takes, without flying again.
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan as P  # noqa: E402
 
 ROOT = P.ROOT
-TAKES = ("baseline", "gauntlet", "cards", "captions")
+TAKES = ("baseline", "gauntlet", "drones", "cards", "captions")
 QNX_APIS = [
     "name_attach",
     "name_open",
@@ -568,6 +569,18 @@ class Recorder:
         )
         await page.context.close()
         return state
+
+    async def drones(self) -> None:
+        """Redraw the drone views of takes recorded earlier (after a change to the drone card).
+        A take recorded in this run has had its drone view drawn already."""
+        only = set(self.args.only.split(",")) if self.args.only else set(TAKES)
+        for take in ("baseline", "gauntlet"):
+            if take in only:
+                continue  # drawn right after its take, in this run
+            if (self.out / "takes" / take / "take.json").exists():
+                await self.drone_view(take)
+            else:
+                log(f"drones: no {take} take in {self.out}/takes; skipped")
 
     async def drone_view(self, take: str) -> None:
         """Replay a take's drone, from the rig's altitude stream, as the strip beside it."""
