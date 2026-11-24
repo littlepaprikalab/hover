@@ -110,8 +110,8 @@ window.__ring = (target, ms) => {
   Object.assign(ring.style, {
     position: 'absolute', left: `${x0 / z}px`, top: `${y0 / z}px`,
     width: `${(x1 - x0) / z}px`, height: `${(y1 - y0) / z}px`,
-    border: '4px solid #F2B705', borderRadius: '14px', zIndex: 9999, pointerEvents: 'none',
-    boxShadow: '0 0 0 2px rgba(27,37,89,0.85), 0 0 22px 4px rgba(242,183,5,0.55)',
+    border: '4px solid __RING__', borderRadius: '14px', zIndex: 9999, pointerEvents: 'none',
+    boxShadow: '0 0 0 2px rgba(__OUTLINE__,0.85), 0 0 22px 4px rgba(__GLOW__,0.55)',
   });
   document.body.appendChild(ring);
   const fade = 280;
@@ -328,7 +328,7 @@ class Recorder:
             "document.addEventListener('DOMContentLoaded', () => {"
             f" document.documentElement.style.zoom = '{self.args.zoom}'; }});\n"
             + CAMERA_JS
-            + RING_JS
+            + self.ring_js()
         )
         page = await ctx.new_page()
         await page.goto(f"{self.args.url.rstrip('/')}/#/{hash_}")
@@ -630,6 +630,12 @@ class Recorder:
         await cast.stop()
         self.save_take(d, cast, t0, {"start": t0}, {"card": kind})
         await ctx.close()
+
+    def ring_js(self) -> str:
+        """RING_JS in this skin's ring colours (plan.RING_COLOURS)."""
+        ring, outline, glow = P.RING_COLOURS.get(self.args.skin, P.RING_COLOURS["chart"])
+        js = RING_JS.replace("__RING__", ring).replace("__OUTLINE__", outline)
+        return js.replace("__GLOW__", glow)
 
     @property
     def preview(self) -> bool:

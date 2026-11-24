@@ -22,7 +22,27 @@ WIDTH, HEIGHT = 1920, 1080
 # and the subtitles in the band below, so nothing on the dashboard is ever covered.
 DASH_W, HEIGHT_DASH = 1536, 864
 DRONE_W = WIDTH - DASH_W
-BACKGROUND = "#EFE8DA"  # the Chart skin's page colour
+BACKGROUND = "#EFE8DA"  # the Chart skin's page colour; page_colour() gives each skin's
+SKINS_CSS = ROOT / "dashboard/css/skins.css"
+# Highlight rings, per skin: (border, outline rgb, glow rgb). Gold reads on Chart's and
+# Logbook's pale pages; on Placard's yellow page a blue ring does.
+RING_COLOURS = {
+    "chart": ("#F2B705", "27,37,89", "242,183,5"),
+    "logbook": ("#F2B705", "34,33,29", "242,183,5"),
+    "placard": ("#1F4FD8", "255,246,230", "31,79,216"),
+}
+
+
+def page_colour(skin: str) -> str:
+    """A skin's page colour (--page in dashboard/css/skins.css): the frame's background around
+    the dashboard and the colour scenes dip to."""
+    css = SKINS_CSS.read_text()
+    sel = r':root\[data-skin="' + re.escape(skin) + r'"\]'
+    pat = sel + r"\s*\{[^}]*?--page:\s*(#[0-9A-Fa-f]{6})"
+    m = re.search(pat, css)
+    return m.group(1) if m else BACKGROUND
+
+
 LEAD = 0.4  # the narration starts this long into its beat
 TAIL = 0.5  # and the beat runs on this long after it ends
 

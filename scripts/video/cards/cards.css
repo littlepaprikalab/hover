@@ -203,6 +203,10 @@ body.clear { background: transparent; }
 .rung-who { font: 800 18px var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; white-space: nowrap; }
 .rung-who.a { color: var(--a); }
 .rung-who.b { color: var(--b); }
+/* Logbook's typewriter face is wider: keep each rung and the drone's label on one line. */
+:root[data-skin="logbook"] .rung2 { font-size: 23px; }
+:root[data-skin="logbook"] .rung-when { font-size: 18px; }
+:root[data-skin="logbook"] .ex-dlab { font-size: 21px; white-space: nowrap; }
 .rung2.lit .rung-when, .rung2.done .rung-when, .rung2.lit .rung-who, .rung2.done .rung-who { opacity: 1; }
 /* L3 is the other case, from a fresh start: the stage dips briefly before it. */
 .ex.reset :is(.ex-node, .ex-wires, .ex-cmdlab, .ex-hb) { animation: exReset 0.45s ease-in-out; }

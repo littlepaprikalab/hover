@@ -28,6 +28,8 @@ python3 scripts/video/assemble.py --out video
 
 `assemble.py` takes about 3 minutes. The output is in `video/`, which git ignores.
 
+**Other skins.** `--skin logbook` or `--skin placard` records the same video in the dashboard's other skins (docs/05); give each its own `--out` (for example `video-logbook`), and `assemble.py --out video-logbook` cuts it. The frame around the dashboard and the scene dips take the recorded skin's page colour (`plan.page_colour`, read from `dashboard/css/skins.css`), and the highlight rings its ring colour (`plan.RING_COLOURS`: gold on Chart and Logbook, blue on Placard's yellow page). Chart is the one docs/08 recommends for YouTube.
+
 ## Local preview
 
 The same commands work against Linux local mode (`python3 -m rig local --serve`). Leave out `--node-shell`: every frame then carries a "LOCAL PREVIEW · Linux nodes, not QNX" label, and the terminal card shows Linux. The preview is for checking the edit. Only footage from the QNX nodes goes in the submitted video (docs/08).

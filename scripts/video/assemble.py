@@ -59,6 +59,10 @@ class Edit:
     def __init__(self, out: Path, crf: int) -> None:
         self.out, self.crf = out, crf
         self.plan = P.Plan()
+        # The frame around the dashboard and the scene dips take the recorded skin's page colour.
+        rec = out / "recording.json"
+        skin = json.loads(rec.read_text()).get("skin", "chart") if rec.exists() else "chart"
+        self.bg = P.page_colour(skin)
         self.takes: dict[str, Take] = {}
         self.parts: list[dict] = []  # in video order
         self.badges: list[tuple[float, float, int]] = []
@@ -219,10 +223,9 @@ class Edit:
         lst.write_text("\n".join(lines) + "\n")
         return lst
 
-    @staticmethod
-    def dips(part: dict) -> str:
+    def dips(self, part: dict) -> str:
         """Fade filters for a scene change: from and to the page colour, DIP seconds each."""
-        colour = "0x" + P.BACKGROUND.lstrip("#")
+        colour = "0x" + self.bg.lstrip("#")
         out = ""
         if part.get("fade_in"):
             out += f",fade=t=in:st=0:d={DIP}:color={colour}"
@@ -258,7 +261,7 @@ class Edit:
             graph = (
                 f"[0:v]fps={P.FPS},scale={P.DASH_W}:{P.HEIGHT_DASH}:flags=lanczos,{hold}[m];"
                 f"[1:v]fps={P.FPS},scale={P.DRONE_W}:{P.HEIGHT_DASH}:flags=lanczos,{hold}[d];"
-                f"color=c={P.BACKGROUND}:s={P.WIDTH}x{P.HEIGHT}:r={P.FPS}[bg];"
+                f"color=c={self.bg}:s={P.WIDTH}x{P.HEIGHT}:r={P.FPS}[bg];"
                 f"[bg][m]overlay=0:0:shortest=1[x];[x][d]overlay={P.DASH_W}:0:shortest=1"
                 f"{self.dips(part)},format=yuv420p[v]"
             )

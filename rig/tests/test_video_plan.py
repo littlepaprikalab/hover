@@ -110,3 +110,12 @@ def test_highlights_land_inside_their_beats(p):
             assert 0 <= t and t + dur <= p.beat(beat).dur + 1.0, (beat, t)
     seven = [t for t, target, _ in plan.rings(p, "g_step7") if target.startswith("miss:")]
     assert seven == sorted(seven)  # one, two, three, in order
+
+
+def test_every_skin_has_a_page_colour_and_ring():
+    # The frame around the dashboard and the scene dips use the recorded skin's --page.
+    for skin in ("chart", "logbook", "placard"):
+        colour = plan.page_colour(skin)
+        assert colour.startswith("#") and len(colour) == 7, skin
+        assert skin in plan.RING_COLOURS
+    assert plan.page_colour("chart") == plan.BACKGROUND
