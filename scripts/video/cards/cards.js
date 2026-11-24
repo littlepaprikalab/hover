@@ -326,7 +326,7 @@
     const drone = h("div", { class: "ex-drone" }, droneIcon(), h("div", { class: "ex-dlab", text: "the drone · holding 10 m" }));
     const dotsAB = h("div", { class: "hb-dots ab" }, h("i"), h("i"), h("i"));
     const dotsBA = h("div", { class: "hb-dots ba" }, h("i"), h("i"), h("i"));
-    const hb = h("div", { class: "ex-hb" }, dotsAB, dotsBA, h("div", { class: "hb-lab", text: "\u201cI\u2019m alive\u201d signals · each way · 50 times a second" }));
+    const hb = h("div", { class: "ex-hb" }, dotsAB, dotsBA, h("div", { class: "hb-lab", text: "\u201cI\u2019m alive\u201d · 50 times a second" }));
     // Each rung: what hover does, when (its cause), and who flies after it. L2 and L3 end the
     // same way, the backup flies, for different causes (plan.LADDER_CUES).
     const RUNGS = [
