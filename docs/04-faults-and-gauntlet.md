@@ -105,7 +105,7 @@ The mockups (made before this spec) show nine steps. This spec has ten: step 8 (
 
 ## Limits used
 
-Measured in Linux local mode (Nov 22, 2026; the link-cut gap again on Nov 23), and on QNX 8.0 in QEMU (Nov 23: the M2 acceptance runs, 3 suites and 10 gauntlets in a row, all passed; the step a value comes from is in brackets). No limit needed loosening for QEMU. After the process priorities (docs/02) went in, 3 suites and 4 gauntlets ran on QNX (Nov 23). The 3 suites and 3 gauntlets passed, with values inside the ranges below (detected takeover 75.2–92.9 ms, restart 25–27 ms, planned gap 72.1–79.2 ms in gauntlets and 81.8–100.0 ms in suites, link-cut gap 20.2–20.6 ms). One gauntlet failed at step 7 on timing ("A late takeover" below).
+Measured in Linux local mode (Nov 22, 2026; the link-cut gap again on Nov 23), and on QNX 8.0 in QEMU (Nov 23: the M2 acceptance runs, 3 suites and 10 gauntlets in a row, all passed; the step a value comes from is in brackets). No limit needed loosening for QEMU. After the process priorities (docs/02) went in, 3 suites and 4 gauntlets ran on QNX (Nov 23). The 3 suites and 3 gauntlets passed, with values inside the ranges below (detected takeover 75.2–92.9 ms, restart 25–27 ms, planned gap 72.1–79.2 ms in gauntlets and 81.8–100.0 ms in suites, link-cut gap 20.2–20.6 ms). One gauntlet failed at step 7 on timing ("A late takeover" below). The video's take (`20261123T222935Z-gauntlet`, in `docs/evidence/`; paused between steps for the narration) passed with a detected takeover of 95.5 ms, the highest so far at the third missed heartbeat (A's third-miss tick fell 74.5 ms after the freeze), a restart of 28 ms, a planned gap of 103.0 ms and a link-cut gap of 21.9 ms.
 
 | Limit | Value | Measured, local | Measured, QNX in QEMU | Why |
 |---|---|---|---|---|
@@ -164,4 +164,4 @@ With the dashboard (docs/05) on port 8080: `python -m rig local --serve` (Linux 
 
 `--limit NAME=VALUE` (on `local`, `run` and `serve`) overrides a limit in every script, for example `--limit takeover_ms=10` to force the gauntlet to stop at step 7 and show the stopped-on-failure state (docs/07, M3). It only affects checks that use the script's `limits`; a check with its own `max` keeps it.
 
-`runs/` is git-ignored except for one committed example run used as evidence in the README.
+`runs/` is git-ignored. Two runs are committed as evidence under `docs/evidence/`: the M2 acceptance run the README quotes, and the video's take.
