@@ -24,7 +24,7 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 ## The idea
 
-**On screen:** the title card ("hover · a failover kit for QNX 8.0 · for robots, medical devices and drones that can't just stop", and the byline), up for about 6 s: from 1 s before the narration until "Here", while the voice says what hover is (a kit for any machine that runs on QNX). Then the explainer: Node A (blue) and Node B (amber), the drone, "I'm alive" signals each way, and the recovery ladder, each step acted out as it is named.
+**On screen:** the title card ("hover · a failover kit for QNX 8.0 · for robots, medical devices and drones that can't just stop", and the byline), up for about 6 s: from 1 s before the narration until "Here", while the voice says what hover is (a kit for any machine that runs on QNX). Then the explainer: Node A (blue) and Node B (amber), the drone, "I'm alive" signals each way, and the recovery ladder, each step acted out as it is named: one story up the ladder, in which the main computer, A, gets worse rung by rung (a late check-in, a restart, "keeps crashing", handing over) until at the last rung it freezes, B counts three missed signals and takes command. Command moves once, from A to B.
 
 **Narration:**
 > Hover is a kit that makes that switch, for any machine that runs on Q-N-X. Here, the main computer flies the drone; the backup follows along, ready, and the two send each other an "I'm alive" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.

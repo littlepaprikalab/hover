@@ -160,7 +160,7 @@ body.clear { background: transparent; }
 .ex-proc[data-state="down"] em { background: var(--alert-tint); color: var(--alert-text); }
 .ex-proc[data-state="back"] em { background: var(--ok-tint); color: var(--ok-text); }
 .ex-foot { position: absolute; bottom: 16px; left: 28px; font: 600 22px var(--font-mono); color: var(--muted); }
-.ex-miss { position: absolute; top: 34px; left: calc(100% + 22px); font: 800 28px var(--font-head); color: var(--alert); opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+.ex-miss { position: absolute; top: calc(100% + 18px); left: 0; font: 800 28px var(--font-head); color: var(--alert); opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
 .ex-miss.in { opacity: 1; }
 
 .ex-hb { position: absolute; left: 690px; top: 610px; width: 540px; height: 90px; opacity: 0; transition: opacity 0.5s; }
