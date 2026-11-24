@@ -64,7 +64,7 @@ From the official rules (owner has the full text):
 | Technological implementation | Real engineering; non-trivial; actually runs on QNX | Native QNX IPC and timers, measured timings, automated test runs |
 | Design | A complete product, not a proof of concept | Dashboard that explains each fault before and after it runs |
 | Potential impact | A real problem in a market QNX serves; why real-time | Fail-operational control for robots and drones; altitude loss as the cost of late commands |
-| Innovation & AI creativity | Non-obvious use of QNX; understanding of the problem | Recovery ladder built on microkernel process isolation; epoch arbitration; stale-primary handling |
+| Innovation & AI creativity | Devpost's wording: "Is this a creative, non-obvious use of QNX and does the team show genuine understanding of the problem space they're working in?" It asks nothing about AI in the project | Recovery ladder built on microkernel process isolation: restart the broken part, so switching computers is the last resort; epoch arbitration; stale-primary handling |
 
 Prizes the project can compete for: Robotics & Medical category, Grand Prize, the "Best use of QNX-specific technologies" bonus, and the "Best codelab / tutorial" bonus. A project can win at most one overall prize, one bonus prize and Community Choice.
 

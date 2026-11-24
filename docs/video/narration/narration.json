@@ -349,10 +349,10 @@
    "file": "02-the-idea.mp3",
    "scene": "The idea",
    "beat": null,
-   "text": "Hover makes that switch. The main computer flies the drone; the backup follows along, ready, and the two send each other an \"I'm alive\" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.",
-   "caption": "Hover makes that switch. The main computer flies the drone; the backup follows along, ready, and the two send each other an \"I'm alive\" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.",
-   "duration": 24.085,
-   "timing": "whisper (55 of 59 words heard)",
+   "text": "Hover is a kit that makes that switch, for any machine that runs on Q-N-X. Here, the main computer flies the drone; the backup follows along, ready, and the two send each other an \"I'm alive\" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.",
+   "caption": "Hover is a kit that makes that switch, for any machine that runs on QNX. Here, the main computer flies the drone; the backup follows along, ready, and the two send each other an \"I'm alive\" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.",
+   "duration": 26.149,
+   "timing": "whisper (70 of 71 words heard)",
    "words": [
     {
      "w": "Hover",
@@ -360,294 +360,354 @@
      "end": 0.18
     },
     {
-     "w": "makes",
+     "w": "is",
      "start": 0.18,
-     "end": 0.5
+     "end": 0.44
+    },
+    {
+     "w": "a",
+     "start": 0.44,
+     "end": 0.56
+    },
+    {
+     "w": "kit",
+     "start": 0.56,
+     "end": 0.76
     },
     {
      "w": "that",
-     "start": 0.5,
-     "end": 0.78
+     "start": 0.76,
+     "end": 0.98
     },
     {
-     "w": "switch.",
-     "start": 0.78,
-     "end": 1.14
+     "w": "makes",
+     "start": 0.98,
+     "end": 1.2
     },
     {
-     "w": "The",
-     "start": 1.94,
-     "end": 1.96
+     "w": "that",
+     "start": 1.2,
+     "end": 1.46
     },
     {
-     "w": "main",
-     "start": 1.96,
-     "end": 2.18
+     "w": "switch,",
+     "start": 1.46,
+     "end": 1.78
     },
     {
-     "w": "computer",
-     "start": 2.18,
-     "end": 2.56
+     "w": "for",
+     "start": 1.78,
+     "end": 2.46
     },
     {
-     "w": "flies",
-     "start": 2.56,
-     "end": 2.98
+     "w": "any",
+     "start": 2.46,
+     "end": 2.64
     },
     {
-     "w": "the",
-     "start": 2.98,
-     "end": 3.32
+     "w": "machine",
+     "start": 2.64,
+     "end": 3.08
     },
     {
-     "w": "drone;",
-     "start": 3.32,
+     "w": "that",
+     "start": 3.08,
+     "end": 3.3
+    },
+    {
+     "w": "runs",
+     "start": 3.3,
      "end": 3.5
     },
     {
+     "w": "on",
+     "start": 3.5,
+     "end": 3.72
+    },
+    {
+     "w": "Q-N-X.",
+     "start": 3.72,
+     "end": 4.48
+    },
+    {
+     "w": "Here,",
+     "start": 5.22,
+     "end": 5.26
+    },
+    {
      "w": "the",
-     "start": 4.14,
-     "end": 4.16
+     "start": 5.26,
+     "end": 5.5
+    },
+    {
+     "w": "main",
+     "start": 5.5,
+     "end": 5.7
+    },
+    {
+     "w": "computer",
+     "start": 5.7,
+     "end": 6.12
+    },
+    {
+     "w": "flies",
+     "start": 6.12,
+     "end": 6.52
+    },
+    {
+     "w": "the",
+     "start": 6.52,
+     "end": 6.92
+    },
+    {
+     "w": "drone;",
+     "start": 6.92,
+     "end": 7.14
+    },
+    {
+     "w": "the",
+     "start": 7.94,
+     "end": 7.94
     },
     {
      "w": "backup",
-     "start": 4.16,
-     "end": 4.4
+     "start": 7.94,
+     "end": 8.2
     },
     {
      "w": "follows",
-     "start": 4.4,
-     "end": 4.84
+     "start": 8.2,
+     "end": 8.66
     },
     {
      "w": "along,",
-     "start": 4.84,
-     "end": 5.06
+     "start": 8.66,
+     "end": 8.9
     },
     {
      "w": "ready,",
-     "start": 5.36,
-     "end": 5.58
+     "start": 9.36,
+     "end": 9.58
     },
     {
      "w": "and",
-     "start": 6.14,
-     "end": 6.16
+     "start": 10.24,
+     "end": 10.3
     },
     {
      "w": "the",
-     "start": 6.16,
-     "end": 6.28
+     "start": 10.3,
+     "end": 10.42
     },
     {
      "w": "two",
-     "start": 6.28,
-     "end": 6.48
-    },
-    {
-     "w": "send",
-     "start": 6.48,
-     "end": 6.86
-    },
-    {
-     "w": "each",
-     "start": 6.86,
-     "end": 7.06
-    },
-    {
-     "w": "other",
-     "start": 7.06,
-     "end": 7.26
-    },
-    {
-     "w": "an",
-     "start": 7.26,
-     "end": 7.54
-    },
-    {
-     "w": "\"I'm",
-     "start": 7.54,
-     "end": 7.8
-    },
-    {
-     "w": "alive\"",
-     "start": 7.8,
-     "end": 8.12
-    },
-    {
-     "w": "signal",
-     "start": 8.12,
-     "end": 8.42
-    },
-    {
-     "w": "fifty",
-     "start": 8.42,
-     "end": 8.88
-    },
-    {
-     "w": "times",
-     "start": 8.88,
-     "end": 9.3
-    },
-    {
-     "w": "a",
-     "start": 9.3,
-     "end": 9.48
-    },
-    {
-     "w": "second.",
-     "start": 9.48,
-     "end": 9.82
-    },
-    {
-     "w": "When",
-     "start": 10.46,
+     "start": 10.42,
      "end": 10.6
     },
     {
-     "w": "something",
+     "w": "send",
      "start": 10.6,
-     "end": 10.82
+     "end": 10.92
     },
     {
-     "w": "breaks,",
-     "start": 10.82,
-     "end": 11.26
+     "w": "each",
+     "start": 10.92,
+     "end": 11.1
     },
     {
-     "w": "hover",
-     "start": 11.98,
-     "end": 11.98
+     "w": "other",
+     "start": 11.1,
+     "end": 11.28
     },
     {
-     "w": "climbs",
-     "start": 11.98,
-     "end": 12.3
+     "w": "an",
+     "start": 11.28,
+     "end": 11.54
     },
     {
-     "w": "its",
-     "start": 12.3,
-     "end": 12.68
+     "w": "\"I'm",
+     "start": 11.54,
+     "end": 11.84
     },
     {
-     "w": "recovery",
-     "start": 12.68,
-     "end": 12.96
+     "w": "alive\"",
+     "start": 11.84,
+     "end": 12.16
     },
     {
-     "w": "ladder,",
-     "start": 12.96,
-     "end": 13.4
+     "w": "signal",
+     "start": 12.16,
+     "end": 12.56
     },
     {
-     "w": "smallest",
-     "start": 14.16,
-     "end": 14.38
+     "w": "fifty",
+     "start": 12.56,
+     "end": 12.94
     },
     {
-     "w": "fix",
-     "start": 14.38,
-     "end": 14.6
-    },
-    {
-     "w": "first:",
-     "start": 14.6,
-     "end": 14.94
-    },
-    {
-     "w": "write",
-     "start": 14.94,
-     "end": 15.765
+     "w": "times",
+     "start": 12.94,
+     "end": 13.44
     },
     {
      "w": "a",
-     "start": 15.765,
-     "end": 16.04
+     "start": 13.44,
+     "end": 13.64
+    },
+    {
+     "w": "second.",
+     "start": 13.64,
+     "end": 13.98
+    },
+    {
+     "w": "When",
+     "start": 14.74,
+     "end": 14.76
+    },
+    {
+     "w": "something",
+     "start": 14.76,
+     "end": 15.08
+    },
+    {
+     "w": "breaks,",
+     "start": 15.08,
+     "end": 15.44
+    },
+    {
+     "w": "hover",
+     "start": 16.1,
+     "end": 16.1
+    },
+    {
+     "w": "climbs",
+     "start": 16.1,
+     "end": 16.4
+    },
+    {
+     "w": "its",
+     "start": 16.4,
+     "end": 16.78
+    },
+    {
+     "w": "recovery",
+     "start": 16.78,
+     "end": 17.06
+    },
+    {
+     "w": "ladder,",
+     "start": 17.06,
+     "end": 17.44
+    },
+    {
+     "w": "smallest",
+     "start": 17.44,
+     "end": 17.82
+    },
+    {
+     "w": "fix",
+     "start": 17.82,
+     "end": 18.2
+    },
+    {
+     "w": "first:",
+     "start": 18.2,
+     "end": 18.6
+    },
+    {
+     "w": "write",
+     "start": 19.12,
+     "end": 19.24
+    },
+    {
+     "w": "a",
+     "start": 19.24,
+     "end": 19.44
     },
     {
      "w": "warning,",
-     "start": 16.04,
-     "end": 16.36
+     "start": 19.44,
+     "end": 19.7
     },
     {
      "w": "restart",
-     "start": 17.3,
-     "end": 17.62
+     "start": 20.48,
+     "end": 20.48
     },
     {
      "w": "the",
-     "start": 17.62,
-     "end": 17.78
+     "start": 20.48,
+     "end": 20.74
     },
     {
      "w": "broken",
-     "start": 17.78,
-     "end": 17.98
+     "start": 20.74,
+     "end": 20.92
     },
     {
      "w": "part,",
-     "start": 17.98,
-     "end": 18.44
+     "start": 20.92,
+     "end": 21.34
     },
     {
      "w": "hand",
-     "start": 19.22,
-     "end": 19.28
+     "start": 21.88,
+     "end": 21.92
     },
     {
      "w": "over",
-     "start": 19.28,
-     "end": 19.58
+     "start": 21.92,
+     "end": 22.24
     },
     {
      "w": "on",
-     "start": 19.58,
-     "end": 19.76
+     "start": 22.24,
+     "end": 22.36
     },
     {
      "w": "purpose,",
-     "start": 19.76,
-     "end": 20.04
+     "start": 22.36,
+     "end": 22.68
     },
     {
      "w": "and",
-     "start": 20.88,
-     "end": 20.94
+     "start": 23.0,
+     "end": 23.12
     },
     {
      "w": "only",
-     "start": 20.94,
-     "end": 21.26
+     "start": 23.12,
+     "end": 23.44
     },
     {
      "w": "last,",
-     "start": 21.26,
-     "end": 21.5
+     "start": 23.44,
+     "end": 23.7
     },
     {
      "w": "let",
-     "start": 22.48,
-     "end": 22.48
+     "start": 24.14,
+     "end": 24.34
     },
     {
      "w": "the",
-     "start": 22.48,
-     "end": 22.66
+     "start": 24.34,
+     "end": 24.52
     },
     {
      "w": "backup",
-     "start": 22.66,
-     "end": 22.86
+     "start": 24.52,
+     "end": 24.78
     },
     {
      "w": "take",
-     "start": 22.86,
-     "end": 23.26
+     "start": 24.78,
+     "end": 25.18
     },
     {
      "w": "over.",
-     "start": 23.26,
-     "end": 23.62
+     "start": 25.18,
+     "end": 25.6
     }
    ]
   },
@@ -1597,240 +1657,300 @@
    "file": "11-why-qnx.mp3",
    "scene": "Why QNX",
    "beat": null,
-   "text": "Why Q-N-X? Each part runs as its own walled-off program, so when one breaks, Q-N-X restarts just that part in milliseconds, without a reboot. Switching to the backup is the last resort. And parts report to the watchdog with tiny one-way messages, so flying never waits.",
-   "caption": "Why QNX? Each part runs as its own walled-off program, so when one breaks, QNX restarts just that part in milliseconds, without a reboot. Switching to the backup is the last resort. And parts report to the watchdog with tiny one-way messages, so flying never waits.",
-   "duration": 21.029,
-   "timing": "whisper (44 of 46 words heard)",
+   "text": "Why Q-N-X? The usual answer to a failure is to switch computers. On Q-N-X, each part runs as its own walled-off program, so when one breaks, hover restarts just that part in milliseconds, without a reboot. Switching to the backup is the last resort. And parts report to the watchdog with tiny one-way messages, so flying never waits.",
+   "caption": "Why QNX? The usual answer to a failure is to switch computers. On QNX, each part runs as its own walled-off program, so when one breaks, hover restarts just that part in milliseconds, without a reboot. Switching to the backup is the last resort. And parts report to the watchdog with tiny one-way messages, so flying never waits.",
+   "duration": 24.712,
+   "timing": "whisper (56 of 58 words heard)",
    "words": [
     {
      "w": "Why",
      "start": 0.0,
-     "end": 0.22
+     "end": 0.26
     },
     {
      "w": "Q-N-X?",
-     "start": 0.22,
-     "end": 1.02
+     "start": 0.26,
+     "end": 1.14
     },
     {
-     "w": "Each",
-     "start": 1.88,
-     "end": 1.88
+     "w": "The",
+     "start": 1.92,
+     "end": 1.98
     },
     {
-     "w": "part",
-     "start": 1.88,
-     "end": 2.34
+     "w": "usual",
+     "start": 1.98,
+     "end": 2.3
     },
     {
-     "w": "runs",
-     "start": 2.34,
-     "end": 2.8
+     "w": "answer",
+     "start": 2.3,
+     "end": 2.6
     },
     {
-     "w": "as",
-     "start": 2.8,
-     "end": 3.2
-    },
-    {
-     "w": "its",
-     "start": 3.2,
-     "end": 3.36
-    },
-    {
-     "w": "own",
-     "start": 3.36,
-     "end": 3.74
-    },
-    {
-     "w": "walled-off",
-     "start": 3.74,
-     "end": 4.34
-    },
-    {
-     "w": "program,",
-     "start": 4.34,
-     "end": 4.64
-    },
-    {
-     "w": "so",
-     "start": 5.4,
-     "end": 5.54
-    },
-    {
-     "w": "when",
-     "start": 5.54,
-     "end": 5.72
-    },
-    {
-     "w": "one",
-     "start": 5.72,
-     "end": 5.9
-    },
-    {
-     "w": "breaks,",
-     "start": 5.9,
-     "end": 6.24
-    },
-    {
-     "w": "Q-N-X",
-     "start": 6.82,
-     "end": 7.6
-    },
-    {
-     "w": "restarts",
-     "start": 7.6,
-     "end": 8.24
-    },
-    {
-     "w": "just",
-     "start": 8.24,
-     "end": 8.7
-    },
-    {
-     "w": "that",
-     "start": 8.7,
-     "end": 8.98
-    },
-    {
-     "w": "part",
-     "start": 8.98,
-     "end": 9.32
-    },
-    {
-     "w": "in",
-     "start": 9.32,
-     "end": 9.72
-    },
-    {
-     "w": "milliseconds,",
-     "start": 9.72,
-     "end": 10.1
-    },
-    {
-     "w": "without",
-     "start": 10.1,
-     "end": 11.06
+     "w": "to",
+     "start": 2.6,
+     "end": 2.86
     },
     {
      "w": "a",
-     "start": 11.06,
-     "end": 11.36
+     "start": 2.86,
+     "end": 2.92
     },
     {
-     "w": "reboot.",
-     "start": 11.36,
-     "end": 11.64
-    },
-    {
-     "w": "Switching",
-     "start": 12.44,
-     "end": 12.82
-    },
-    {
-     "w": "to",
-     "start": 12.82,
-     "end": 12.92
-    },
-    {
-     "w": "the",
-     "start": 12.92,
-     "end": 13.02
-    },
-    {
-     "w": "backup",
-     "start": 13.02,
-     "end": 13.22
+     "w": "failure",
+     "start": 2.92,
+     "end": 3.18
     },
     {
      "w": "is",
-     "start": 13.22,
-     "end": 13.64
-    },
-    {
-     "w": "the",
-     "start": 13.64,
-     "end": 13.8
-    },
-    {
-     "w": "last",
-     "start": 13.8,
-     "end": 13.98
-    },
-    {
-     "w": "resort.",
-     "start": 13.98,
-     "end": 14.38
-    },
-    {
-     "w": "And",
-     "start": 15.18,
-     "end": 15.28
-    },
-    {
-     "w": "parts",
-     "start": 15.28,
-     "end": 15.48
-    },
-    {
-     "w": "report",
-     "start": 15.48,
-     "end": 15.92
+     "start": 3.18,
+     "end": 3.6
     },
     {
      "w": "to",
-     "start": 15.92,
-     "end": 16.24
+     "start": 3.6,
+     "end": 3.72
     },
     {
-     "w": "the",
-     "start": 16.24,
-     "end": 16.32
+     "w": "switch",
+     "start": 3.72,
+     "end": 4.04
     },
     {
-     "w": "watchdog",
-     "start": 16.32,
-     "end": 16.56
+     "w": "computers.",
+     "start": 4.04,
+     "end": 4.44
     },
     {
-     "w": "with",
-     "start": 16.56,
-     "end": 17.02
+     "w": "On",
+     "start": 5.56,
+     "end": 5.62
     },
     {
-     "w": "tiny",
-     "start": 17.02,
-     "end": 17.34
+     "w": "Q-N-X,",
+     "start": 5.62,
+     "end": 6.44
     },
     {
-     "w": "one-way",
-     "start": 17.34,
-     "end": 17.9
+     "w": "each",
+     "start": 6.7,
+     "end": 6.98
     },
     {
-     "w": "messages,",
-     "start": 17.9,
-     "end": 18.26
+     "w": "part",
+     "start": 6.98,
+     "end": 7.3
+    },
+    {
+     "w": "runs",
+     "start": 7.3,
+     "end": 7.66
+    },
+    {
+     "w": "as",
+     "start": 7.66,
+     "end": 8.02
+    },
+    {
+     "w": "its",
+     "start": 8.02,
+     "end": 8.18
+    },
+    {
+     "w": "own",
+     "start": 8.18,
+     "end": 8.5
+    },
+    {
+     "w": "walled-off",
+     "start": 8.5,
+     "end": 9.1
+    },
+    {
+     "w": "program,",
+     "start": 9.1,
+     "end": 9.4
     },
     {
      "w": "so",
-     "start": 19.0,
-     "end": 19.22
+     "start": 10.22,
+     "end": 10.28
+    },
+    {
+     "w": "when",
+     "start": 10.28,
+     "end": 10.48
+    },
+    {
+     "w": "one",
+     "start": 10.48,
+     "end": 10.7
+    },
+    {
+     "w": "breaks,",
+     "start": 10.7,
+     "end": 11.1
+    },
+    {
+     "w": "hover",
+     "start": 11.64,
+     "end": 11.66
+    },
+    {
+     "w": "restarts",
+     "start": 11.66,
+     "end": 12.3
+    },
+    {
+     "w": "just",
+     "start": 12.3,
+     "end": 12.7
+    },
+    {
+     "w": "that",
+     "start": 12.7,
+     "end": 12.96
+    },
+    {
+     "w": "part",
+     "start": 12.96,
+     "end": 13.26
+    },
+    {
+     "w": "in",
+     "start": 13.26,
+     "end": 13.58
+    },
+    {
+     "w": "milliseconds,",
+     "start": 13.58,
+     "end": 14.02
+    },
+    {
+     "w": "without",
+     "start": 14.54,
+     "end": 14.84
+    },
+    {
+     "w": "a",
+     "start": 14.84,
+     "end": 15.16
+    },
+    {
+     "w": "reboot.",
+     "start": 15.16,
+     "end": 15.42
+    },
+    {
+     "w": "Switching",
+     "start": 16.22,
+     "end": 16.58
+    },
+    {
+     "w": "to",
+     "start": 16.58,
+     "end": 16.68
+    },
+    {
+     "w": "the",
+     "start": 16.68,
+     "end": 16.78
+    },
+    {
+     "w": "backup",
+     "start": 16.78,
+     "end": 16.98
+    },
+    {
+     "w": "is",
+     "start": 16.98,
+     "end": 17.64
+    },
+    {
+     "w": "the",
+     "start": 17.64,
+     "end": 17.86
+    },
+    {
+     "w": "last",
+     "start": 17.86,
+     "end": 18.16
+    },
+    {
+     "w": "resort.",
+     "start": 18.16,
+     "end": 18.62
+    },
+    {
+     "w": "And",
+     "start": 19.46,
+     "end": 19.48
+    },
+    {
+     "w": "parts",
+     "start": 19.48,
+     "end": 19.7
+    },
+    {
+     "w": "report",
+     "start": 19.7,
+     "end": 20.08
+    },
+    {
+     "w": "to",
+     "start": 20.08,
+     "end": 20.36
+    },
+    {
+     "w": "the",
+     "start": 20.36,
+     "end": 20.44
+    },
+    {
+     "w": "watchdog",
+     "start": 20.44,
+     "end": 20.68
+    },
+    {
+     "w": "with",
+     "start": 20.68,
+     "end": 21.1
+    },
+    {
+     "w": "tiny",
+     "start": 21.1,
+     "end": 21.4
+    },
+    {
+     "w": "one-way",
+     "start": 21.4,
+     "end": 22.06
+    },
+    {
+     "w": "messages,",
+     "start": 22.06,
+     "end": 22.48
+    },
+    {
+     "w": "so",
+     "start": 23.22,
+     "end": 23.36
     },
     {
      "w": "flying",
-     "start": 19.22,
-     "end": 19.56
+     "start": 23.36,
+     "end": 23.68
     },
     {
      "w": "never",
-     "start": 19.56,
-     "end": 20.0
+     "start": 23.68,
+     "end": 24.06
     },
     {
      "w": "waits.",
-     "start": 20.0,
-     "end": 20.32
+     "start": 24.06,
+     "end": 24.32
     }
    ]
   },
@@ -1839,230 +1959,315 @@
    "file": "12-results-and-close.mp3",
    "scene": "Results and close",
    "beat": null,
-   "text": "On Q-N-X, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Every takeover took under a tenth of a second. Open source, built with Claude Code. Hover: keep machines running when a computer fails.",
-   "caption": "On QNX, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Every takeover took under a tenth of a second. Open source, built with Claude Code. Hover: keep machines running when a computer fails.",
-   "duration": 17.763,
-   "timing": "whisper (42 of 44 words heard)",
+   "text": "Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. On Q-N-X, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Open source, built with Claude Code. Hover: keep machines running when a computer fails.",
+   "caption": "Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. On QNX, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Open source, built with Claude Code. Hover: keep machines running when a computer fails.",
+   "duration": 23.458,
+   "timing": "whisper (60 of 61 words heard)",
    "words": [
     {
-     "w": "On",
+     "w": "Without",
      "start": 0.0,
-     "end": 0.18
+     "end": 0.34
     },
     {
-     "w": "Q-N-X,",
-     "start": 0.18,
-     "end": 0.96
+     "w": "hover,",
+     "start": 0.34,
+     "end": 0.54
     },
     {
      "w": "the",
+     "start": 0.76,
+     "end": 0.82
+    },
+    {
+     "w": "drone",
+     "start": 0.82,
+     "end": 1.04
+    },
+    {
+     "w": "hit",
+     "start": 1.04,
+     "end": 1.36
+    },
+    {
+     "w": "the",
+     "start": 1.36,
+     "end": 1.5
+    },
+    {
+     "w": "ground",
      "start": 1.5,
-     "end": 1.58
-    },
-    {
-     "w": "full",
-     "start": 1.58,
-     "end": 1.86
-    },
-    {
-     "w": "test",
-     "start": 1.86,
-     "end": 2.22
-    },
-    {
-     "w": "suite",
-     "start": 2.22,
-     "end": 2.68
-    },
-    {
-     "w": "passed",
-     "start": 2.68,
-     "end": 3.06
-    },
-    {
-     "w": "three",
-     "start": 3.06,
-     "end": 3.5
-    },
-    {
-     "w": "times",
-     "start": 3.5,
-     "end": 3.92
+     "end": 1.76
     },
     {
      "w": "in",
-     "start": 3.92,
-     "end": 4.1
-    },
-    {
-     "w": "a",
-     "start": 4.1,
-     "end": 4.16
-    },
-    {
-     "w": "row,",
-     "start": 4.16,
-     "end": 4.36
-    },
-    {
-     "w": "and",
-     "start": 4.36,
-     "end": 5.08
-    },
-    {
-     "w": "the",
-     "start": 5.08,
-     "end": 5.22
-    },
-    {
-     "w": "ten-failure",
-     "start": 5.22,
-     "end": 5.96
-    },
-    {
-     "w": "flight",
-     "start": 5.96,
-     "end": 6.26
-    },
-    {
-     "w": "ten",
-     "start": 6.74,
-     "end": 6.92
-    },
-    {
-     "w": "times",
-     "start": 6.92,
-     "end": 7.24
-    },
-    {
-     "w": "in",
-     "start": 7.24,
-     "end": 7.46
-    },
-    {
-     "w": "a",
-     "start": 7.46,
-     "end": 7.5
-    },
-    {
-     "w": "row.",
-     "start": 7.5,
-     "end": 7.7
-    },
-    {
-     "w": "Every",
-     "start": 8.52,
-     "end": 8.52
-    },
-    {
-     "w": "takeover",
-     "start": 8.52,
-     "end": 8.96
-    },
-    {
-     "w": "took",
-     "start": 8.96,
-     "end": 9.34
+     "start": 1.76,
+     "end": 2.08
     },
     {
      "w": "under",
-     "start": 9.34,
-     "end": 9.62
+     "start": 2.08,
+     "end": 2.3
+    },
+    {
+     "w": "two",
+     "start": 2.3,
+     "end": 2.64
+    },
+    {
+     "w": "seconds.",
+     "start": 2.64,
+     "end": 3.08
+    },
+    {
+     "w": "With",
+     "start": 3.74,
+     "end": 3.88
+    },
+    {
+     "w": "it,",
+     "start": 3.88,
+     "end": 4.04
+    },
+    {
+     "w": "the",
+     "start": 4.32,
+     "end": 4.5
+    },
+    {
+     "w": "backup",
+     "start": 4.5,
+     "end": 4.76
+    },
+    {
+     "w": "took",
+     "start": 4.76,
+     "end": 5.1
+    },
+    {
+     "w": "over",
+     "start": 5.1,
+     "end": 5.46
+    },
+    {
+     "w": "in",
+     "start": 5.46,
+     "end": 5.66
+    },
+    {
+     "w": "under",
+     "start": 5.66,
+     "end": 5.94
     },
     {
      "w": "a",
-     "start": 9.62,
-     "end": 9.72
+     "start": 5.94,
+     "end": 6.06
     },
     {
      "w": "tenth",
-     "start": 9.72,
-     "end": 9.92
+     "start": 6.06,
+     "end": 6.28
     },
     {
      "w": "of",
-     "start": 9.92,
-     "end": 10.14
+     "start": 6.28,
+     "end": 6.52
     },
     {
      "w": "a",
-     "start": 10.14,
+     "start": 6.52,
+     "end": 6.6
+    },
+    {
+     "w": "second,",
+     "start": 6.6,
+     "end": 6.94
+    },
+    {
+     "w": "every",
+     "start": 7.32,
+     "end": 7.62
+    },
+    {
+     "w": "time.",
+     "start": 7.62,
+     "end": 8.04
+    },
+    {
+     "w": "On",
+     "start": 8.7,
+     "end": 8.82
+    },
+    {
+     "w": "Q-N-X,",
+     "start": 8.82,
+     "end": 9.68
+    },
+    {
+     "w": "the",
+     "start": 10.04,
      "end": 10.2
     },
     {
-     "w": "second.",
+     "w": "full",
      "start": 10.2,
-     "end": 10.56
+     "end": 10.42
     },
     {
-     "w": "Open",
-     "start": 11.22,
-     "end": 11.38
+     "w": "test",
+     "start": 10.42,
+     "end": 10.7
     },
     {
-     "w": "source,",
-     "start": 11.38,
-     "end": 11.78
+     "w": "suite",
+     "start": 10.7,
+     "end": 11.2
     },
     {
-     "w": "built",
-     "start": 12.34,
-     "end": 12.54
+     "w": "passed",
+     "start": 11.2,
+     "end": 11.58
     },
     {
-     "w": "with",
-     "start": 12.54,
-     "end": 12.84
+     "w": "three",
+     "start": 11.58,
+     "end": 12.1
     },
     {
-     "w": "Claude",
-     "start": 12.84,
-     "end": 13.04
+     "w": "times",
+     "start": 12.1,
+     "end": 12.46
     },
     {
-     "w": "Code.",
-     "start": 13.04,
-     "end": 13.42
-    },
-    {
-     "w": "Hover:",
-     "start": 14.04,
-     "end": 14.32
-    },
-    {
-     "w": "keep",
-     "start": 14.9,
-     "end": 15.12
-    },
-    {
-     "w": "machines",
-     "start": 15.12,
-     "end": 15.36
-    },
-    {
-     "w": "running",
-     "start": 15.36,
-     "end": 15.86
-    },
-    {
-     "w": "when",
-     "start": 15.86,
-     "end": 16.14
+     "w": "in",
+     "start": 12.46,
+     "end": 12.78
     },
     {
      "w": "a",
-     "start": 16.14,
-     "end": 16.2
+     "start": 12.78,
+     "end": 12.88
+    },
+    {
+     "w": "row,",
+     "start": 12.88,
+     "end": 13.06
+    },
+    {
+     "w": "and",
+     "start": 13.06,
+     "end": 13.66
+    },
+    {
+     "w": "the",
+     "start": 13.66,
+     "end": 13.78
+    },
+    {
+     "w": "ten-failure",
+     "start": 13.78,
+     "end": 14.4
+    },
+    {
+     "w": "flight",
+     "start": 14.4,
+     "end": 14.74
+    },
+    {
+     "w": "ten",
+     "start": 14.74,
+     "end": 15.26
+    },
+    {
+     "w": "times",
+     "start": 15.26,
+     "end": 15.78
+    },
+    {
+     "w": "in",
+     "start": 15.78,
+     "end": 16.0
+    },
+    {
+     "w": "a",
+     "start": 16.0,
+     "end": 16.08
+    },
+    {
+     "w": "row.",
+     "start": 16.08,
+     "end": 16.32
+    },
+    {
+     "w": "Open",
+     "start": 17.2,
+     "end": 17.2
+    },
+    {
+     "w": "source,",
+     "start": 17.2,
+     "end": 17.48
+    },
+    {
+     "w": "built",
+     "start": 18.12,
+     "end": 18.28
+    },
+    {
+     "w": "with",
+     "start": 18.28,
+     "end": 18.54
+    },
+    {
+     "w": "Claude",
+     "start": 18.54,
+     "end": 18.78
+    },
+    {
+     "w": "Code.",
+     "start": 18.78,
+     "end": 19.08
+    },
+    {
+     "w": "Hover:",
+     "start": 19.92,
+     "end": 19.98
+    },
+    {
+     "w": "keep",
+     "start": 20.52,
+     "end": 20.82
+    },
+    {
+     "w": "machines",
+     "start": 20.82,
+     "end": 21.0
+    },
+    {
+     "w": "running",
+     "start": 21.0,
+     "end": 21.58
+    },
+    {
+     "w": "when",
+     "start": 21.58,
+     "end": 21.84
+    },
+    {
+     "w": "a",
+     "start": 21.84,
+     "end": 21.92
     },
     {
      "w": "computer",
-     "start": 16.2,
-     "end": 16.46
+     "start": 21.92,
+     "end": 22.14
     },
     {
      "w": "fails.",
-     "start": 16.46,
-     "end": 17.0
+     "start": 22.14,
+     "end": 22.7
     }
    ]
   }

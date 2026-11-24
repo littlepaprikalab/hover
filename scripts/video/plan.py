@@ -89,14 +89,16 @@ def rings(p: Plan, beat: str) -> list[tuple[float, str, float]]:
 
 
 AUTHOR = "Samantha Chan"  # on the title and closing cards
-TITLE_LEAD = 2.0  # the title card is up this long before "Hover makes that switch", so it reads
-# The results card shows exactly the three figures the narration says (docs/video/script.md):
-# the M2 acceptance on QNX (docs/07: 3 suites and 10 gauntlets in a row) and the takeover
-# limit. record.py checks that the QNX run records still back them.
+TITLE_LEAD = 1.0  # the title card is up this long before the narration, and stays to "Here"
+# The results card shows what the narration says (docs/video/script.md), in its order: without
+# hover the drone hits the ground (record.py puts in the take's time, else "< 2 s"); with it
+# the backup takes over under the 100 ms limit; the M2 acceptance on QNX (docs/07: 3 suites
+# and 10 gauntlets in a row). record.py checks that the QNX run records still back them.
 RESULTS = [
+    ("crash", "Without hover: on the ground in", "< 2 s"),
+    ("takeover", "With hover: the backup takes over in", "< 100 ms"),
     ("suite", "Full test suite", "3 in a row"),
     ("gauntlet", "10 failures, one flight", "10 in a row"),
-    ("takeover", "Every takeover", "< 100 ms"),
 ]
 
 
@@ -163,8 +165,9 @@ class Plan:
 
 
 def idea_parts(p: Plan) -> list[tuple[str, float, float]]:
-    """The idea beat: the title card, then the explainer diagram."""
-    t1 = p.at("idea", "switch.", edge="end") + 0.4
+    """The idea beat: the title card ("a failover kit for QNX 8.0") while the narration says
+    what hover is, then the explainer diagram from "Here"."""
+    t1 = p.at("idea", "Here") - 0.3
     return [("title", 0.0, t1), ("explainer", t1, p.beat("idea").dur)]
 
 
@@ -188,7 +191,7 @@ def why_parts(p: Plan) -> list[tuple[str, float, float]]:
 
 
 def node_schedule(p: Plan) -> list[dict]:
-    cues = [("Each", "procs"), ("when", "fail"), ("restarts", "restart"), ("without", "steady")]
+    cues = [("Why", "procs"), ("when", "fail"), ("restarts", "restart"), ("without", "steady")]
     cues += [("Switching", "ladder"), ("last", "last")]
     return [{"t": 0.0, "op": "frame"}] + [
         {"t": round(p.at("why", w) - 0.1, 3), "op": op} for w, op in cues
@@ -229,7 +232,8 @@ def code_schedule(p: Plan) -> list[dict]:
 
 def results_schedule(p: Plan) -> list[dict]:
     """Each figure lights as it is said (a little early, as the rings do), then the closing."""
-    cues = [("test", "suite"), ("ten-failure", "gauntlet"), ("Every", "takeover"), ("Open", "repo")]
+    cues = [("Without", "crash"), ("With", "takeover"), ("test", "suite")]
+    cues += [("ten-failure", "gauntlet"), ("Open", "repo")]
     return [
         {"t": 0.0, "op": "show", "card": "results"},
         *(
