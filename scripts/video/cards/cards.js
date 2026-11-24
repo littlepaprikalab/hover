@@ -235,16 +235,42 @@
   const on = (el, cls, yes = true) => el.classList.toggle(cls, yes);
 
   function droneIcon() {
+    // A side view that hovers: the craft sways, bobs and tilts a little, at unrelated periods so
+    // it never looks mechanical, and each rotor spins. A rotor is a blade turning inside a
+    // squashed circle, which traces the ellipse of a rotor seen from the side, over a faint
+    // motion-blur disc. The two rotors turn opposite ways, as on a real multirotor. CSS runs it
+    // (cards.css): the drone view slows the blades and stills the craft while it has no
+    // commands (motors idle), and stops both once it has crashed.
+    const rotor = (cx, dir) =>
+      svg(
+        "g",
+        { class: `rotor ${dir}`, transform: `translate(${cx} 26)` },
+        svg("ellipse", { class: "disc", rx: 40, ry: 7 }),
+        svg("g", { transform: "scale(1 0.2)" }, svg("line", { class: "blade", x1: -40, y1: 0, x2: 40, y2: 0, "vector-effect": "non-scaling-stroke" })),
+        svg("circle", { class: "hub", r: 4 }),
+      );
     return svg(
       "svg",
       { viewBox: "0 0 260 110", class: "drone-icon" },
-      svg("line", { x1: 40, y1: 30, x2: 105, y2: 55, class: "arm" }),
-      svg("line", { x1: 220, y1: 30, x2: 155, y2: 55, class: "arm" }),
-      svg("ellipse", { cx: 40, cy: 26, rx: 38, ry: 7, class: "rotor" }),
-      svg("ellipse", { cx: 220, cy: 26, rx: 38, ry: 7, class: "rotor" }),
-      svg("rect", { x: 95, y: 44, width: 70, height: 30, rx: 10, class: "body" }),
-      svg("line", { x1: 110, y1: 74, x2: 100, y2: 96, class: "arm" }),
-      svg("line", { x1: 150, y1: 74, x2: 160, y2: 96, class: "arm" }),
+      svg(
+        "g",
+        { class: "sway" },
+        svg(
+          "g",
+          { class: "bobble" },
+          svg(
+            "g",
+            { class: "tilt" },
+            svg("line", { x1: 40, y1: 30, x2: 105, y2: 55, class: "arm" }),
+            svg("line", { x1: 220, y1: 30, x2: 155, y2: 55, class: "arm" }),
+            rotor(40, "cw"),
+            rotor(220, "ccw"),
+            svg("rect", { x: 95, y: 44, width: 70, height: 30, rx: 10, class: "body" }),
+            svg("line", { x1: 110, y1: 74, x2: 100, y2: 96, class: "arm" }),
+            svg("line", { x1: 150, y1: 74, x2: 160, y2: 96, class: "arm" }),
+          ),
+        ),
+      ),
     );
   }
 
