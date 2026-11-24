@@ -16,7 +16,7 @@ _The dashboard during a gauntlet on the QNX nodes, paused after step 7. Node B w
 
 A drone in flight or a surgical robot mid-operation can't just stop when its computer fails, so it carries two. The hard part is the switch: too late and the machine falls, too soon and both computers fight for control. hover is that switch, as a kit for any QNX control application.
 
-Two QNX nodes, A and B, run identical software. One is **primary** and commands the drone; the other is a **hot standby**, running the same control loop with its output off. On each node, the `health` process watches the others and climbs a **recovery ladder**, smallest fix first:
+Two QNX nodes, A and B, run identical software. One is **primary** and commands the drone; the other is a **hot standby**, running the same control loop with its output off. In a real vehicle both computers ride on board, wired to the motors, as redundant flight computers do. In this demo they are two QEMU virtual machines, and the drone is simulated by the test rig on the same host, over a virtual network that stands in for the vehicle's wiring. On each node, the `health` process watches the others and climbs a **recovery ladder**, smallest fix first:
 
 | Level | When | What hover does | Node keeps command? |
 |---|---|---|---|
