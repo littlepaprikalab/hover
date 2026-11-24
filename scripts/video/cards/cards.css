@@ -191,12 +191,22 @@ body.clear { background: transparent; }
 @keyframes hbBA { from { left: 520px; } to { left: 0; } }
 .hb-lab { position: absolute; top: 66px; left: -80px; right: -80px; white-space: nowrap; text-align: center; font: 700 26px var(--font-head); color: var(--muted); }
 
-.ex-ladder { position: absolute; left: 90px; top: 70px; width: 600px; opacity: 0; transform: translateX(-20px); transition: opacity 0.5s, transform 0.5s; }
+.ex-ladder { position: absolute; left: 70px; top: 60px; width: 700px; opacity: 0; transform: translateX(-20px); transition: opacity 0.5s, transform 0.5s; }
 .ex-kicker { font: 800 24px var(--font-head); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
 .rung2 { display: flex; align-items: center; gap: 16px; padding: 7px 14px; margin-bottom: 8px; border: 3px solid var(--grid); border-radius: 12px; background: var(--card); font: 700 28px var(--font-head); color: var(--muted); transition: all 0.25s; }
 .rung2 b { font: 800 24px var(--font-mono); width: 44px; }
 .rung2.done { color: var(--ink); border-color: var(--ink); }
 .rung2.lit { color: var(--alert-ink); background: var(--alert); border-color: var(--alert); transform: translateX(14px); }
+.rung-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.rung-when, .rung-who { opacity: 0; transition: opacity 0.3s; }
+.rung-when { font-size: 22px; font-weight: 600; margin-top: 2px; }
+.rung-who { font: 800 18px var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; white-space: nowrap; }
+.rung-who.a { color: var(--a); }
+.rung-who.b { color: var(--b); }
+.rung2.lit .rung-when, .rung2.done .rung-when, .rung2.lit .rung-who, .rung2.done .rung-who { opacity: 1; }
+/* L3 is the other case, from a fresh start: the stage dips briefly before it. */
+.ex.reset :is(.ex-node, .ex-wires, .ex-cmdlab, .ex-hb) { animation: exReset 0.45s ease-in-out; }
+@keyframes exReset { 45% { opacity: 0.15; } }
 
 /* ----- inside one node ------------------------------------------------------------------ */
 
