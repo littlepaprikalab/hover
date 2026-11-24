@@ -1959,315 +1959,210 @@
    "file": "12-results-and-close.mp3",
    "scene": "Results and close",
    "beat": null,
-   "text": "Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. On Q-N-X, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Open source, built with Claude Code. Hover: keep machines running when a computer fails.",
-   "caption": "Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. On QNX, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Open source, built with Claude Code. Hover: keep machines running when a computer fails.",
-   "duration": 23.458,
-   "timing": "whisper (60 of 61 words heard)",
+   "text": "Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. Open source, built with Claude Code. Hover: keep machines running when a computer fails.",
+   "caption": "Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. Open source, built with Claude Code. Hover: keep machines running when a computer fails.",
+   "duration": 14.733,
+   "timing": "whisper (40 of 40 words heard)",
    "words": [
     {
      "w": "Without",
      "start": 0.0,
-     "end": 0.34
+     "end": 0.32
     },
     {
      "w": "hover,",
-     "start": 0.34,
-     "end": 0.54
+     "start": 0.32,
+     "end": 0.52
     },
     {
      "w": "the",
-     "start": 0.76,
-     "end": 0.82
+     "start": 0.86,
+     "end": 0.9
     },
     {
      "w": "drone",
-     "start": 0.82,
-     "end": 1.04
+     "start": 0.9,
+     "end": 1.1
     },
     {
      "w": "hit",
-     "start": 1.04,
-     "end": 1.36
+     "start": 1.1,
+     "end": 1.38
     },
     {
      "w": "the",
-     "start": 1.36,
+     "start": 1.38,
      "end": 1.5
     },
     {
      "w": "ground",
      "start": 1.5,
-     "end": 1.76
+     "end": 1.74
     },
     {
      "w": "in",
-     "start": 1.76,
-     "end": 2.08
+     "start": 1.74,
+     "end": 1.98
     },
     {
      "w": "under",
-     "start": 2.08,
-     "end": 2.3
+     "start": 1.98,
+     "end": 2.1
     },
     {
      "w": "two",
-     "start": 2.3,
-     "end": 2.64
+     "start": 2.1,
+     "end": 2.4
     },
     {
      "w": "seconds.",
-     "start": 2.64,
-     "end": 3.08
+     "start": 2.4,
+     "end": 2.8
     },
     {
      "w": "With",
-     "start": 3.74,
-     "end": 3.88
+     "start": 3.62,
+     "end": 3.7
     },
     {
      "w": "it,",
-     "start": 3.88,
-     "end": 4.04
+     "start": 3.7,
+     "end": 3.84
     },
     {
      "w": "the",
-     "start": 4.32,
-     "end": 4.5
+     "start": 4.18,
+     "end": 4.34
     },
     {
      "w": "backup",
-     "start": 4.5,
-     "end": 4.76
+     "start": 4.34,
+     "end": 4.58
     },
     {
      "w": "took",
-     "start": 4.76,
-     "end": 5.1
+     "start": 4.58,
+     "end": 4.94
     },
     {
      "w": "over",
-     "start": 5.1,
-     "end": 5.46
+     "start": 4.94,
+     "end": 5.28
     },
     {
      "w": "in",
-     "start": 5.46,
-     "end": 5.66
+     "start": 5.28,
+     "end": 5.52
     },
     {
      "w": "under",
-     "start": 5.66,
-     "end": 5.94
+     "start": 5.52,
+     "end": 5.82
     },
     {
      "w": "a",
-     "start": 5.94,
-     "end": 6.06
+     "start": 5.82,
+     "end": 5.92
     },
     {
      "w": "tenth",
-     "start": 6.06,
-     "end": 6.28
+     "start": 5.92,
+     "end": 6.12
     },
     {
      "w": "of",
-     "start": 6.28,
-     "end": 6.52
+     "start": 6.12,
+     "end": 6.34
     },
     {
      "w": "a",
-     "start": 6.52,
-     "end": 6.6
+     "start": 6.34,
+     "end": 6.42
     },
     {
      "w": "second,",
-     "start": 6.6,
-     "end": 6.94
+     "start": 6.42,
+     "end": 6.74
     },
     {
      "w": "every",
-     "start": 7.32,
-     "end": 7.62
+     "start": 7.2,
+     "end": 7.46
     },
     {
      "w": "time.",
-     "start": 7.62,
-     "end": 8.04
-    },
-    {
-     "w": "On",
-     "start": 8.7,
-     "end": 8.82
-    },
-    {
-     "w": "Q-N-X,",
-     "start": 8.82,
-     "end": 9.68
-    },
-    {
-     "w": "the",
-     "start": 10.04,
-     "end": 10.2
-    },
-    {
-     "w": "full",
-     "start": 10.2,
-     "end": 10.42
-    },
-    {
-     "w": "test",
-     "start": 10.42,
-     "end": 10.7
-    },
-    {
-     "w": "suite",
-     "start": 10.7,
-     "end": 11.2
-    },
-    {
-     "w": "passed",
-     "start": 11.2,
-     "end": 11.58
-    },
-    {
-     "w": "three",
-     "start": 11.58,
-     "end": 12.1
-    },
-    {
-     "w": "times",
-     "start": 12.1,
-     "end": 12.46
-    },
-    {
-     "w": "in",
-     "start": 12.46,
-     "end": 12.78
-    },
-    {
-     "w": "a",
-     "start": 12.78,
-     "end": 12.88
-    },
-    {
-     "w": "row,",
-     "start": 12.88,
-     "end": 13.06
-    },
-    {
-     "w": "and",
-     "start": 13.06,
-     "end": 13.66
-    },
-    {
-     "w": "the",
-     "start": 13.66,
-     "end": 13.78
-    },
-    {
-     "w": "ten-failure",
-     "start": 13.78,
-     "end": 14.4
-    },
-    {
-     "w": "flight",
-     "start": 14.4,
-     "end": 14.74
-    },
-    {
-     "w": "ten",
-     "start": 14.74,
-     "end": 15.26
-    },
-    {
-     "w": "times",
-     "start": 15.26,
-     "end": 15.78
-    },
-    {
-     "w": "in",
-     "start": 15.78,
-     "end": 16.0
-    },
-    {
-     "w": "a",
-     "start": 16.0,
-     "end": 16.08
-    },
-    {
-     "w": "row.",
-     "start": 16.08,
-     "end": 16.32
+     "start": 7.46,
+     "end": 7.86
     },
     {
      "w": "Open",
-     "start": 17.2,
-     "end": 17.2
+     "start": 8.72,
+     "end": 8.72
     },
     {
      "w": "source,",
-     "start": 17.2,
-     "end": 17.48
+     "start": 8.72,
+     "end": 9.02
     },
     {
      "w": "built",
-     "start": 18.12,
-     "end": 18.28
+     "start": 9.52,
+     "end": 9.74
     },
     {
      "w": "with",
-     "start": 18.28,
-     "end": 18.54
+     "start": 9.74,
+     "end": 10.0
     },
     {
      "w": "Claude",
-     "start": 18.54,
-     "end": 18.78
+     "start": 10.0,
+     "end": 10.26
     },
     {
      "w": "Code.",
-     "start": 18.78,
-     "end": 19.08
+     "start": 10.26,
+     "end": 10.54
     },
     {
      "w": "Hover:",
-     "start": 19.92,
-     "end": 19.98
+     "start": 11.32,
+     "end": 11.42
     },
     {
      "w": "keep",
-     "start": 20.52,
-     "end": 20.82
+     "start": 11.92,
+     "end": 12.16
     },
     {
      "w": "machines",
-     "start": 20.82,
-     "end": 21.0
+     "start": 12.16,
+     "end": 12.36
     },
     {
      "w": "running",
-     "start": 21.0,
-     "end": 21.58
+     "start": 12.36,
+     "end": 12.88
     },
     {
      "w": "when",
-     "start": 21.58,
-     "end": 21.84
+     "start": 12.88,
+     "end": 13.14
     },
     {
      "w": "a",
-     "start": 21.84,
-     "end": 21.92
+     "start": 13.14,
+     "end": 13.22
     },
     {
      "w": "computer",
-     "start": 21.92,
-     "end": 22.14
+     "start": 13.22,
+     "end": 13.5
     },
     {
      "w": "fails.",
-     "start": 22.14,
-     "end": 22.7
+     "start": 13.5,
+     "end": 13.98
     }
    ]
   }

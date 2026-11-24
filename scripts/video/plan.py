@@ -90,15 +90,13 @@ def rings(p: Plan, beat: str) -> list[tuple[float, str, float]]:
 
 AUTHOR = "Samantha Chan"  # on the title and closing cards
 TITLE_LEAD = 1.0  # the title card is up this long before the narration, and stays to "Here"
-# The results card shows what the narration says (docs/video/script.md), in its order: without
-# hover the drone hits the ground (record.py puts in the take's time, else "< 2 s"); with it
-# the backup takes over under the 100 ms limit; the M2 acceptance on QNX (docs/07: 3 suites
-# and 10 gauntlets in a row). record.py checks that the QNX run records still back them.
+# The results card is the payoff, side by side, as the narration says it (docs/video/script.md):
+# without hover the drone hits the ground (record.py puts in the take's time, else "< 2 s");
+# with it the backup takes over under the 100 ms limit, every time (record.py checks the QNX
+# run records for that).
 RESULTS = [
     ("crash", "Without hover: on the ground in", "< 2 s"),
     ("takeover", "With hover: the backup takes over in", "< 100 ms"),
-    ("suite", "Full test suite", "3 in a row"),
-    ("gauntlet", "10 failures, one flight", "10 in a row"),
 ]
 
 
@@ -127,7 +125,7 @@ def _beats() -> list[Beat]:
         Beat("g_step9", 9),
         Beat("g_end", 10, min_s=4.6, lead=1.9),
         Beat("why", 11),
-        Beat("results", 12, min_s=21.0),
+        Beat("results", 12, tail=3.0),  # the closing card holds 3 s after the last word
     ]
 
 
@@ -232,8 +230,7 @@ def code_schedule(p: Plan) -> list[dict]:
 
 def results_schedule(p: Plan) -> list[dict]:
     """Each figure lights as it is said (a little early, as the rings do), then the closing."""
-    cues = [("Without", "crash"), ("With", "takeover"), ("test", "suite")]
-    cues += [("ten-failure", "gauntlet"), ("Open", "repo")]
+    cues = [("Without", "crash"), ("With", "takeover"), ("Open", "repo")]
     return [
         {"t": 0.0, "op": "show", "card": "results"},
         *(

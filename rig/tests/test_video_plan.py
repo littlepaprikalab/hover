@@ -33,9 +33,7 @@ def test_no_screen_flashes_by(p):
 def test_the_results_card_says_what_the_narration_says(p):
     said = " ".join(w["w"] for w in p.clips[p.beat("results").clip]["words"])
     assert "ground in under two seconds" in said and "under a tenth of a second" in said
-    assert "three times in a row" in said and "ten times in a row" in said
-    bigs = [big for _, _, big in plan.RESULTS]
-    assert bigs == ["< 2 s", "< 100 ms", "3 in a row", "10 in a row"]
+    assert [big for _, _, big in plan.RESULTS] == ["< 2 s", "< 100 ms"]
     # The tiles light in the order they are said.
     focus = [e["tile"] for e in plan.results_schedule(p) if e["op"] == "focus"]
     assert focus == [k for k, _, _ in plan.RESULTS] + ["repo"]
