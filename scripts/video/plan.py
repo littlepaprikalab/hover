@@ -369,7 +369,10 @@ def _lines(sentence: list[dict]) -> list[list[dict]]:
         return 250 if bare(texts[c]).lower() in SOFT_BREAKS else 1000
 
     best: tuple[float, list[int]] | None = None
-    for k in range(1, 4):
+    # Up to three lines, or as many as a long sentence needs: with too few, no split fits
+    # and the whole sentence would go on one line, wider than the frame.
+    most = max(3, -(-length(0, n) // PHRASE_MAX) + 1)
+    for k in range(1, most + 1):
         for cuts in itertools.combinations(range(1, n), k - 1):
             edges = [0, *cuts, n]
             lens = [length(a, b) for a, b in zip(edges, edges[1:], strict=False)]
