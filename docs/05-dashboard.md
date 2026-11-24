@@ -33,7 +33,9 @@ Top to bottom:
 3. Left column:
    - **The flight so far:** one timeline of the whole run: step markers (done, running, pending), a band showing who held command with epochs, a band showing standby availability, the altitude line, gap labels at each handover, a "now" line. Four totals below: handovers, longest gap, biggest dip, checks passed.
    - **Handover close-up:** one button per handover so far ("step 3 · A to B, planned · 23 ms"); a generated sentence; the cycle grid for the selected handover.
-4. Right column, **Gauntlet:** progress bar of ten segments; the ten steps, each with number, name, target tag ("primary · B"), expected outcome, and result chip. The running step is outlined and expanded with its live checks. Buttons: "Pause after this step", "Stop and reset". A note: a failed check stops the run and keeps the drone flying.
+4. Right column, **Gauntlet:** progress bar of ten segments; the ten steps, each with number, name, target tag ("primary · B"), expected outcome, and result chip. Buttons: "Pause after this step", "Stop and reset". A note: a failed check stops the run and keeps the drone flying.
+   - **The Now card** (as built, Nov 24): between the progress bar and the list, the step in focus in full: its number, name, tag, chip, what should happen and its live checks, under a heading that says which it is: "Now · step 3 of 10" while it runs, "Just finished · step 2 of 10" while the run is paused or between steps, "Stopped here · step 7 of 10" after a failure. It is hidden before a run and after a run that passed. It keeps the step in focus on screen however far the run has gone: with every step expanded, the running step was below the fold by step 3 on a normal window, and in the video.
+   - During and after a run, the list below is compact: a finished step shows its title row and its result chip only. The running step stays outlined in the list, so you can see where the run is. Before a run, every step shows its expected outcome. The test suite view works the same way, one row per scenario.
 
 ### Readiness and where the buttons are (as built)
 

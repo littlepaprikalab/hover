@@ -412,7 +412,10 @@ function stepItem() {
   return li;
 }
 
-function updateStep(li, stp, info) {
+/** Fill a step row. opts.open shows its checks (default: while it runs or after it failed);
+ * opts.compact hides its "what should happen" line (a finished step during a run: its chip says
+ * how it went, and the Now card shows the step in focus in full). */
+function updateStep(li, stp, info, opts = {}) {
   const p = li._parts;
   setText(p.num, String(stp.id));
   setText(p.name, stp.name);
@@ -423,9 +426,9 @@ function updateStep(li, stp, info) {
   setText(p.chip, c?.text || "");
   setAttr(p.chip, "hidden", c ? null : true);
   setClass(p.chip, "chip", { ok: c?.tone === "ok", alert: c?.tone === "alert" });
-  setClass(li, "step", { running: stp.state === "running", failed: stp.state === "failed", pending: stp.state === "pending" });
+  setClass(li, "step", { running: stp.state === "running", failed: stp.state === "failed", pending: stp.state === "pending", compact: Boolean(opts.compact) });
   setBox(li.querySelector(".box"), stp.state === "passed" ? "ok" : stp.state === "failed" ? "bad" : stp.state === "running" ? "wait" : "");
-  const open = stp.state === "running" || stp.state === "failed";
+  const open = opts.open ?? (stp.state === "running" || stp.state === "failed");
   setText(p.why, stp.state === "failed" ? stp.message : "");
   setAttr(p.why, "hidden", stp.state === "failed" && stp.message ? null : true);
   list(
@@ -457,6 +460,11 @@ function runPanel() {
   const summary = h("span", { class: "progress-text" });
   const stopped = h("div", { class: "banner alert", role: "status" });
   const stepsOl = h("ol", { class: "steps" });
+  // The Now card: the step in focus, in full, above the list, so it is on screen however far
+  // the run has gone (docs/05). The list below keeps the order.
+  const focusHead = h("div", { class: "focus-head" });
+  const focusOl = h("ol", { class: "focus-list" });
+  const focus = h("div", { class: "focus-step", role: "status" }, focusHead, focusOl);
   const goLabel = h("span");
   const go = h(
     "button",
@@ -485,6 +493,7 @@ function runPanel() {
     fine,
     h("div", { class: "stack" }, progress, summary),
     stopped,
+    focus,
     stepsOl,
   );
   return {
@@ -526,11 +535,26 @@ function runPanel() {
       const word = isG ? "step" : "scenario";
       const what = runningRow ? (isG ? `${word} ${runningRow.stp.id}` : runningRow.stp.name) : "";
       setText(summary, `${passed} of ${rows.length} passed${runningRow ? ` · ${what} running` : ""} · ${failed} failed`);
-      list(stepsOl, rows, (r) => r.key, stepItem, (li, r) => updateStep(li, r.stp, r.info));
 
-      // Stopped on a failure: say where, and that the drone is still flying.
+      // The step in focus: the one running; else the one that failed; else, while the run is
+      // paused or between steps, the one just finished. None before a run or after it passed.
       const status = runStatus();
       const failedRow = rows.find((r) => r.stp.state === "failed");
+      const live = run && ["running", "paused"].includes(status);
+      const lastDone = [...rows].reverse().find((r) => r.stp.state === "passed");
+      const focusRow = run ? runningRow || failedRow || (live ? lastDone : null) : null;
+      if (focusRow) {
+        const of = `${word} ${focusRow.stp.id} of ${rows.length}`;
+        const s = focusRow.stp.state;
+        setText(focusHead, s === "running" ? `Now · ${of}` : s === "failed" ? `Stopped here · ${of}` : `Just finished · ${of}`);
+      }
+      setAttr(focus, "hidden", focusRow ? null : true);
+      list(focusOl, focusRow ? [focusRow] : [], (r) => r.key, stepItem, (li, r) => updateStep(li, r.stp, r.info, { open: true }));
+      list(stepsOl, rows, (r) => r.key, stepItem, (li, r) =>
+        updateStep(li, r.stp, r.info, { open: focusRow ? false : undefined, compact: Boolean(run) && r.stp.state !== "pending" }),
+      );
+
+      // Stopped on a failure: say where, and that the drone is still flying.
       const showStop = isG && run && run.state === "failed" && failedRow;
       const owner = st.snap?.plant?.owner;
       setText(

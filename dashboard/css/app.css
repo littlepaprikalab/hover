@@ -811,6 +811,16 @@ body.stale .screen { filter: grayscale(0.7); opacity: 0.55; transition: opacity 
 .step-why { margin: 0 0 0 36px; font-size: 14px; font-weight: 700; color: var(--alert-text); }
 .step-checks { display: flex; flex-direction: column; gap: 8px; padding-left: 36px; }
 .step-checks:empty { display: none; }
+.step.compact .step-outcome { display: none; }
+.step.compact { padding-top: 6px; padding-bottom: 6px; }
+
+/* The Now card: the step in focus, above the list (docs/05). */
+.focus-step { display: flex; flex-direction: column; gap: 6px; }
+.focus-head { font: 800 12px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--alert-text); }
+.focus-list { list-style: none; margin: 0; padding: 0; }
+.focus-list .step:not(.failed) { border-color: var(--alert); background: var(--strip); padding: 14px; }
+.focus-list .step-name { font-size: 17px; }
+.focus-list .step-outcome { font-size: 15px; color: var(--ink); }
 .check.small { grid-template-columns: 20px minmax(0, 1fr) auto; }
 .check.small .box { width: 18px; height: 18px; }
 .check.small .box svg { width: 14px; height: 14px; }
