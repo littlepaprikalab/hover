@@ -23,6 +23,20 @@ def test_the_video_stays_under_three_minutes(p):
         assert b.start == pytest.approx(a.start + a.dur, abs=0.002)
 
 
+def test_no_screen_flashes_by(p):
+    # Every beat, and the title card inside the idea beat, is up long enough to read.
+    assert min(b.dur for b in p.beats) >= 3.0
+    title = plan.idea_parts(p)[0]
+    assert title[2] - title[1] >= 3.0
+
+
+def test_the_results_card_says_what_the_narration_says(p):
+    said = " ".join(w["w"] for w in p.clips[p.beat("results").clip]["words"])
+    assert "three times in a row" in said and "ten times in a row" in said
+    assert "under a tenth of a second" in said
+    assert [big for _, _, big in plan.RESULTS] == ["3 in a row", "10 in a row", "< 100 ms"]
+
+
 def test_every_beat_holds_its_narration(p):
     for b in p.beats:
         if b.clip:

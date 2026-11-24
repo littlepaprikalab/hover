@@ -8,13 +8,10 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 - **Subtitles:** karaoke subtitles burned in (the word being said is lit), plus `hover-demo.srt` for YouTube's closed captions. Above them, a red label says what just happened, with the take's measured values.
 - **Recording:** 1920×1080, Chart skin, headless Chromium, so no browser bar is ever in frame. The dashboard takes up the top-left 80% of the frame, the simulated drone (drawn from the rig's live altitude) the strip on the right, and the subtitles the band below. A camera zooms the dashboard to what the narration is about. The gauntlet pauses after each narrated step for as long as its narration, so the footage stays live; speed-ups are labelled on screen.
 - **Highlights:** a gold ring eases in around what the narration names, as it names it: the main and backup computers and the drone in the opening, the restart time at step 2, the headline at step 3, the three missed signals one by one and the takeover column at step 7, "stood down" at step 8, the cut link at step 9 (`plan.RINGS`).
+- **No flash cards:** every screen stays up long enough to read. There are no chapter cards between sections; the narration opens each one ("Now, ten failures in one flight", "Why Q-N-X?").
 - **Finish:** a short dip to the page colour between scenes, a fade in and out, the narration levelled to YouTube's loudness (−16 LUFS). The title and closing cards carry the byline: "Samantha Chan · QNX Global Hackathon 2026 · December 2026".
 - **Rules (docs/01):** no music; no third-party logos or trademarks on screen.
 - **Numbers:** the narration uses rounded figures that hold across all QNX runs (docs/04, "Limits used"; docs/07, M2). The labels quote the recorded run.
-
-## Chapter · Without failover
-
-**On screen:** chapter card "Without failover · One computer, and it stops".
 
 ## No failover: the drone falls
 
@@ -27,7 +24,7 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 ## The idea
 
-**On screen:** the title card ("hover · a failover kit for QNX 8.0 · for robots, medical devices and drones that can't just stop"), then the explainer: Node A (blue) and Node B (amber), the drone, "I'm alive" signals each way, and the recovery ladder, each step acted out as it is named.
+**On screen:** the title card ("hover · a failover kit for QNX 8.0 · for robots, medical devices and drones that can't just stop", and the byline), up for about 3.5 s: it comes up 2 s before the narration so it can be read. Then the explainer: Node A (blue) and Node B (amber), the drone, "I'm alive" signals each way, and the recovery ladder, each step acted out as it is named.
 
 **Narration:**
 > Hover makes that switch. The main computer flies the drone; the backup follows along, ready, and the two send each other an "I'm alive" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.
@@ -40,10 +37,6 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 > These are real Q-N-X eight computers. Each part is its own program, and the urgent ones go first.
 
 **Label:** "QNX 8.0.0 in QEMU · separate programs, real-time priorities"
-
-## Chapter · The gauntlet
-
-**On screen:** chapter card "The gauntlet · 10 failures in one flight, live on QNX".
 
 ## The gauntlet, live on QNX
 
@@ -59,10 +52,6 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 | Step 9 | Now we cut the cable between them. B can't hear A, but the drone says A is still flying, so B stays the backup. | "Step 9 · cable cut → no false takeover" |
 | End | Ten out of ten, in one flight. | "10 / 10 passed" |
 
-## Chapter · Why QNX
-
-**On screen:** chapter card "Why QNX · Restart a part, not the computer".
-
 ## Why QNX
 
 **On screen:** inside one computer: health (the watchdog) above control, redundancy and the I/O gateway. Control crashes and health restarts just that part (`posix_spawn()`), the rest keep running, and the computer stays in command; then the recovery ladder with "backup takes over" as the last step. Then the code for the reports: control's `fo_conn_pulse()` and `MsgSendPulse()` in `node/qnx/glue.c`.
@@ -72,13 +61,9 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 **Label:** "QNX pulses: tiny one-way messages"
 
-## Chapter · Results
-
-**On screen:** chapter card "Results · Measured on the QNX nodes".
-
 ## Results and close
 
-**On screen:** the results card, counted from the QNX run records (suite and gauntlet streaks, the takeover range, the QNX features used), then the closing card with the repository address and the credits (Claude Code, ElevenLabs).
+**On screen:** the results card: "On QNX 8.0", then the three figures the narration says, each lit as it is said ("Full test suite · 3 in a row", "10 failures, one flight · 10 in a row", "Every takeover · < 100 ms"), and the repository address. Then the closing card with the repository address and the credits (Claude Code, ElevenLabs). The figures are the M2 acceptance on QNX (docs/07) and the takeover limit; `record.py` warns if the QNX run records no longer back them.
 
 **Narration:**
 > On Q-N-X, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Every takeover took under a tenth of a second. Open source, built with Claude Code. Hover: keep machines running when a computer fails.

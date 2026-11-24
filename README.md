@@ -6,7 +6,7 @@ Built for the QNX Global Hackathon 2026, category **Robotics & Medical**.
 
 ## Demo
 
-**Video (2:52):** _the YouTube link is added here when the video is published._ It is recorded from the running system, with both nodes on QNX 8.0 in QEMU; its script is [`docs/video/script.md`](docs/video/script.md).
+**Video (2:50):** _the YouTube link is added here when the video is published._ It is recorded from the running system, with both nodes on QNX 8.0 in QEMU; its script is [`docs/video/script.md`](docs/video/script.md).
 
 ![The dashboard's Console during a gauntlet on the QNX nodes, paused after step 7](docs/screenshots/readme-console.png)
 
