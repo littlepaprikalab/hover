@@ -219,6 +219,9 @@ body.clear { background: transparent; }
 .nd-box span { display: block; font: 500 25px var(--font-body); color: var(--muted); margin-top: 4px; }
 .nd-box em { display: block; font: 800 26px var(--font-head); font-style: normal; margin-top: 6px; min-height: 0; }
 .nd-box em:empty { display: none; }
+.nd-tag { position: absolute; top: -19px; left: 22px; padding: 3px 14px; border-radius: 999px; font: 800 20px var(--font-head); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; color: #FFFFFF; opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s; }
+.nd-tag.app { background: #C9820F; }
+.nd-tag.kit { background: #2F5BD3; }
 #ndHealth { border-width: 6px; }
 .nd-box[data-state="down"] { background: var(--alert-tint); border-color: var(--alert); }
 .nd-box[data-state="down"] em { color: var(--alert-text); }
@@ -245,7 +248,7 @@ body.dv-page, body.dv-page html { width: 384px; height: 864px; }
 .dv { position: absolute; inset: 0; width: 384px; height: 864px; overflow: hidden; --a: #2F5BD3; --b: #C9820F;
   background: linear-gradient(#D9E3F2, #EEF0EE 85%); border-left: 4px solid var(--line); }
 .dv-head { position: absolute; top: 16px; left: 24px; right: 20px; }
-.dv-kicker { font: 800 20px var(--font-head); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.dv-kicker { font: 800 17px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .dv-alt { font: 700 50px var(--font-mono); color: var(--ink); margin-top: 2px; }
 .dv-tick { position: absolute; left: 0; width: 26px; border-top: 2px solid var(--grid); }
 .dv-tick span { position: absolute; left: 32px; top: -12px; font: 600 17px var(--font-mono); color: var(--grid); white-space: nowrap; }

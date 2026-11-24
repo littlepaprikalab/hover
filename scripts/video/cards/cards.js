@@ -452,12 +452,12 @@
 
   function insideNode(d) {
     const box = (id, name, sub, x, y, w) =>
-      h("div", { class: "nd-box", id, style: `left:${x}px;top:${y}px;width:${w}px` }, h("b", { text: name }), h("span", { text: sub }), h("em"));
+      h("div", { class: "nd-box", id, style: `left:${x}px;top:${y}px;width:${w}px` }, h("i", { class: "nd-tag" }), h("b", { text: name }), h("span", { text: sub }), h("em"));
     const health = box("ndHealth", "health", "the watchdog: starts every part, restarts what breaks", 640, 150, 640);
     const kids = [
       box("ndControl", "control", "flies the drone", 250, 500, 400),
       box("ndRed", "redundancy", "main or backup?", 760, 500, 400),
-      box("ndIo", "I/O gateway", "talks to the drone", 1270, 500, 400),
+      box("ndIo", "I/O gateway", "talks to the machine", 1270, 500, 400),
     ];
     const xs = [450, 960, 1470];
     const wires = svg(
@@ -520,6 +520,19 @@
             on(steps[1], "lit", false);
             on(steps[3], "last");
             break;
+          case "app": {
+            // "Only the control program knows it's a drone; hover is everything around it."
+            // Amber for the app, blue for the kit, as in docs/diagrams.
+            const tag = (b, text, cls) => {
+              const t = b.querySelector(".nd-tag");
+              t.textContent = text;
+              t.classList.add(cls);
+              show(t);
+            };
+            tag(kids[0], "your app", "app");
+            [health, kids[1], kids[2]].forEach((b, i) => later(250 + i * 150, () => tag(b, "hover", "kit")));
+            break;
+          }
           default:
         }
       },
@@ -546,7 +559,7 @@
     const readout = h("div", { class: "dv-alt" });
     root.append(
       h("div", { class: "dv" },
-        h("div", { class: "dv-head" }, h("div", { class: "dv-kicker", text: "Simulated drone" }), readout),
+        h("div", { class: "dv-head" }, h("div", { class: "dv-kicker", text: "Demo app · simulated drone" }), readout),
         ticks, target, h("div", { class: "dv-ground" }), craft),
     );
     const altAt = (t) => {

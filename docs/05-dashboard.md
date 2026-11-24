@@ -16,7 +16,7 @@ Header navigation: Console, Scenarios (gauntlet and suite), Timeline, Settings. 
 
 Top to bottom:
 
-1. **Header band.** Wordmark "failover", subtitle "flight computer console", nav buttons, skin switcher.
+1. **Header band.** Wordmark "hover", subtitle "failover console" (the product's name; it said "failover · flight computer console" until Nov 24, which made the kit look like a drone app), nav buttons, skin switcher.
 2. **Status line.** Small caption ("Last run · <scenario>"); headline in plain words: "Node B is flying the drone"; epoch in a large circle with the caption "goes up by 1 at each takeover"; cycle period; last test result.
 3. **System row.** Node A card, link, Node B card, arrow, Drone card.
    - Node card: a status tab overlapping the top edge on the left (`In command`, `Standby`, `Failed · silent`, `Halted`, `Booting`), a time tab on the right ("since +61 ms", "4.2 s ago"); node name; role and epoch; one row per process with a check or cross box, name and status chip; heartbeat and command status; an action (Recover) or a warning ("No standby until Node A recovers").
