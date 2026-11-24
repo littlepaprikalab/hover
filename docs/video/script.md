@@ -24,10 +24,10 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 
 ## The idea
 
-**On screen:** the title card ("hover · a failover kit for QNX 8.0 · for robots, medical devices and drones that can't just stop", and the byline), up for about 3.5 s: it comes up 2 s before the narration so it can be read. Then the explainer: Node A (blue) and Node B (amber), the drone, "I'm alive" signals each way, and the recovery ladder, each step acted out as it is named.
+**On screen:** the title card ("hover · a failover kit for QNX 8.0 · for robots, medical devices and drones that can't just stop", and the byline), up for about 6 s: from 1 s before the narration until "Here", while the voice says what hover is (a kit for any machine that runs on QNX). Then the explainer: Node A (blue) and Node B (amber), the drone, "I'm alive" signals each way, and the recovery ladder, each step acted out as it is named.
 
 **Narration:**
-> Hover makes that switch. The main computer flies the drone; the backup follows along, ready, and the two send each other an "I'm alive" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.
+> Hover is a kit that makes that switch, for any machine that runs on Q-N-X. Here, the main computer flies the drone; the backup follows along, ready, and the two send each other an "I'm alive" signal fifty times a second. When something breaks, hover climbs its recovery ladder, smallest fix first: write a warning, restart the broken part, hand over on purpose, and only last, let the backup take over.
 
 ## It really runs on QNX
 
@@ -57,13 +57,13 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 **On screen:** inside one computer: health (the watchdog) above control, redundancy and the I/O gateway. Control crashes and health restarts just that part (`posix_spawn()`), the rest keep running, and the computer stays in command; then the recovery ladder with "backup takes over" as the last step. Then the code for the reports: control's `fo_conn_pulse()` and `MsgSendPulse()` in `node/qnx/glue.c`.
 
 **Narration:**
-> Why Q-N-X? Each part runs as its own walled-off program, so when one breaks, Q-N-X restarts just that part in milliseconds, without a reboot. Switching to the backup is the last resort. And parts report to the watchdog with tiny one-way messages, so flying never waits.
+> Why Q-N-X? The usual answer to a failure is to switch computers. On Q-N-X, each part runs as its own walled-off program, so when one breaks, hover restarts just that part in milliseconds, without a reboot. Switching to the backup is the last resort. And parts report to the watchdog with tiny one-way messages, so flying never waits.
 
 **Label:** "QNX pulses: tiny one-way messages"
 
 ## Results and close
 
-**On screen:** the results card: "On QNX 8.0", then the three figures the narration says, each lit as it is said ("Full test suite · 3 in a row", "10 failures, one flight · 10 in a row", "Every takeover · < 100 ms"), and the repository address. Then the closing card with the repository address and the credits (Claude Code, ElevenLabs). The figures are the M2 acceptance on QNX (docs/07) and the takeover limit; `record.py` warns if the QNX run records no longer back them.
+**On screen:** the results card: "On QNX 8.0", then the figures the narration says, two by two and each lit as it is said: "Without hover: on the ground in 1.6 s" (in red, the baseline take's time) beside "With hover: the backup takes over in < 100 ms", then "Full test suite · 3 in a row" and "10 failures, one flight · 10 in a row", and the repository address. Then the closing card with the repository address and the credits (Claude Code, ElevenLabs). The streaks are the M2 acceptance on QNX (docs/07); `record.py` warns if the QNX run records no longer back the figures.
 
 **Narration:**
-> On Q-N-X, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Every takeover took under a tenth of a second. Open source, built with Claude Code. Hover: keep machines running when a computer fails.
+> Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. On Q-N-X, the full test suite passed three times in a row, and the ten-failure flight ten times in a row. Open source, built with Claude Code. Hover: keep machines running when a computer fails.

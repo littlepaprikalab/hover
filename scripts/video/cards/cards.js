@@ -194,13 +194,13 @@
 
   function results(d) {
     // Only the figures the narration says, each lit as it is said (plan.RESULTS).
-    const tile = (key, lab, big) =>
-      h("div", { class: "tile", "data-tile": key }, h("div", { class: "lab", text: lab }), h("div", { class: "big", text: big }));
+    const tile = (t) =>
+      h("div", { class: `tile${t.tone ? ` tone-${t.tone}` : ""}`, "data-tile": t.key }, h("div", { class: "lab", text: t.lab }), h("div", { class: "big", text: t.big }));
     const res = h(
       "div",
       { class: "res fade" },
       h("h1", { text: d.heading || "On QNX 8.0" }),
-      h("div", { class: "tiles" }, (d.tiles || []).map((t) => tile(t.key, t.lab, t.big))),
+      h("div", { class: "tiles" }, (d.tiles || []).map(tile)),
       h("div", { class: "repo", "data-tile": "repo" }, h("span", { class: "url", text: d.repo || "" }), h("span", { class: "what", text: d.repo_note || "" })),
     );
     const close = closingParts(d.closing || {});

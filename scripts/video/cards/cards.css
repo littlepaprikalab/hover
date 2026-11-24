@@ -72,7 +72,8 @@ body.clear { background: transparent; }
 
 .res { position: absolute; inset: 60px 150px 150px; display: flex; flex-direction: column; justify-content: center; gap: 48px; }
 .res h1 { margin: 0; font: var(--head-weight) 76px var(--font-head); letter-spacing: 0.01em; text-transform: uppercase; }
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+.tile.tone-alert .big { color: var(--alert); }
 .tile { background: var(--card); border: var(--bw) solid var(--card-line); border-radius: var(--radius); padding: 34px 34px 44px; transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease; }
 .tile .lab { font: 800 26px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .tile .big { white-space: nowrap; font: 800 80px var(--font-head); line-height: 1.05; margin-top: 22px; }

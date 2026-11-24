@@ -808,9 +808,18 @@ class Recorder:
         self._save_facts()
         if not self.preview:
             self.check_results(res)
+        ground = self.facts.get("ground_s")  # the baseline take's time to the ground
+        tiles = []
+        for k, lab, big in P.RESULTS:
+            tile = {"key": k, "lab": lab, "big": big}
+            if k == "crash":
+                tile["tone"] = "alert"
+                if ground is not None and ground < 2:
+                    tile["big"] = f"{ground:.1f} s"
+            tiles.append(tile)
         data = {
             "heading": "On QNX 8.0" if not self.preview else "Local preview (Linux nodes)",
-            "tiles": [{"key": k, "lab": lab, "big": big} for k, lab, big in P.RESULTS],
+            "tiles": tiles,
             "repo": "github.com/littlepaprikalab/hover",
             "repo_note": "code · run records · build instructions",
             "closing": {
