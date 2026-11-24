@@ -1000,10 +1000,10 @@
    "file": "05-the-gauntlet-live-on-qnx-step-2.mp3",
    "scene": "The gauntlet, live on QNX",
    "beat": "Step 2",
-   "text": "First, the control program freezes. The watchdog restarts just that one. It's back in about twenty-five milliseconds, and A stays the main computer.",
-   "caption": "First, the control program freezes. The watchdog restarts just that one. It's back in about twenty-five milliseconds, and A stays the main computer.",
-   "duration": 10.266,
-   "timing": "whisper (22 of 23 words heard)",
+   "text": "First, the control program freezes. The watchdog restarts just that one. It's back in milliseconds, and A stays the main computer.",
+   "caption": "First, the control program freezes. The watchdog restarts just that one. It's back in milliseconds, and A stays the main computer.",
+   "duration": 8.829,
+   "timing": "whisper (21 of 21 words heard)",
    "words": [
     {
      "w": "First,",
@@ -1012,113 +1012,103 @@
     },
     {
      "w": "the",
-     "start": 0.62,
-     "end": 0.82
+     "start": 0.66,
+     "end": 0.86
     },
     {
      "w": "control",
-     "start": 0.82,
-     "end": 1.08
+     "start": 0.86,
+     "end": 1.12
     },
     {
      "w": "program",
-     "start": 1.08,
+     "start": 1.12,
      "end": 1.6
     },
     {
      "w": "freezes.",
      "start": 1.6,
-     "end": 1.92
+     "end": 1.9
     },
     {
      "w": "The",
-     "start": 2.8,
+     "start": 2.82,
      "end": 2.82
     },
     {
      "w": "watchdog",
      "start": 2.82,
-     "end": 3.06
+     "end": 3.04
     },
     {
      "w": "restarts",
-     "start": 3.06,
-     "end": 3.86
+     "start": 3.04,
+     "end": 3.74
     },
     {
      "w": "just",
-     "start": 3.86,
-     "end": 4.18
+     "start": 3.74,
+     "end": 4.02
     },
     {
      "w": "that",
-     "start": 4.18,
-     "end": 4.4
+     "start": 4.02,
+     "end": 4.28
     },
     {
      "w": "one.",
-     "start": 4.4,
-     "end": 4.62
+     "start": 4.28,
+     "end": 4.5
     },
     {
      "w": "It's",
-     "start": 5.22,
-     "end": 5.38
+     "start": 5.16,
+     "end": 5.28
     },
     {
      "w": "back",
-     "start": 5.38,
-     "end": 5.54
+     "start": 5.28,
+     "end": 5.46
     },
     {
      "w": "in",
-     "start": 5.54,
-     "end": 5.74
-    },
-    {
-     "w": "about",
-     "start": 5.74,
-     "end": 5.88
-    },
-    {
-     "w": "twenty-five",
-     "start": 5.88,
-     "end": 6.38
+     "start": 5.46,
+     "end": 5.66
     },
     {
      "w": "milliseconds,",
-     "start": 6.38,
-     "end": 7.02
+     "start": 5.66,
+     "end": 5.86
     },
     {
      "w": "and",
-     "start": 7.02,
-     "end": 8.0
+     "start": 5.86,
+     "end": 6.8
     },
     {
      "w": "A",
-     "start": 8.0,
-     "end": 8.22
+     "start": 6.8,
+     "end": 7.0
     },
     {
      "w": "stays",
-     "start": 8.22,
-     "end": 8.64
+     "start": 7.0,
+     "end": 7.36
     },
     {
      "w": "the",
-     "start": 8.64,
-     "end": 8.9
+     "start": 7.36,
+     "end": 7.64
     },
     {
      "w": "main",
-     "start": 8.9,
-     "end": 9.1
+     "start": 7.64,
+     "end": 7.82
     },
     {
      "w": "computer.",
-     "start": 9.1,
-     "end": 9.52
+     "start": 7.82,
+     "end": 8.12
     }
    ]
   },

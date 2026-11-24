@@ -46,7 +46,7 @@ The demo video for the Devpost submission (docs/08): under 3:00, public on YouTu
 | Beat | Narration | Label |
 |---|---|---|
 | Start | Now, ten failures in one flight. For each one, the dashboard says what should happen, then checks it. | |
-| Step 2 | First, the control program freezes. The watchdog restarts just that one. It's back in about twenty-five milliseconds, and A stays the main computer. | "Step 2 · control program freezes → restarted, back in 24 ms" |
+| Step 2 | First, the control program freezes. The watchdog restarts just that one. It's back in milliseconds, and A stays the main computer. | "Step 2 · control program freezes → restarted, back in 24 ms" |
 | Step 3 | Now it crashes every time it restarts. So A stops trying, and hands control to the backup, B, on purpose. | "Step 3 · keeps crashing → A hands over to B" |
 | Step 7 | Now B, the new main computer, freezes. A misses three "I'm alive" signals, one, two, three, and takes over in under a tenth of a second. The drone barely dips. | "Step 7 · main computer B freezes → A takes over in 81 ms" |
 | Step 8 | When B wakes up, it still thinks it's in charge. But every switch raises a number the drone checks, so it ignores B's old commands, and B steps back. | "Step 8 · old computer wakes up → ignored, steps back" |
