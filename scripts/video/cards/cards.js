@@ -546,7 +546,7 @@
     const alt = d.alt || [];
     const state = d.state || [];
     const TOP = 150; // y of the 12 m mark
-    const GROUND = 794; // y of the ground
+    const GROUND = window.innerHeight - 70; // y of the ground (the strip is the frame's height)
     const perM = (GROUND - TOP) / 12;
     const yOf = (m) => GROUND - m * perM;
     const ticks = [0, 2, 4, 6, 8, 10, 12].map((m) =>

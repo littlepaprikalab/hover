@@ -20,7 +20,11 @@ FPS = 30
 WIDTH, HEIGHT = 1920, 1080
 # Dashboard scenes: the dashboard at 80% (top left), the drone view in the strip to its right,
 # and the subtitles in the band below, so nothing on the dashboard is ever covered.
-DASH_W, HEIGHT_DASH = 1536, 864
+# Dashboard scenes: the dashboard fills the left 80% at full height and the drone strip the
+# rest; the subtitles float over the bottom, and the camera keeps its subject above them
+# (record.py, CAPTION_ZONE). The dashboard is recorded at DASH_VIEW and scaled by 0.8.
+DASH_W, HEIGHT_DASH = 1536, 1080
+DASH_VIEW = (WIDTH, round(HEIGHT_DASH * WIDTH / DASH_W))  # 1920 x 1350
 DRONE_W = WIDTH - DASH_W
 BACKGROUND = "#EFE8DA"  # the Chart skin's page colour; page_colour() gives each skin's
 SKINS_CSS = ROOT / "dashboard/css/skins.css"
@@ -68,8 +72,13 @@ STEP_SHOTS: dict[int, Shot] = {
     10: None,
 }
 BASELINE_SHOTS: dict[str, Shot] = {
-    "calm": ([".system"], 1.3),  # both computers and the drone
-    "fall": (["h1.headline", '[aria-label="Drone simulator"]'], 1.6),  # altitude, then crash
+    # The opening shots sit at the page's left edge: they include the logo, so the camera
+    # never slices its first letter off (it centred the cards and cut 12 px into "hover").
+    "calm": ([".wordmark-name", ".system"], 1.3),  # the logo, both computers and the drone
+    "fall": (
+        [".wordmark-name", "h1.headline", '[aria-label="Drone simulator"]'],
+        1.6,
+    ),  # altitude, then crash
 }
 # Highlights: a ring drawn around what the narration names, as it names it. (word, which
 # occurrence, target, seconds). Targets are selectors, or "panel:<title>", or for the

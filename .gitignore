@@ -7,6 +7,7 @@ runs/
 
 # Demo video output (scripts/video/README.md)
 /video/
+/video-*/
 
 # Temporary page written while exporting docs/architecture.pdf
 docs/.architecture-print-*.html
