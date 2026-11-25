@@ -60,7 +60,7 @@ QNX_APIS = [
     "POSIX_SPAWN_SETSCHEDULER",
 ]
 PROCS = "health|control|redundancy|iogw|faultd"
-CAPTION_ZONE = 24  # the dashboard sits above the subtitles (plan.py, split layout): a margin
+CAPTION_ZONE = 290  # subtitles float over the frame's bottom 220 px (275 page px): shots stay above
 PIDIN_NOTE = "# health runs at 50; idle, pidin shows the priority of the last message it handled"
 SPEEDS = (2, 3, 4, 5, 6, 8, 10, 12, 16)  # speed badges; assemble.py rounds up to one of these
 
@@ -317,10 +317,11 @@ class Recorder:
         (self.out / "facts.json").write_text(json.dumps(self.facts, indent=1) + "\n")
 
     async def page(self, hash_: str) -> Page:
-        """The dashboard at 1920×1080, zoomed (CSS zoom keeps the frames sharp: Chrome's
+        """The dashboard at 1920×1350 (plan.DASH_VIEW: scaled by 0.8 it fills the frame's
+        height beside the drone strip), zoomed (CSS zoom keeps the frames sharp: Chrome's
         screencast captures CSS pixels, so a device scale factor would not help)."""
         ctx = await self.browser.new_context(
-            viewport={"width": P.WIDTH, "height": P.HEIGHT}, device_scale_factor=1
+            viewport={"width": P.DASH_VIEW[0], "height": P.DASH_VIEW[1]}, device_scale_factor=1
         )
         await ctx.add_init_script(
             f"try {{ localStorage.setItem('hover.skin', {json.dumps(self.args.skin)}) }}"

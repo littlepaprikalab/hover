@@ -207,6 +207,10 @@ body.clear { background: transparent; }
 :root[data-skin="logbook"] .rung2 { font-size: 23px; }
 :root[data-skin="logbook"] .rung-when { font-size: 18px; }
 :root[data-skin="logbook"] .ex-dlab { font-size: 21px; white-space: nowrap; }
+:root[data-skin="logbook"] .repo .url { font-size: 40px; }
+:root[data-skin="logbook"] .repo .what { font-size: 23px; white-space: nowrap; }
+:root[data-skin="logbook"] .nd-title { font-size: 25px; }
+:root[data-skin="logbook"] .nd-chip { font-size: 22px; }
 .rung2.lit .rung-when, .rung2.done .rung-when, .rung2.lit .rung-who, .rung2.done .rung-who { opacity: 1; }
 /* L3 is the other case, from a fresh start: the stage dips briefly before it. */
 .ex.reset :is(.ex-node, .ex-wires, .ex-cmdlab, .ex-hb) { animation: exReset 0.45s ease-in-out; }
@@ -248,8 +252,8 @@ body.clear { background: transparent; }
 
 /* ----- the drone view (384×864, beside the dashboard) ---------------------------------- */
 
-body.dv-page, body.dv-page html { width: 384px; height: 864px; }
-.dv { position: absolute; inset: 0; width: 384px; height: 864px; overflow: hidden; --a: #2F5BD3; --b: #C9820F;
+body.dv-page, body.dv-page html { width: 384px; height: 100%; }
+.dv { position: absolute; inset: 0; width: 384px; height: 100%; overflow: hidden; --a: #2F5BD3; --b: #C9820F;
   background: linear-gradient(#D9E3F2, #EEF0EE 85%); border-left: 4px solid var(--line); }
 .dv-head { position: absolute; top: 16px; left: 24px; right: 20px; }
 .dv-kicker { font: 800 17px var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -258,8 +262,8 @@ body.dv-page, body.dv-page html { width: 384px; height: 864px; }
 .dv-tick span { position: absolute; left: 32px; top: -12px; font: 600 17px var(--font-mono); color: var(--grid); white-space: nowrap; }
 .dv-target { position: absolute; left: 100px; right: 0; border-top: 3px dashed var(--grid); }
 .dv-target span { position: absolute; right: 12px; top: -26px; font: 700 17px var(--font-head); color: var(--muted); }
-.dv-ground { position: absolute; left: 0; right: 0; top: 794px; bottom: 0; background: #CFC2A3; border-top: 5px solid #8E7D59; }
-.dv-drone { position: absolute; left: 0; right: 0; top: 0; height: 794px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.dv-ground { position: absolute; left: 0; right: 0; top: calc(100% - 70px); bottom: 0; background: #CFC2A3; border-top: 5px solid #8E7D59; }
+.dv-drone { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - 70px); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
 .dv-drone .drone-icon { width: 190px; animation: none; transition: transform 0.4s ease; }
 .dv-drone .drone-icon .body { fill: var(--grid); }
 .dv-drone[data-who="A"] .drone-icon .body { fill: var(--a); }
