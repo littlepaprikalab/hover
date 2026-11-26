@@ -854,7 +854,8 @@ class Recorder:
             "closing": {
                 "tagline": "Keep machines running when a computer fails.",
                 "repo": "github.com/littlepaprikalab/hover",
-                "credit": f"{P.AUTHOR} · built with Claude Code · voice by ElevenLabs",
+                # No third-party names on screen (docs/01); the README credits the tools.
+                "credit": f"{P.AUTHOR} · QNX Global Hackathon 2026",
             },
         }
         await self.card(
