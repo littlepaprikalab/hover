@@ -1,0 +1,390 @@
+{
+  "script": "gauntlet",
+  "mode": "gauntlet",
+  "path": "rig/scenarios/gauntlet.yaml",
+  "target": "qemu",
+  "started_utc": "2026-11-26T02:22:45Z",
+  "state": "passed",
+  "paused": false,
+  "limits": {
+    "takeover_ms": 100.0,
+    "restart_ms": 150.0,
+    "altitude_dev_m": 0.5,
+    "command_gap_ms": 100.0
+  },
+  "scenarios": [
+    {
+      "id": "gauntlet",
+      "name": "",
+      "state": "passed",
+      "message": "",
+      "steps": [
+        {
+          "id": 1,
+          "name": "One missed deadline",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "A",
+            "standby": "B"
+          },
+          "t0_rx_ns": 257790431694363,
+          "checks": [
+            {
+              "text": "deadline_missed on A within 100 ms",
+              "state": "passed",
+              "measured": 39.709,
+              "limit": 100.0,
+              "message": ""
+            },
+            {
+              "text": "no role_change on A/B for 1000 ms",
+              "state": "passed",
+              "measured": null,
+              "limit": 1000.0,
+              "message": ""
+            },
+            {
+              "text": "altitude_dev_m \u2264 0.1",
+              "state": "passed",
+              "measured": 0.019,
+              "limit": 0.1,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Control task hangs",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "A",
+            "standby": "B"
+          },
+          "t0_rx_ns": 257792435817781,
+          "checks": [
+            {
+              "text": "process_restart on A, process=\"control\", reason=\"hang\" within 100 ms",
+              "state": "passed",
+              "measured": 64.096,
+              "limit": 100.0,
+              "message": ""
+            },
+            {
+              "text": "process_started on A, process=\"control\" within 300 ms",
+              "state": "passed",
+              "measured": 86.659,
+              "limit": 300.0,
+              "message": ""
+            },
+            {
+              "text": "restart_ms \u2264 150",
+              "state": "passed",
+              "measured": 26.0,
+              "limit": 150.0,
+              "message": "control on A"
+            },
+            {
+              "text": "no role_change on A/B for 1000 ms",
+              "state": "passed",
+              "measured": null,
+              "limit": 1000.0,
+              "message": ""
+            },
+            {
+              "text": "altitude_dev_m \u2264 0.5",
+              "state": "passed",
+              "measured": 0.074,
+              "limit": 0.5,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Control task keeps crashing",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "A",
+            "standby": "B"
+          },
+          "t0_rx_ns": 257803708427628,
+          "checks": [
+            {
+              "text": "yield_requested on A within 3000 ms",
+              "state": "passed",
+              "measured": 44.868,
+              "limit": 3000.0,
+              "message": ""
+            },
+            {
+              "text": "takeover on B, kind=\"planned\" within 3000 ms",
+              "state": "passed",
+              "measured": 71.72,
+              "limit": 3000.0,
+              "message": ""
+            },
+            {
+              "text": "A HALTED, B PRIMARY by 3000 ms",
+              "state": "passed",
+              "measured": 97.223,
+              "limit": 3000.0,
+              "message": ""
+            },
+            {
+              "text": "plant epoch 2",
+              "state": "passed",
+              "measured": 2,
+              "limit": 2,
+              "message": ""
+            },
+            {
+              "text": "command_gap_ms \u2264 160",
+              "state": "passed",
+              "measured": 97.831,
+              "limit": 160.0,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Recover Node A",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "B"
+          },
+          "t0_rx_ns": 257813319789617,
+          "checks": [
+            {
+              "text": "A STANDBY by 1000 ms",
+              "state": "passed",
+              "measured": 213.432,
+              "limit": 1000.0,
+              "message": ""
+            },
+            {
+              "text": "no takeover on A for 2000 ms",
+              "state": "passed",
+              "measured": null,
+              "limit": 2000.0,
+              "message": ""
+            },
+            {
+              "text": "no_standby on B, on=false within 1000 ms",
+              "state": "passed",
+              "measured": 219.027,
+              "limit": 1000.0,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "Standby goes silent",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "B",
+            "standby": "A"
+          },
+          "t0_rx_ns": 257815537310700,
+          "checks": [
+            {
+              "text": "no_standby on B, on=true within 100 ms",
+              "state": "passed",
+              "measured": 61.798,
+              "limit": 100.0,
+              "message": ""
+            },
+            {
+              "text": "no role_change on A/B for 1000 ms",
+              "state": "passed",
+              "measured": null,
+              "limit": 1000.0,
+              "message": ""
+            },
+            {
+              "text": "altitude_dev_m \u2264 0.1",
+              "state": "passed",
+              "measured": 0.003,
+              "limit": 0.1,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "Recover Node A",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "B"
+          },
+          "t0_rx_ns": 257817542858023,
+          "checks": [
+            {
+              "text": "A STANDBY by 1000 ms",
+              "state": "passed",
+              "measured": 27.401,
+              "limit": 1000.0,
+              "message": ""
+            },
+            {
+              "text": "no_standby on B, on=false within 1000 ms",
+              "state": "passed",
+              "measured": 34.64,
+              "limit": 1000.0,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "Primary goes silent",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "B",
+            "standby": "A"
+          },
+          "t0_rx_ns": 257819552252521,
+          "checks": [
+            {
+              "text": "takeover on A, kind=\"detected\", peer_misses=3 within 500 ms",
+              "state": "passed",
+              "measured": 53.944,
+              "limit": 500.0,
+              "message": ""
+            },
+            {
+              "text": "takeover_ms \u2264 100",
+              "state": "passed",
+              "measured": 74.883,
+              "limit": 100.0,
+              "message": "epoch 3 from A"
+            },
+            {
+              "text": "A PRIMARY by 1000 ms",
+              "state": "passed",
+              "measured": 55.229,
+              "limit": 1000.0,
+              "message": ""
+            },
+            {
+              "text": "plant epoch 3",
+              "state": "passed",
+              "measured": 3,
+              "limit": 3,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "Stale primary wakes up",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "A"
+          },
+          "t0_rx_ns": 257830771036770,
+          "checks": [
+            {
+              "text": "stand_down on B within 200 ms",
+              "state": "passed",
+              "measured": 22.725,
+              "limit": 200.0,
+              "message": ""
+            },
+            {
+              "text": "A PRIMARY, B STANDBY by 500 ms",
+              "state": "passed",
+              "measured": 28.462,
+              "limit": 500.0,
+              "message": ""
+            },
+            {
+              "text": "plant epoch 3",
+              "state": "passed",
+              "measured": 3,
+              "limit": 3,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "Cut the link",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "A",
+            "standby": "B"
+          },
+          "t0_rx_ns": 257842257364987,
+          "checks": [
+            {
+              "text": "peer_link_lost on B, on=true within 200 ms",
+              "state": "passed",
+              "measured": 94.109,
+              "limit": 200.0,
+              "message": ""
+            },
+            {
+              "text": "no takeover on A/B for 2000 ms",
+              "state": "passed",
+              "measured": null,
+              "limit": 2000.0,
+              "message": ""
+            },
+            {
+              "text": "plant epoch 3",
+              "state": "passed",
+              "measured": 3,
+              "limit": 3,
+              "message": ""
+            },
+            {
+              "text": "command_gap_ms \u2264 40",
+              "state": "passed",
+              "measured": 22.725,
+              "limit": 40.0,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "Restore the link",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "A",
+            "standby": "B"
+          },
+          "t0_rx_ns": 257852216997340,
+          "checks": [
+            {
+              "text": "peer_link_lost on B, on=false within 500 ms",
+              "state": "passed",
+              "measured": 32.432,
+              "limit": 500.0,
+              "message": ""
+            },
+            {
+              "text": "final state: A primary, B standby, epoch 3, all healthy by 1000 ms",
+              "state": "passed",
+              "measured": 29.344,
+              "limit": 1000.0,
+              "message": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

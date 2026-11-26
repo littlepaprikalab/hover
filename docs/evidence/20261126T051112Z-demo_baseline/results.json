@@ -1,0 +1,72 @@
+{
+  "script": "demo_baseline",
+  "mode": "suite",
+  "path": "rig/scenarios/demo_baseline.yaml",
+  "target": "qemu",
+  "started_utc": "2026-11-26T05:11:12Z",
+  "state": "passed",
+  "paused": false,
+  "limits": {
+    "takeover_ms": 100.0,
+    "restart_ms": 150.0,
+    "altitude_dev_m": 0.5,
+    "command_gap_ms": 100.0
+  },
+  "scenarios": [
+    {
+      "id": "baseline_no_failover",
+      "name": "What happens without failover (demo only)",
+      "state": "passed",
+      "message": "",
+      "steps": [
+        {
+          "id": 1,
+          "name": "Standby goes silent",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "A",
+            "standby": "B"
+          },
+          "t0_rx_ns": 267894613634486,
+          "checks": [
+            {
+              "text": "no_standby on A, on=true within 200 ms",
+              "state": "passed",
+              "measured": 58.885,
+              "limit": 200.0,
+              "message": ""
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Primary goes silent, with no standby left",
+          "state": "passed",
+          "message": "",
+          "targets": {
+            "primary": "A",
+            "standby": "B"
+          },
+          "t0_rx_ns": 267894677647643,
+          "checks": [
+            {
+              "text": "plant_crashed on rig within 3000 ms",
+              "state": "passed",
+              "measured": 1569.445,
+              "limit": 3000.0,
+              "message": ""
+            },
+            {
+              "text": "no takeover on A/B for 2500 ms",
+              "state": "passed",
+              "measured": null,
+              "limit": 2500.0,
+              "message": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
