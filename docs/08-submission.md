@@ -64,7 +64,7 @@ Use Devpost's sections:
 | 1:55–2:20 | Why QNX: the process-restart point, a glimpse of the IPC code | Technical depth |
 | 2:20–2:45 | Results table; repo link; one-line close | The numbers |
 
-Record at 1920×1080. Use the Chart skin (it survives YouTube compression best). Music: none, or a track you have the rights to.
+Record at 1920×1080. The submitted video uses the **Logbook** skin (the owner's choice, Nov 26, from cuts in all three skins). Chart was the first recommendation, as the skin most likely to survive YouTube compression, so check the upload at 720p and 1080p before submitting: Logbook's typewriter face has thinner strokes. Music: none, or a track you have the rights to.
 
 ## Tutorial (bonus, only if M0–M4 are done)
 

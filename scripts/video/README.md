@@ -28,7 +28,7 @@ python3 scripts/video/assemble.py --out video
 
 `assemble.py` takes about 3 minutes. The output is in `video/`, which git ignores.
 
-**Other skins.** `--skin logbook` or `--skin placard` records the same video in the dashboard's other skins (docs/05); give each its own `--out` (for example `video-logbook`), and `assemble.py --out video-logbook` cuts it. The frame around the dashboard and the scene dips take the recorded skin's page colour (`plan.page_colour`, read from `dashboard/css/skins.css`), and the highlight rings its ring colour (`plan.RING_COLOURS`: gold on Chart and Logbook, blue on Placard's yellow page). Chart is the one docs/08 recommends for YouTube.
+**Other skins.** `--skin logbook` or `--skin placard` records the same video in the dashboard's other skins (docs/05); give each its own `--out` (for example `video-logbook`), and `assemble.py --out video-logbook` cuts it. The frame around the dashboard and the scene dips take the recorded skin's page colour (`plan.page_colour`, read from `dashboard/css/skins.css`), and the highlight rings its ring colour (`plan.RING_COLOURS`: gold on Chart and Logbook, blue on Placard's yellow page). The submitted video is the Logbook cut (docs/08); `record.py` defaults to Chart.
 
 ## Local preview
 
