@@ -541,7 +541,7 @@ class Recorder:
                 # The rig's event can beat the dashboard's redraw, so the shot above may have
                 # measured the previous step's Now card (step 1's has 3 checks, step 2's 5):
                 # frame it again once the page shows this step.
-                asyncio.ensure_future(self.reframe(page, P.STEP_SHOTS.get(n), 0.8))
+                asyncio.ensure_future(self.reframe(page, P.STEP_SHOTS.get(n), 0.5))
                 if n in P.NARRATED_STEPS:
                     self.rings(page, P.NARRATED_STEPS[n], t - P.STEP_LEAD_IN, marks)
                 if n in holds:
