@@ -7,9 +7,9 @@
    "file": "01-no-failover-the-drone-falls.mp3",
    "scene": "No failover: the drone falls",
    "beat": null,
-   "text": "A surgical robot, a factory arm, a drone: they can't just stop when their computer fails. So they carry two, a main computer and a backup. The hard part is knowing when to switch. Too late, and the machine falls. Too soon, and both fight for control. Our test machine is a drone on Q-N-X. Watch what happens when its computer stops, and nothing takes over. … It falls.",
-   "caption": "A surgical robot, a factory arm, a drone: they can't just stop when their computer fails. So they carry two, a main computer and a backup. The hard part is knowing when to switch. Too late, and the machine falls. Too soon, and both fight for control. Our test machine is a drone on QNX. Watch what happens when its computer stops, and nothing takes over. … It falls.",
-   "duration": 25.966,
+   "text": "A surgical robot, a walking robot, a drone: they can't just stop when their computer fails. So they carry two, a main computer and a backup. The hard part is knowing when to switch. Too late, and the machine falls. Too soon, and both fight for control. Our test machine is a drone on Q-N-X. Watch what happens when its computer stops, and nothing takes over. … It falls.",
+   "caption": "A surgical robot, a walking robot, a drone: they can't just stop when their computer fails. So they carry two, a main computer and a backup. The hard part is knowing when to switch. Too late, and the machine falls. Too soon, and both fight for control. Our test machine is a drone on QNX. Watch what happens when its computer stops, and nothing takes over. … It falls.",
+   "duration": 24.163,
    "timing": "whisper (68 of 68 words heard)",
    "words": [
     {
@@ -20,337 +20,337 @@
     {
      "w": "surgical",
      "start": 0.1,
-     "end": 0.38
+     "end": 0.32
     },
     {
      "w": "robot,",
-     "start": 0.38,
-     "end": 0.86
+     "start": 0.32,
+     "end": 0.8
     },
     {
      "w": "a",
-     "start": 1.06,
-     "end": 1.2
+     "start": 1.1,
+     "end": 1.12
     },
     {
-     "w": "factory",
-     "start": 1.2,
-     "end": 1.44
+     "w": "walking",
+     "start": 1.12,
+     "end": 1.34
     },
     {
-     "w": "arm,",
-     "start": 1.44,
-     "end": 1.82
+     "w": "robot,",
+     "start": 1.34,
+     "end": 1.78
     },
     {
      "w": "a",
-     "start": 2.2,
-     "end": 2.26
+     "start": 2.02,
+     "end": 2.1
     },
     {
      "w": "drone:",
-     "start": 2.26,
-     "end": 2.48
+     "start": 2.1,
+     "end": 2.28
     },
     {
      "w": "they",
-     "start": 3.2,
-     "end": 3.34
+     "start": 2.8,
+     "end": 2.94
     },
     {
      "w": "can't",
-     "start": 3.34,
-     "end": 3.76
+     "start": 2.94,
+     "end": 3.24
     },
     {
      "w": "just",
-     "start": 3.76,
-     "end": 3.88
+     "start": 3.24,
+     "end": 3.36
     },
     {
      "w": "stop",
-     "start": 3.88,
-     "end": 4.16
+     "start": 3.36,
+     "end": 3.62
     },
     {
      "w": "when",
-     "start": 4.16,
-     "end": 4.36
+     "start": 3.62,
+     "end": 3.78
     },
     {
      "w": "their",
-     "start": 4.36,
-     "end": 4.48
+     "start": 3.78,
+     "end": 3.92
     },
     {
      "w": "computer",
-     "start": 4.48,
-     "end": 4.76
+     "start": 3.92,
+     "end": 4.2
     },
     {
      "w": "fails.",
-     "start": 4.76,
-     "end": 5.2
+     "start": 4.2,
+     "end": 4.66
     },
     {
      "w": "So",
-     "start": 5.86,
-     "end": 6.08
+     "start": 5.38,
+     "end": 5.48
     },
     {
      "w": "they",
-     "start": 6.08,
-     "end": 6.2
+     "start": 5.48,
+     "end": 5.58
     },
     {
      "w": "carry",
-     "start": 6.2,
-     "end": 6.46
+     "start": 5.58,
+     "end": 5.82
     },
     {
      "w": "two,",
-     "start": 6.46,
-     "end": 6.78
+     "start": 5.82,
+     "end": 6.18
     },
     {
      "w": "a",
-     "start": 7.34,
-     "end": 7.46
+     "start": 6.54,
+     "end": 6.6
     },
     {
      "w": "main",
-     "start": 7.46,
-     "end": 7.62
+     "start": 6.6,
+     "end": 6.76
     },
     {
      "w": "computer",
-     "start": 7.62,
-     "end": 8.04
+     "start": 6.76,
+     "end": 7.08
     },
     {
      "w": "and",
-     "start": 8.04,
-     "end": 8.52
+     "start": 7.08,
+     "end": 7.5
     },
     {
      "w": "a",
-     "start": 8.52,
-     "end": 8.6
+     "start": 7.5,
+     "end": 7.6
     },
     {
      "w": "backup.",
-     "start": 8.6,
-     "end": 8.8
+     "start": 7.6,
+     "end": 7.76
     },
     {
      "w": "The",
-     "start": 9.54,
-     "end": 9.6
+     "start": 8.62,
+     "end": 8.64
     },
     {
      "w": "hard",
-     "start": 9.6,
-     "end": 9.8
+     "start": 8.64,
+     "end": 8.86
     },
     {
      "w": "part",
-     "start": 9.8,
-     "end": 10.02
+     "start": 8.86,
+     "end": 9.06
     },
     {
      "w": "is",
-     "start": 10.02,
-     "end": 10.46
+     "start": 9.06,
+     "end": 9.32
     },
     {
      "w": "knowing",
-     "start": 10.46,
-     "end": 10.68
+     "start": 9.32,
+     "end": 9.5
     },
     {
      "w": "when",
-     "start": 10.68,
-     "end": 10.92
+     "start": 9.5,
+     "end": 9.76
     },
     {
      "w": "to",
-     "start": 10.92,
-     "end": 11.04
+     "start": 9.76,
+     "end": 9.9
     },
     {
      "w": "switch.",
-     "start": 11.04,
-     "end": 11.32
+     "start": 9.9,
+     "end": 10.16
     },
     {
      "w": "Too",
-     "start": 12.02,
-     "end": 12.14
+     "start": 10.86,
+     "end": 10.9
     },
     {
      "w": "late,",
-     "start": 12.14,
-     "end": 12.36
+     "start": 10.9,
+     "end": 11.12
     },
     {
      "w": "and",
-     "start": 12.96,
-     "end": 13.12
+     "start": 11.12,
+     "end": 11.68
     },
     {
      "w": "the",
-     "start": 13.12,
-     "end": 13.22
+     "start": 11.68,
+     "end": 11.78
     },
     {
      "w": "machine",
-     "start": 13.22,
-     "end": 13.52
+     "start": 11.78,
+     "end": 12.04
     },
     {
      "w": "falls.",
-     "start": 13.52,
-     "end": 13.88
+     "start": 12.04,
+     "end": 12.36
     },
     {
      "w": "Too",
-     "start": 14.6,
-     "end": 14.78
+     "start": 13.2,
+     "end": 13.24
     },
     {
      "w": "soon,",
-     "start": 14.78,
-     "end": 15.16
+     "start": 13.24,
+     "end": 13.58
     },
     {
      "w": "and",
-     "start": 15.68,
-     "end": 15.88
+     "start": 13.58,
+     "end": 14.32
     },
     {
      "w": "both",
-     "start": 15.88,
-     "end": 16.1
+     "start": 14.32,
+     "end": 14.5
     },
     {
      "w": "fight",
-     "start": 16.1,
-     "end": 16.38
+     "start": 14.5,
+     "end": 14.8
     },
     {
      "w": "for",
-     "start": 16.38,
-     "end": 16.56
+     "start": 14.8,
+     "end": 14.98
     },
     {
      "w": "control.",
-     "start": 16.56,
-     "end": 16.88
+     "start": 14.98,
+     "end": 15.28
     },
     {
      "w": "Our",
-     "start": 17.84,
-     "end": 17.9
+     "start": 16.26,
+     "end": 16.3
     },
     {
      "w": "test",
-     "start": 17.9,
-     "end": 18.08
+     "start": 16.3,
+     "end": 16.48
     },
     {
      "w": "machine",
-     "start": 18.08,
-     "end": 18.32
+     "start": 16.48,
+     "end": 16.76
     },
     {
      "w": "is",
-     "start": 18.32,
-     "end": 18.68
+     "start": 16.76,
+     "end": 17.2
     },
     {
      "w": "a",
-     "start": 18.68,
-     "end": 18.76
+     "start": 17.2,
+     "end": 17.3
     },
     {
      "w": "drone",
-     "start": 18.76,
-     "end": 18.98
+     "start": 17.3,
+     "end": 17.56
     },
     {
      "w": "on",
-     "start": 18.98,
-     "end": 19.26
+     "start": 17.56,
+     "end": 17.92
     },
     {
      "w": "Q-N-X.",
-     "start": 19.26,
-     "end": 19.98
+     "start": 17.92,
+     "end": 18.6
     },
     {
      "w": "Watch",
-     "start": 20.6,
-     "end": 20.68
+     "start": 19.3,
+     "end": 19.48
     },
     {
      "w": "what",
-     "start": 20.68,
-     "end": 20.9
+     "start": 19.48,
+     "end": 19.66
     },
     {
      "w": "happens",
-     "start": 20.9,
-     "end": 21.12
+     "start": 19.66,
+     "end": 19.94
     },
     {
      "w": "when",
-     "start": 21.12,
-     "end": 21.44
+     "start": 19.94,
+     "end": 20.18
     },
     {
      "w": "its",
-     "start": 21.44,
-     "end": 21.54
+     "start": 20.18,
+     "end": 20.28
     },
     {
      "w": "computer",
-     "start": 21.54,
-     "end": 21.88
+     "start": 20.28,
+     "end": 20.58
     },
     {
      "w": "stops,",
-     "start": 21.88,
-     "end": 22.3
+     "start": 20.58,
+     "end": 21.04
     },
     {
      "w": "and",
-     "start": 22.3,
-     "end": 22.9
+     "start": 21.04,
+     "end": 21.32
     },
     {
      "w": "nothing",
-     "start": 22.9,
-     "end": 23.16
+     "start": 21.32,
+     "end": 21.6
     },
     {
      "w": "takes",
-     "start": 23.16,
-     "end": 23.38
+     "start": 21.6,
+     "end": 21.9
     },
     {
      "w": "over.",
-     "start": 23.38,
-     "end": 23.76
+     "start": 21.9,
+     "end": 22.3
     },
     {
      "w": "It",
-     "start": 24.82,
-     "end": 25.0
+     "start": 22.96,
+     "end": 23.02
     },
     {
      "w": "falls.",
-     "start": 25.0,
-     "end": 25.26
+     "start": 23.02,
+     "end": 23.32
     }
    ]
   },
@@ -2049,210 +2049,235 @@
    "file": "12-results-and-close.mp3",
    "scene": "Results and close",
    "beat": null,
-   "text": "Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. Plug in your own control program. Hover: keep machines running when a computer fails.",
-   "caption": "Without hover, the drone hit the ground in under two seconds. With it, the backup took over in under a tenth of a second, every time. Plug in your own control program. Hover: keep machines running when a computer fails.",
-   "duration": 14.184,
-   "timing": "whisper (40 of 40 words heard)",
+   "text": "Without hover, the drone hit the ground in under two seconds. With it, when the main computer froze, the backup took over in under a tenth of a second, every time. Plug in your own control program. Hover: keep machines running when a computer fails.",
+   "caption": "Without hover, the drone hit the ground in under two seconds. With it, when the main computer froze, the backup took over in under a tenth of a second, every time. Plug in your own control program. Hover: keep machines running when a computer fails.",
+   "duration": 16.588,
+   "timing": "whisper (43 of 45 words heard)",
    "words": [
     {
      "w": "Without",
      "start": 0.0,
-     "end": 0.3
+     "end": 0.34
     },
     {
      "w": "hover,",
-     "start": 0.3,
-     "end": 0.46
+     "start": 0.34,
+     "end": 1.1
     },
     {
      "w": "the",
-     "start": 0.7,
-     "end": 0.76
+     "start": 1.1,
+     "end": 1.2
     },
     {
      "w": "drone",
-     "start": 0.76,
-     "end": 0.96
+     "start": 1.2,
+     "end": 1.46
     },
     {
      "w": "hit",
-     "start": 0.96,
-     "end": 1.3
+     "start": 1.46,
+     "end": 1.78
     },
     {
      "w": "the",
-     "start": 1.3,
-     "end": 1.4
+     "start": 1.78,
+     "end": 1.9
     },
     {
      "w": "ground",
-     "start": 1.4,
-     "end": 1.64
+     "start": 1.9,
+     "end": 2.16
     },
     {
      "w": "in",
-     "start": 1.64,
-     "end": 1.84
+     "start": 2.16,
+     "end": 2.48
     },
     {
      "w": "under",
-     "start": 1.84,
-     "end": 2.02
+     "start": 2.48,
+     "end": 2.76
     },
     {
      "w": "two",
-     "start": 2.02,
-     "end": 2.32
+     "start": 2.76,
+     "end": 3.1
     },
     {
      "w": "seconds.",
-     "start": 2.32,
-     "end": 2.72
+     "start": 3.1,
+     "end": 3.54
     },
     {
      "w": "With",
-     "start": 3.44,
-     "end": 3.48
+     "start": 4.32,
+     "end": 4.46
     },
     {
      "w": "it,",
-     "start": 3.48,
-     "end": 3.64
-    },
-    {
-     "w": "the",
-     "start": 3.92,
-     "end": 4.04
-    },
-    {
-     "w": "backup",
-     "start": 4.04,
-     "end": 4.32
-    },
-    {
-     "w": "took",
-     "start": 4.32,
-     "end": 4.68
-    },
-    {
-     "w": "over",
-     "start": 4.68,
-     "end": 5.06
-    },
-    {
-     "w": "in",
-     "start": 5.06,
-     "end": 5.22
-    },
-    {
-     "w": "under",
-     "start": 5.22,
-     "end": 5.54
-    },
-    {
-     "w": "a",
-     "start": 5.54,
-     "end": 5.66
-    },
-    {
-     "w": "tenth",
-     "start": 5.66,
-     "end": 5.86
-    },
-    {
-     "w": "of",
-     "start": 5.86,
-     "end": 6.1
-    },
-    {
-     "w": "a",
-     "start": 6.1,
-     "end": 6.16
-    },
-    {
-     "w": "second,",
-     "start": 6.16,
-     "end": 6.48
-    },
-    {
-     "w": "every",
-     "start": 6.92,
-     "end": 7.18
-    },
-    {
-     "w": "time.",
-     "start": 7.18,
-     "end": 7.6
-    },
-    {
-     "w": "Plug",
-     "start": 8.36,
-     "end": 8.36
-    },
-    {
-     "w": "in",
-     "start": 8.36,
-     "end": 8.54
-    },
-    {
-     "w": "your",
-     "start": 8.54,
-     "end": 8.68
-    },
-    {
-     "w": "own",
-     "start": 8.68,
-     "end": 8.86
-    },
-    {
-     "w": "control",
-     "start": 8.86,
-     "end": 9.14
-    },
-    {
-     "w": "program.",
-     "start": 9.14,
-     "end": 9.66
-    },
-    {
-     "w": "Hover:",
-     "start": 10.36,
-     "end": 10.56
-    },
-    {
-     "w": "keep",
-     "start": 11.42,
-     "end": 11.42
-    },
-    {
-     "w": "machines",
-     "start": 11.42,
-     "end": 11.68
-    },
-    {
-     "w": "running",
-     "start": 11.68,
-     "end": 12.24
+     "start": 4.46,
+     "end": 4.66
     },
     {
      "w": "when",
-     "start": 12.24,
-     "end": 12.5
+     "start": 4.98,
+     "end": 5.2
     },
     {
-     "w": "a",
-     "start": 12.5,
-     "end": 12.6
+     "w": "the",
+     "start": 5.2,
+     "end": 5.32
+    },
+    {
+     "w": "main",
+     "start": 5.32,
+     "end": 5.5
     },
     {
      "w": "computer",
-     "start": 12.6,
-     "end": 12.84
+     "start": 5.5,
+     "end": 5.88
+    },
+    {
+     "w": "froze,",
+     "start": 5.88,
+     "end": 6.3
+    },
+    {
+     "w": "the",
+     "start": 6.94,
+     "end": 6.96
+    },
+    {
+     "w": "backup",
+     "start": 6.96,
+     "end": 7.24
+    },
+    {
+     "w": "took",
+     "start": 7.24,
+     "end": 7.62
+    },
+    {
+     "w": "over",
+     "start": 7.62,
+     "end": 8.0
+    },
+    {
+     "w": "in",
+     "start": 8.0,
+     "end": 8.16
+    },
+    {
+     "w": "under",
+     "start": 8.16,
+     "end": 8.44
+    },
+    {
+     "w": "a",
+     "start": 8.44,
+     "end": 8.56
+    },
+    {
+     "w": "tenth",
+     "start": 8.56,
+     "end": 8.78
+    },
+    {
+     "w": "of",
+     "start": 8.78,
+     "end": 9.02
+    },
+    {
+     "w": "a",
+     "start": 9.02,
+     "end": 9.1
+    },
+    {
+     "w": "second,",
+     "start": 9.1,
+     "end": 9.4
+    },
+    {
+     "w": "every",
+     "start": 9.4,
+     "end": 9.78
+    },
+    {
+     "w": "time.",
+     "start": 9.78,
+     "end": 10.2
+    },
+    {
+     "w": "Plug",
+     "start": 10.8,
+     "end": 10.92
+    },
+    {
+     "w": "in",
+     "start": 10.92,
+     "end": 11.1
+    },
+    {
+     "w": "your",
+     "start": 11.1,
+     "end": 11.24
+    },
+    {
+     "w": "own",
+     "start": 11.24,
+     "end": 11.46
+    },
+    {
+     "w": "control",
+     "start": 11.46,
+     "end": 11.76
+    },
+    {
+     "w": "program.",
+     "start": 11.76,
+     "end": 12.2
+    },
+    {
+     "w": "Hover:",
+     "start": 12.2,
+     "end": 13.66
+    },
+    {
+     "w": "keep",
+     "start": 13.66,
+     "end": 14.0
+    },
+    {
+     "w": "machines",
+     "start": 14.0,
+     "end": 14.22
+    },
+    {
+     "w": "running",
+     "start": 14.22,
+     "end": 14.78
+    },
+    {
+     "w": "when",
+     "start": 14.78,
+     "end": 15.06
+    },
+    {
+     "w": "a",
+     "start": 15.06,
+     "end": 15.16
+    },
+    {
+     "w": "computer",
+     "start": 15.16,
+     "end": 15.4
     },
     {
      "w": "fails.",
-     "start": 12.84,
-     "end": 13.4
+     "start": 15.4,
+     "end": 15.9
     }
    ]
   }
