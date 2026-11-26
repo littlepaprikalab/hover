@@ -360,6 +360,13 @@ class Recorder:
             "([s, o]) => window.__camera(s, o)", [sels, {"max": most, "bottom": CAPTION_ZONE}]
         )
 
+    async def reframe(self, page: Page, shot: P.Shot, delay: float) -> None:
+        """Frame a shot again a moment later, once the page has caught up (the camera eases,
+        so an unchanged shot does not move)."""
+        if shot:
+            await asyncio.sleep(delay)
+            await self.camera(page, shot)
+
     def take_dir(self, name: str) -> Path:
         d = self.out / "takes" / name
         if d.exists():
@@ -531,6 +538,10 @@ class Recorder:
                 n = step = int(e.get("step"))
                 marks[f"s{n}"] = t
                 await self.camera(page, P.STEP_SHOTS.get(n))
+                # The rig's event can beat the dashboard's redraw, so the shot above may have
+                # measured the previous step's Now card (step 1's has 3 checks, step 2's 5):
+                # frame it again once the page shows this step.
+                asyncio.ensure_future(self.reframe(page, P.STEP_SHOTS.get(n), 0.8))
                 if n in P.NARRATED_STEPS:
                     self.rings(page, P.NARRATED_STEPS[n], t - P.STEP_LEAD_IN, marks)
                 if n in holds:
@@ -539,6 +550,7 @@ class Recorder:
                 marks.setdefault(f"i{step}", t)
             elif kind == "run_paused" and step:
                 marks[f"p{step}"] = t
+                await self.camera(page, P.STEP_SHOTS.get(step))  # the step's card at full size
                 resume_at = (step, marks[f"s{step}"] + holds.get(step, 0.0))
             elif kind == "run_finished":
                 marks["end"] = t
