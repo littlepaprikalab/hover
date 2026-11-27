@@ -79,3 +79,9 @@ The rules require it to teach a task on or for QNX 8.0 and be written during the
 5. Testing it: make the worker hang; watch the restart time.
 
 Publish as `docs/tutorial/` in the repo (rendered on GitHub) or as a blog post; submit its URL.
+
+**Status (Nov 27):** drafted in [`docs/tutorial/`](tutorial/README.md): the codelab page and a two-process example in `docs/tutorial/code/` (monitor and worker, about 200 lines). The rules set no format: a written codelab qualifies, and it is judged on the same four criteria as the project. Before submitting its URL, on the VM:
+
+1. `make` in `docs/tutorial/code/` with `qcc`; fix anything that fails, checking each QNX API against the 8.0 docs.
+2. Run every test in its step 9 on a QEMU node (hang, spin, crash, crash loop) and check that the monitor behaves as described.
+3. Replace the illustrative outputs with the real ones, and remove the draft banner.
