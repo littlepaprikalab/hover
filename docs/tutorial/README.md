@@ -2,7 +2,7 @@
 
 *A codelab for developers coming from VxWorks, or from any RTOS where everything runs as tasks in one address space.*
 
-> **Status: draft.** The code compiles without warnings, but it has not yet been built with `qcc` and run on a QNX 8.0 target. The output shown below is what the design implies, not a recorded run. This banner goes once it has been run on QNX 8.0 in QEMU and the outputs below are replaced with real ones.
+> **Status: draft.** Every QNX call here has been checked against the QNX SDP 8.0 reference, and the code compiles without warnings, but it has not yet been built with `qcc` and run on a QNX 8.0 target. The output shown below is what the design implies, not a recorded run. This banner goes once it has been run on QNX 8.0 in QEMU and the outputs below are replaced with real ones.
 
 You will build two small programs. A **worker** does a job every 20 ms and checks in after each cycle. A **monitor** starts the worker, watches its check-ins, and restarts it when it hangs, spins or crashes. If restarts stop helping, it gives up and escalates instead of looping forever.
 

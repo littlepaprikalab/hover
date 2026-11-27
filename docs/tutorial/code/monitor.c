@@ -73,6 +73,9 @@ int main(int argc, char **argv)
     const char *worker = argc > 1 ? argv[1] : "./worker";
     struct sched_param sp = {.sched_priority = MONITOR_PRIO};
 
+    /* One line at a time, even into a file or a pipe, so our lines keep their
+     * place among the worker's (stderr) and none is lost if we are killed. */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) != 0)
         fprintf(stderr, "monitor: cannot run at SCHED_FIFO %d\n", MONITOR_PRIO);
 
