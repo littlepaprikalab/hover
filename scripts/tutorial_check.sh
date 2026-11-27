@@ -7,13 +7,16 @@
 #
 # Runs on qnx-dev. Copies both programs to /data/selfheal/ on the node (not hover's /data/fo),
 # starts the monitor there detached, then injects the faults of step 9 one at a time with the
-# page's own commands: a hang (kill -USR1), a spin (kill -USR2), a crash (kill -SEGV) and a
-# crash loop (touch the flag file, then kill -SEGV). After each fault it waits for the new
-# worker's first check-in. Before the crash loop it waits for the restart window (2 s) to
-# forget the earlier restarts, so the loop shows restarts 1, 2 and 3 of 3, then the escalation.
-# It also samples `pidin` for step 8. Lines starting with ### are this script's; the rest is
-# the programs' own output. Exits 0 only if every check passes. Leaves no flag file and no
-# monitor or worker running.
+# page's own commands: a hang (kill -USR1), a spin (kill -USR2), a crash (kill -SEGV), a crash
+# with no core file (kill -KILL) and a crash loop (touch the flag file, then kill -SEGV). After
+# each fault it waits for the new worker's first check-in. Before the last two it waits for the
+# restart window (2 s) to forget the earlier restarts, so the crash loop shows restarts 1, 2 and
+# 3 of 3, then the escalation. It also samples `pidin` for step 8 and records whether `dumper`
+# runs on the node: it holds a process that crashes with SIGSEGV while it writes the core file,
+# so the monitor sees that crash as silence, not as an exit (the page's step 9). Lines starting
+# with ### are this script's; the rest is the programs' own output. Exits 0 only if every check
+# passes. Leaves no flag file and no monitor or worker running; with dumper running, the node
+# keeps the last worker.core in dumper's directory.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CODE=$ROOT/docs/tutorial/code
@@ -54,6 +57,7 @@ trap cleanup EXIT
 remote "mkdir -p $DEST && rm -f $DEST/monitor $DEST/worker && : > $LOG"
 scp -q -o BatchMode=yes "$CODE/monitor" "$CODE/worker" "$NODE:$DEST/"
 remote "uname -a >> $LOG"
+remote "if pidin -F '%N' | grep -q '^dumper'; then echo '### dumper: running'; else echo '### dumper: not running'; fi >> $LOG"
 # `on -d` (QNX: spawn detached) returns at once and outlives the ssh session (docs/06). The log
 # is opened for appending, so this script's ### lines and the programs' output interleave.
 remote "cd $DEST; on -d sh -c './monitor; echo \"### monitor exited with status \$?\"' >> $LOG 2>&1 < /dev/null"
@@ -78,6 +82,13 @@ for t in "hang USR1" "spin USR2" "crash SEGV"; do
 done
 
 sleep 2.5   # let the restart window forget the three restarts above
+pid=$(last_pid)
+mark "crash, no core: kill -KILL $pid"
+remote "kill -KILL $pid"
+n=$((n + 1))
+wait_for "checked in" $n 3
+
+sleep 2.5
 pid=$(last_pid)
 mark "crash loop: touch $FLAG; kill -SEGV $pid"
 remote "touch $FLAG; kill -SEGV $pid"
@@ -109,7 +120,11 @@ check "hang" "hang:" "worker: hanging" "monitor: worker silent for [0-9]* ms, re
     "monitor: worker checked in"
 check "spin" "spin:" "worker: spinning" "monitor: worker silent for [0-9]* ms, restarting" \
     "monitor: worker checked in"
-check "crash" "crash:" "monitor: worker exited, restarting" "monitor: worker checked in"
+# With dumper running, a SIGSEGV crash is seen as silence while the core is written.
+check "crash" "crash:" "monitor: worker \(exited\|silent for [0-9]* ms\), restarting" \
+    "monitor: worker checked in"
+check "crash, no core" "crash, no core:" "monitor: worker exited, restarting" \
+    "monitor: worker checked in"
 check "crash loop" "crash loop:" "restarting (3 of 3)" "crash flag set, exiting at start" \
     "Escalating"
 if echo "$out" | grep -q '^### monitor exited with status 2$'; then
