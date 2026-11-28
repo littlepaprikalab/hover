@@ -32,8 +32,13 @@ int main(void)
         fprintf(stderr, "worker: crash flag set, exiting at start\n");
         return 1;
     }
-    signal(SIGUSR1, on_signal);
-    signal(SIGUSR2, on_signal);
+    /* sigaction(), not signal(): the handler stays installed, and no
+     * SA_RESTART, so a fault signal wakes the sleep below at once. */
+    struct sigaction sa = {0};
+    sa.sa_handler = on_signal;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGUSR1, &sa, NULL);
+    sigaction(SIGUSR2, &sa, NULL);
 
     /* A connection to the monitor's channel, by name. */
     int coid = name_open(SERVICE, 0);

@@ -73,6 +73,9 @@ int main(int argc, char **argv)
     const char *worker = argc > 1 ? argv[1] : "./worker";
     struct sched_param sp = {.sched_priority = MONITOR_PRIO};
 
+    /* One line at a time, even into a file or a pipe, so our lines keep their
+     * place among the worker's (stderr) and none is lost if we are killed. */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) != 0)
         fprintf(stderr, "monitor: cannot run at SCHED_FIFO %d\n", MONITOR_PRIO);
 
@@ -126,16 +129,20 @@ int main(int argc, char **argv)
         if (msg.pulse.code != CODE_TICK)
             continue;
 
-        /* Every tick: did the worker die, go quiet, or never start? */
+        /* Every tick: did the worker die, go quiet, or never start?
+         * Reap every child that has ended, without blocking: the current
+         * worker, and any old one killed at an earlier restart. */
         char why[64] = "";
-        if (pid > 0 && waitpid(pid, NULL, WNOHANG) == pid) {
-            snprintf(why, sizeof why, "exited");
-            pid = -1;
-        } else if (checked_in && ms_since(last_seen, now) >= HANG_CYCLES * CYCLE_MS) {
+        pid_t done;
+        while ((done = waitpid(-1, NULL, WNOHANG)) > 0)
+            if (done == pid) {
+                snprintf(why, sizeof why, "exited");
+                pid = -1;
+            }
+        if (!why[0] && checked_in && ms_since(last_seen, now) >= HANG_CYCLES * CYCLE_MS)
             snprintf(why, sizeof why, "silent for %llu ms", ms_since(last_seen, now));
-        } else if (!checked_in && ms_since(started, now) > START_BUDGET_MS) {
+        else if (!why[0] && !checked_in && ms_since(started, now) > START_BUDGET_MS)
             snprintf(why, sizeof why, "did not check in within %d ms", START_BUDGET_MS);
-        }
         if (!why[0])
             continue;
 
@@ -147,8 +154,11 @@ int main(int argc, char **argv)
         n_restarts = kept;
 
         if (pid > 0) {
+            /* Hung or spinning: end it, but don't wait for it to go. A
+             * crashed process is held while dumper (priority 10) writes its
+             * core, and waiting here would hold the monitor back with it.
+             * The waitpid() loop above reaps it at a later tick. */
             kill(pid, SIGKILL);
-            waitpid(pid, NULL, 0);
             pid = -1;
         }
         if (n_restarts >= MAX_RESTARTS) {
