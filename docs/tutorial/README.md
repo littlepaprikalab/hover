@@ -2,8 +2,6 @@
 
 *A codelab for developers coming from VxWorks, or from any RTOS where everything runs as tasks in one address space.*
 
-> **Status: draft.** Every QNX call here has been checked against the QNX SDP 8.0 reference, and the code compiles without warnings, but it has not yet been built with `qcc` and run on a QNX 8.0 target. The output shown below is what the design implies, not a recorded run. This banner goes once it has been run on QNX 8.0 in QEMU and the outputs below are replaced with real ones.
-
 You will build two small programs. A **worker** does a job every 20 ms and checks in after each cycle. A **monitor** starts the worker, watches its check-ins, and restarts it when it hangs, spins or crashes. If restarts stop helping, it gives up and escalates instead of looping forever.
 
 It takes about 45 minutes, and about 200 lines of C. Along the way you will use:
@@ -142,23 +140,23 @@ for (;;) {
 On every tick the monitor asks its three questions:
 
 ```c
-if (pid > 0 && waitpid(pid, NULL, WNOHANG) == pid)
-    why = "exited";                                   /* it crashed or returned */
-else if (checked_in && ms_since(last_seen, now) >= HANG_CYCLES * CYCLE_MS)
+while ((done = waitpid(-1, NULL, WNOHANG)) > 0)       /* reap every child that has ended */
+    if (done == pid)
+        why = "exited";                               /* it crashed or returned */
+if (!why && checked_in && ms_since(last_seen, now) >= HANG_CYCLES * CYCLE_MS)
     why = "silent";                                   /* hung, or spinning */
-else if (!checked_in && ms_since(started, now) > START_BUDGET_MS)
+else if (!why && !checked_in && ms_since(started, now) > START_BUDGET_MS)
     why = "did not check in";                         /* never got going */
 ```
 
-`waitpid(..., WNOHANG)` reaps a dead child without blocking, so a crash is seen at the next tick, within 20 ms. A hang is seen 60 to 80 ms after the last check-in: three missed cycles, noticed at the next tick. The start budget catches a worker that starts but never reaches its loop, for example one stuck waiting on a resource at start-up.
+`waitpid(-1, ..., WNOHANG)` reaps every child that has ended, without blocking: the current worker, and any old one killed at an earlier restart. A worker that exits is seen at the next tick, within 20 ms. A hang is seen 60 to 80 ms after the last check-in: three missed cycles, noticed at the next tick. The start budget catches a worker that starts but never reaches its loop, for example one stuck waiting on a resource at start-up.
 
 All the times come from `CLOCK_MONOTONIC`. A watchdog must never be fooled by someone setting the date.
 
 ## 6. Restarting, at the right priority
 
 ```c
-kill(pid, SIGKILL);            /* if it is still there: hung or spinning */
-waitpid(pid, NULL, 0);         /* reap it, so its exit isn't counted again */
+kill(pid, SIGKILL);            /* if it is still there: hung or spinning; reaped at a later tick */
 
 posix_spawnattr_init(&attr);
 posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSCHEDULER);
@@ -167,7 +165,7 @@ posix_spawnattr_setschedparam(&attr, &sp);           /* sp.sched_priority = WORK
 posix_spawn(&pid, path, NULL, &attr, argv, environ);
 ```
 
-`SIGKILL` can't be caught or ignored, so a hung worker can't refuse to die. Without `POSIX_SPAWN_SETSCHEDULER` the child would inherit the monitor's priority, 50, and a spinning worker at 50 could keep the monitor off its CPU. With it, the worker always starts at 45, below the process meant to catch it.
+`SIGKILL` can't be caught or ignored, so a hung worker can't refuse to die. The monitor doesn't wait for it to go: the `waitpid()` loop of step 5 reaps it at a later tick. Waiting here, with `waitpid(pid, NULL, 0)`, looks tidier, but on QNX a process that crashes can be held for a while before it ends (step 9 shows why), and a watchdog must never block on the process it is watching. Without `POSIX_SPAWN_SETSCHEDULER` the child would inherit the monitor's priority, 50, and a spinning worker at 50 could keep the monitor off its CPU. With it, the worker always starts at 45, below the process meant to catch it.
 
 That is the whole point of the priorities. Under `SCHED_FIFO` a thread runs until it blocks or a higher-priority thread becomes ready. A worker stuck in a busy loop at 45 still gets preempted by the monitor's tick at 50.
 
@@ -210,36 +208,64 @@ cd /data/selfheal && ./monitor
 ```
 
 ```
-monitor: started worker, pid 1234567
-monitor: worker checked in 21 ms after start
+monitor: started worker, pid 2207746
+monitor: worker checked in 24 ms after start
 ```
 
-*(Illustrative: your process ID and timing will differ.)* The worker checks in about one cycle after it starts. From a second shell on the target you can see the two priorities:
+Every output on this page was recorded on a QNX 8.0 x86_64 QEMU node (`uname -a`: `QNX node-a 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64`, 2 CPUs) on Nov 28, 2026. Your process IDs, and the last digit or so of each time, will differ. The worker checks in about one cycle after it starts. From a second shell on the target you can see the two priorities:
 
 ```
 pidin -F "%N %p %J" | grep -E "monitor|worker"
 ```
 
-The `f` after each priority stands for FIFO. A blocked thread shows the priority of the last pulse it received, which is why we chose the pulse priorities so carefully.
+```
+monitor             50f RECEIVE
+worker              45f NANOSLEEP
+```
+
+The monitor waits in `MsgReceive()` for its next pulse, and the worker in `clock_nanosleep()` for its next cycle. The `f` after each priority stands for FIFO. A blocked thread shows the priority of the last pulse it received, which is why we chose the pulse priorities so carefully.
 
 ## 9. Break it on purpose
 
-Use the process ID the monitor printed.
+Use the process ID the monitor printed. hover's [`scripts/tutorial_check.sh`](../../scripts/tutorial_check.sh) runs all of these tests on a node in one go and checks each against this page; the outputs below come from it.
 
 **A hang.** `kill -USR1 <pid>` makes the worker block forever without using the CPU, like a deadlock or a reply that never comes:
 
 ```
 worker: hanging (blocked, not using the CPU)
-monitor: worker silent for 61 ms, restarting (1 of 3)
-monitor: started worker, pid 1265543
-monitor: worker checked in 20 ms after start
+monitor: worker silent for 76 ms, restarting (1 of 3)
+monitor: started worker, pid 2613270
+monitor: worker checked in 23 ms after start
 ```
 
-*(Illustrative, like every output on this page until the draft banner goes.)*
+**A spin.** `kill -USR2 <pid>` makes the worker loop at full speed at `SCHED_FIFO` 45. It is caught the same way, because the monitor at 50 still gets the CPU when its tick arrives:
 
-**A spin.** `kill -USR2 <pid>` makes the worker loop at full speed at `SCHED_FIFO` 45. It is caught the same way, because the monitor at 50 still gets the CPU when its tick arrives.
+```
+worker: spinning at SCHED_FIFO 45
+monitor: worker silent for 76 ms, restarting (2 of 3)
+monitor: started worker, pid 2748437
+monitor: worker checked in 22 ms after start
+```
 
-**A crash.** `kill -SEGV <pid>` kills the worker outright. The monitor reaps it at the next tick, within 20 ms, and starts a new one: `monitor: worker exited, restarting (2 of 3)`.
+**A crash.** `kill -SEGV <pid>` crashes the worker as a wild pointer would. You might expect the monitor to see it exit at the next tick. On our node it saw silence instead:
+
+```
+monitor: worker silent for 77 ms, restarting (3 of 3)
+monitor: started worker, pid 2879502
+monitor: worker checked in 22 ms after start
+```
+
+The reason is `dumper`. The image `mkqnximage` built for us runs it, to write a core file for any process that dies on a signal like `SIGSEGV` (ours went to `/data/var/dumper/worker.core`). The crashed process is held until the core is written, and only then ends. So the worker went quiet, and the silence check caught it before its exit could be seen. This is also why the monitor never waits for a worker to end (step 6): with `waitpid(pid, NULL, 0)`, it would have been held up along with the crashed worker, behind `dumper` at priority 10. `dumper` doesn't hold every crash for the same time: in the crash loop below, the same `kill -SEGV` was seen as an exit in two of our three runs. Either way, the worker was replaced within 80 ms.
+
+A crash that writes no core file is seen as an exit. `kill -KILL <pid>` ends the worker at once:
+
+```
+monitor: worker exited, restarting (1 of 3)
+monitor: started worker, pid 3018766
+monitor: worker checked in 21 ms after start
+```
+
+*(This was a few seconds after the crash above, so the window of step 7 had forgotten the earlier restarts.)*
 
 **A crash loop.** Make every start fail, then crash the running worker:
 
@@ -252,13 +278,18 @@ The new workers exit as soon as they start. Each exit is seen at the next tick, 
 
 ```
 monitor: worker exited, restarting (1 of 3)
+monitor: started worker, pid 3166222
 worker: crash flag set, exiting at start
 monitor: worker exited, restarting (2 of 3)
+monitor: started worker, pid 3170318
 worker: crash flag set, exiting at start
 monitor: worker exited, restarting (3 of 3)
+monitor: started worker, pid 3174414
 worker: crash flag set, exiting at start
 monitor: worker exited; 3 restarts in 2000 ms did not help. Escalating: stop here (hand over to a standby, or go to a safe state)
 ```
+
+The monitor exits with status 2.
 
 *(The counts depend on what you did before; the window forgets restarts older than two seconds.)* Clean up with `rm /dev/shmem/selfheal-crash`. `/dev/shmem` is RAM-backed on QNX, so a forgotten flag never survives a reboot. Press Ctrl-C to stop the monitor; if a worker is left running, `slay -9 worker` ends it.
 
@@ -273,6 +304,7 @@ These came up while bringing hover up on QNX 8.0 in QEMU. None of them is a bug;
 - **`name_open()` of a local name sends no connect message.** Older examples answer an `_IO_CONNECT` message after `name_attach()`. On QNX 8.0, over two full test suites of opens and reopens, our channels never received one. Refusing all system messages with `MsgError()`, as the 8.0 `name_attach()` example does, is enough.
 - **Starting a program over ssh:** `nohup ./monitor &` inside a compound command can leave the ssh session hanging, because the background subshell keeps its output open. `on -d ./monitor` starts it detached and returns at once.
 - **A running binary can't be overwritten.** Remove the old copy (`rm`) before you copy a new one over it.
+- **A crashed process can take a while to end.** With `dumper` running, a process that dies on a signal like `SIGSEGV` is held until its core file is written. A watchdog that waits for it to end waits behind `dumper`, and one that only watches for exits notices the crash late. Watch for silence as well as exits, and reap with `WNOHANG` (steps 5, 6 and 9).
 - **Know where your files live.** `/tmp` was on disk on our image, so a fault flag left there survived reboots. `/dev/shmem` is RAM-backed.
 
 ## Going further
