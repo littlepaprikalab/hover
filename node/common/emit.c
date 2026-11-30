@@ -1,6 +1,7 @@
 #include "emit.h"
 
 #include <stdio.h>
+#include <unistd.h>
 
 #include "health.h"
 #include "protocol.h"
@@ -45,11 +46,19 @@ void fo_emit(fo_emit_t *e, const char *type, const char *fields)
                      "{\"node\":\"%c\",\"src\":\"%s\",\"seq\":%u,\"t_ns\":%llu,\"type\":\"%s\"%s%s}",
                      e->node, e->src, e->seq++, (unsigned long long)fo_now_ns(), type,
                      fields[0] ? "," : "", fields);
-    if (n <= 0 || n >= (int)sizeof buf)
+    if (n <= 0 || n >= (int)sizeof buf - 1) /* room for the newline */
         return;
     if (e->fd >= 0)
         fo_udp_send(e->fd, e->rig_addr, e->port, buf, (size_t)n);
-    fprintf(stderr, "%s\n", buf);
+    /* The log line, newline included, in one write(). Every node process
+     * shares health's stderr, node.log opened for appending (scripts/
+     * deploy.sh), and each append-mode write() lands whole at the end of the
+     * file. QNX 8.0's libc writes fprintf(stderr, "%s\n", buf) as two
+     * writes, the object and then the newline, so a process killed between
+     * them (deploy's slay -9, a restart) or another process writing in
+     * between left two objects on one line (checked on node-a, Nov 30). */
+    buf[n] = '\n';
+    (void)!write(STDERR_FILENO, buf, (size_t)n + 1);
 }
 
 static const char *role_change_reason(int32_t from, int32_t to)
