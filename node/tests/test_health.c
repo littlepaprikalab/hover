@@ -193,6 +193,39 @@ static void test_a_frozen_node_is_not_a_hang(void)
     CHECK(fo_events_find(&ev, FO_EV_PROCESS_RESTART) >= 0);
 }
 
+/* A restart in flight when health runs late: the stall restarts the budget,
+ * not the clock that ms_to_checkin reports. */
+static void test_a_late_tick_during_a_restart(void)
+{
+    fo_health_t h = started();
+
+    run(&h, 20, 100, -1);
+    fo_events_clear(&ev);
+    fo_health_exited(&h, FO_PROC_CONTROL, MS(105), &ev); /* restart decided at 105 */
+    fo_health_t again = h;
+    fo_health_tick(&h, MS(300), &ev); /* health ran 180 ms late */
+    CHECK_EQ_LL(fo_events_find(&ev, FO_EV_PROCESS_RESTART), 0); /* only the exit's */
+    fo_events_clear(&ev);
+    run(&h, 320, 320, FO_PROC_CONTROL);
+    fo_health_checkin(&h, FO_PROC_CONTROL, 16, 1, MS(330), &ev);
+    int i = fo_events_find(&ev, FO_EV_PROCESS_STARTED);
+    CHECK(i >= 0);
+    CHECK_EQ_LL(ev.ev[i].b, 225); /* from the restart at 105, stall included */
+    CHECK_EQ_LL(fo_events_find(&ev, FO_EV_PROCESS_RESTART), -1);
+
+    /* The budget still holds, from the late tick: no check-in by 300 + 150 ms. */
+    h = again;
+    fo_health_tick(&h, MS(300), &ev);
+    fo_events_clear(&ev);
+    run(&h, 320, 440, FO_PROC_CONTROL);
+    CHECK_EQ_LL(fo_events_find(&ev, FO_EV_PROCESS_RESTART), -1);
+    run(&h, 460, 460, FO_PROC_CONTROL);
+    i = fo_events_find(&ev, FO_EV_PROCESS_RESTART);
+    CHECK(i >= 0);
+    CHECK_EQ_LL(ev.ev[i].a, FO_PROC_CONTROL);
+    CHECK_EQ_LL(ev.ev[i].c, FO_RESTART_BUDGET);
+}
+
 static void test_reset_after_yield(void)
 {
     fo_health_t h = started();
@@ -226,6 +259,7 @@ int main(void)
     test_restart_budget();
     test_restarts_outside_the_window_do_not_add_up();
     test_a_frozen_node_is_not_a_hang();
+    test_a_late_tick_during_a_restart();
     test_reset_after_yield();
     return TEST_RESULT();
 }

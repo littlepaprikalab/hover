@@ -39,7 +39,8 @@ typedef enum {
 typedef struct {
     fo_proc_state state;
     uint64_t last_seen_ns;
-    uint64_t started_ns;
+    uint64_t started_ns;     /* the (re)start: process_started.ms_to_checkin counts from here */
+    uint64_t budget_from_ns; /* restart_budget_ms counts from here; a late tick moves it */
     uint64_t restarts_ns[FO_RESTART_HISTORY_MAX]; /* restarts inside the window */
     uint32_t n_restarts;
 } fo_proc_t;
