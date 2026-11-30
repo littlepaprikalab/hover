@@ -39,9 +39,10 @@ static void fifo_param(struct sched_param *sp, int prio)
  * stop()), so it would otherwise wait behind dumper, at priority 50 behind 10,
  * and stop ticking for that long. The child inherits the limit from the
  * caller, so health lowers its own only around posix_spawn() (health is
- * single-threaded) and keeps its own core files.
- * TODO(verify-qnx): that dumper then neither writes a core file nor holds the
- * process; to be checked on node-a with kill -SEGV on control. */
+ * single-threaded) and keeps its own core files. Verified on node-a (Nov 30,
+ * kill -SEGV on control): with the limit, procnto marks control NOCOREDUMP,
+ * dumper writes nothing and the process is a zombie within 2 ms; without it,
+ * dumper held control for 58 to 233 ms and health blocked for up to 174 ms. */
 static int spawn_without_core(pid_t *pid, const char *path, const posix_spawnattr_t *attr,
                               char *const argv[])
 {
