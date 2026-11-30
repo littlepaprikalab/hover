@@ -31,6 +31,7 @@ DEST=/data/selfheal
 LOG=$DEST/run.log
 FLAG=/dev/shmem/selfheal-crash
 PROGS="worker monitor1 monitor2 monitor3 monitor"
+MONITORS="monitor1 monitor2 monitor3 monitor"
 SSH=(ssh -o BatchMode=yes "$NODE")
 
 remote() { "${SSH[@]}" "$1"; }
@@ -40,7 +41,16 @@ count() { log | grep -c -- "$1" || true; }
 last_pid() { log | sed -n 's/^monitor: started worker, pid \([0-9][0-9]*\)$/\1/p' | tail -n 1; }
 start() { remote "cd $DEST; on -d $1 >> $LOG 2>&1 < /dev/null"; }  # `on -d`: detached (docs/06)
 stop() { for p in "$@"; do remote "slay -9 -f -Q $p 2>/dev/null; true"; done; }
-cleanup() { stop $PROGS; remote "rm -f $FLAG"; }
+# Monitors first: a worker killed under a running monitor would only be restarted.
+cleanup() { stop $MONITORS worker; remote "rm -f $FLAG"; }
+on_exit() {
+    local status=$?
+    if [ $status -ne 0 ] && [ -z "${out:-}" ]; then
+        echo "### failed; the node's log so far ($NODE:$LOG):" >&2
+        log >&2 || true
+    fi
+    cleanup
+}
 
 wait_for() {  # wait_for <pattern> <count> <seconds>: until the log has <count> matching lines
     local tries=$(($3 * 5))
@@ -59,7 +69,7 @@ echo "### make (qcc $(qcc -V 2>&1 | grep -m1 -o 'gcc_ntox86_64' || echo '?'))"
 make -C "$CODE" clean all
 
 cleanup
-trap cleanup EXIT
+trap on_exit EXIT
 # Remove first: a running binary cannot be overwritten in place.
 remote "mkdir -p $DEST && cd $DEST && rm -f $PROGS && : > $LOG"
 (cd "$CODE" && scp -q -o BatchMode=yes $PROGS "$NODE:$DEST/")
@@ -112,8 +122,8 @@ mark "stage 3: stopped with Ctrl-C after a second"
 
 # Stage 4: don't restart for ever.
 mark "stage 4: ./monitor"
+n=$(count "checked in")    # before the start: the first check-in comes within about 25 ms
 remote "cd $DEST; on -d sh -c './monitor; echo \"### monitor exited with status \$?\"' >> $LOG 2>&1 < /dev/null"
-n=$(count "checked in")
 wait_for "checked in" $((n + 1)) 3
 pid=$(last_pid)
 mark "stage 4, crash loop: touch $FLAG; kill -SEGV $pid"
