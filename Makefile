@@ -12,12 +12,14 @@ rig-test:
 
 lint:
 	cd rig && ruff check . && ruff format --check .
-	cd rig && ruff check --config pyproject.toml ../scripts/video ../scripts/export_architecture_pdf.py && ruff format --config pyproject.toml --check ../scripts/video ../scripts/export_architecture_pdf.py
+	cd rig && ruff check --config pyproject.toml ../scripts/video ../scripts/export_architecture_pdf.py ../scripts/check_tutorial.py && ruff format --config pyproject.toml --check ../scripts/video ../scripts/export_architecture_pdf.py ../scripts/check_tutorial.py
 
-# docs/architecture.pdf must be exported from the current page and diagrams.
+# docs/architecture.pdf must be exported from the current page and diagrams, and the
+# tutorial page must quote its code and its recorded runs exactly.
 docs-check:
 	@cd docs && sha256sum --quiet --strict -c architecture.sources.sha256 || \
 	  { echo "docs/architecture.pdf is out of date: run scripts/export_architecture_pdf.py and commit the PDF"; exit 1; }
+	@python3 scripts/check_tutorial.py
 
 # Full suite, gauntlet and baseline demo against two local (Linux) nodes. About 3 minutes.
 e2e:
