@@ -53,9 +53,10 @@ void fo_emit(fo_emit_t *e, const char *type, const char *fields)
     /* The log line, newline included, in one write(). Every node process
      * shares health's stderr, node.log opened for appending (scripts/
      * deploy.sh), and each append-mode write() lands whole at the end of the
-     * file. fprintf() could split the object and its newline into two writes,
-     * so a process killed between them (deploy's slay -9, a restart) or
-     * another process writing in between left two objects on one line. */
+     * file. QNX 8.0's libc writes fprintf(stderr, "%s\n", buf) as two
+     * writes, the object and then the newline, so a process killed between
+     * them (deploy's slay -9, a restart) or another process writing in
+     * between left two objects on one line (checked on node-a, Nov 30). */
     buf[n] = '\n';
     (void)!write(STDERR_FILENO, buf, (size_t)n + 1);
 }
