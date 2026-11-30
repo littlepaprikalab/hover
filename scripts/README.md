@@ -12,7 +12,7 @@ Host scripts for the Google Cloud VM `qnx-dev` (docs/06-environment.md).
 | `install_fo_link.sh [user]` | (root) install `fo-link.sh` as root-owned `/usr/local/sbin/fo-link` and a sudoers rule allowing only it; rerun after changing `fo-link.sh` |
 | `check_env.sh` | M0 acceptance: PASS or FAIL for every environment item (docs/07) |
 | `envcheck/udpcheck.c` | hello-world and UDP tool for `check_env.sh` (the QNX image has no `nc`) |
-| `tutorial_check.sh [node]` | build the tutorial's monitor and worker (`docs/tutorial/code/`) with qcc, run every test in its step 9 on a node (default `node-a`), print the programs' real output and PASS or FAIL for each behaviour the page describes; exits 0 only if all pass |
+| `tutorial_check.sh [node] [save-log-to]` | build the tutorial's programs (`docs/tutorial/code/`) with qcc, run every stage of the codelab on a node (default `node-a`) with the page's own commands, print the real output with PASS or FAIL for each behaviour the page describes, and optionally save the run log (`docs/tutorial/run.log` is the one the page quotes); exits 0 only if all pass |
 | `video/` | record the demo video from the running rig and cut it to the narration (`video/README.md`) |
 | `export_architecture_pdf.py [--chromium PATH]` | export `docs/architecture.html` to `docs/architecture.pdf` and record what it was exported from (`docs/architecture.sources.sha256`, checked by `make test`); run after changing the page or `docs/diagrams/`. Needs Playwright for Python, the version `video/` pins |
 
