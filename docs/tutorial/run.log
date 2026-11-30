@@ -1,0 +1,224 @@
+QNX node-a 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+### dumper: running
+### stage 1: ./monitor1, then ./worker from a second shell
+monitor: waiting for check-ins on selfheal-monitor
+monitor: check-in, cycle 1
+monitor: check-in, cycle 50
+monitor: check-in, cycle 100
+### stage 1, Ctrl-C: in the worker's shell
+monitor: a worker disconnected
+### stage 2: ./monitor2
+monitor: started worker, pid 15716367
+monitor: 50 ticks and 49 check-ins in the last second
+monitor: 50 ticks and 50 check-ins in the last second
+### stage 2, pidin: pidin -F "%N %p %J" | grep -E "monitor|worker"
+monitor2            50f RECEIVE       
+worker              45f NANOSLEEP     
+monitor2            50f RECEIVE       
+worker              45f NANOSLEEP     
+monitor: 50 ticks and 50 check-ins in the last second
+monitor2            50f RECEIVE       
+worker              45f NANOSLEEP     
+### stage 3: ./monitor3
+monitor: started worker, pid 16302095
+monitor: worker checked in 23 ms after start
+### stage 3, hang: kill -USR1 16302095
+worker: hanging (blocked, not using the CPU)
+monitor: worker silent for 77 ms, restarting
+monitor: started worker, pid 16494613
+monitor: worker checked in 23 ms after start
+### stage 3, spin: kill -USR2 16494613
+worker: spinning at SCHED_FIFO 45
+monitor: worker silent for 76 ms, restarting
+monitor: started worker, pid 16674831
+monitor: worker checked in 23 ms after start
+### stage 3, crash: kill -SEGV 16674831
+monitor: worker exited, restarting
+monitor: started worker, pid 16855055
+monitor: worker checked in 22 ms after start
+### stage 3, crash, no core: kill -KILL 16855055
+monitor: worker exited, restarting
+monitor: started worker, pid 17031182
+monitor: worker checked in 21 ms after start
+### stage 3, crash loop: touch /dev/shmem/selfheal-crash; kill -SEGV 17031182
+monitor: worker exited, restarting
+monitor: started worker, pid 17182722
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17186818
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17190914
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17195010
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17199106
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17203202
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17207298
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17211394
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17215490
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17219586
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17223682
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17227778
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17231874
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17235970
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17240066
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17244162
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17248258
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17252354
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17256450
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17260546
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17264642
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17268738
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17272834
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17276930
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17281026
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17285122
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17289218
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17293314
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17297410
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17301506
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17305602
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17309698
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17313794
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17317890
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17321986
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17326082
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17330178
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17334274
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17338370
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17342466
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17346562
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17350658
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17354754
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17358850
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17362946
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17367042
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17371138
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17375234
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17383426
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17391618
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17395714
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17399810
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17403906
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17408002
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting
+monitor: started worker, pid 17416194
+worker: crash flag set, exiting at start
+### stage 3: stopped with Ctrl-C after a second
+### stage 4: ./monitor
+monitor: started worker, pid 17674242
+monitor: worker checked in 22 ms after start
+### stage 4, crash loop: touch /dev/shmem/selfheal-crash; kill -SEGV 17674242
+monitor: worker exited, restarting (1 of 3)
+monitor: started worker, pid 17829890
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting (2 of 3)
+monitor: started worker, pid 17838082
+worker: crash flag set, exiting at start
+monitor: worker exited, restarting (3 of 3)
+monitor: started worker, pid 17842178
+worker: crash flag set, exiting at start
+monitor: worker exited; 3 restarts in 2000 ms did not help. Escalating: stop here (hand over to a standby, or go to a safe state)
+### monitor exited with status 2
