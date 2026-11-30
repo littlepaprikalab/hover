@@ -33,12 +33,13 @@ This is the pattern at the heart of [hover](../../README.md), a failover kit for
 - **An x86_64 host with Ubuntu 22.04 or 24.04.** QNX SDP 8.0 also runs on Windows; the commands here are for Ubuntu.
 - **QNX SDP 8.0**, free for non-commercial use through [QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere), installed in `~/qnx800`. `source ~/qnx800/qnxsdp-env.sh` puts `qcc` and `mkqnximage` on your path, and `qcc -V` should list `gcc_ntox86_64`.
 - **A QNX 8.0 target** you can reach as root over ssh. Step 0 builds one.
+- **This code.** It lives in the hover repository: `git clone https://github.com/littlepaprikalab/hover.git`, then run the commands from step 4 on in the `hover` directory.
 
 ## 0. Get a QNX 8.0 target
 
 Skip this step if you already have one. `mkqnximage`, which comes with SDP 8.0, builds a QEMU image in a directory of its own and starts it on libvirt's NAT network, `virbr0`.
 
-Install QEMU and libvirt, and let yourself use KVM. These are the packages our Ubuntu 24.04 host had; `mkqnximage` suggests the two libvirt ones itself if `virbr0` is missing:
+Install QEMU and libvirt, and let yourself use KVM. These are the packages our Ubuntu 24.04 host had; libvirt provides the NAT network, `virbr0`, that the target joins:
 
 ```sh
 sudo apt install qemu-system qemu-utils bridge-utils libvirt-daemon-system libvirt-clients
@@ -58,7 +59,7 @@ mkqnximage --run=-h
 The build took 11 s on our host. `--run=-h` starts QEMU in the background and returns at once, with the target's console in `output/qemu.out`; the target answered ssh about 10 s later. Two things to know about `--run`:
 
 - Without `-h` it turns your terminal into the target's console until QEMU exits (Ctrl-A, then X, leaves it).
-- Before it starts QEMU, it checks the host's networking, and if the bridge helper or `virbr0` is missing, it fixes them with `sudo`. So it may ask for your password.
+- Before it starts QEMU, it checks that QEMU's bridge helper is setuid root, that `/etc/qemu/bridge.conf` allows `virbr0`, and that `virbr0` exists. If any of these is missing, it runs its own set-up script with `sudo`, so the first `--run` may ask for your password. If `virbr0` itself is missing, that script makes a bridge of its own (`br0`, 172.31.1.1/24) instead, and the addresses below will differ: install libvirt first.
 
 The target gets its address from libvirt's DHCP, in 192.168.122.0/24. `mkqnximage --getip` is meant to print it, but it needs `arp` (package `net-tools`), which Ubuntu 24.04 doesn't install; without it, it prints only this, and still exits 0:
 
@@ -79,7 +80,7 @@ Warning: Permanently added '192.168.122.76' (ED25519) to the list of known hosts
 QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 ```
 
-The first ssh asks you to accept the target's host key. From here on, `<target>` means that address. When you are done, stop the target with `mkqnximage --stop`, run in `~/qnx-target`: like `--getip`, it works on the image in the directory you run it in.
+If `ip neigh` has no entry yet, `cat /var/lib/libvirt/dnsmasq/virbr0.status` shows libvirt's DHCP leases, the target's among them. The first ssh asks you to accept the target's host key. From here on, `<target>` means that address. When you are done, stop the target with `mkqnximage --stop`, run in `~/qnx-target` (in a new shell, `source ~/qnx800/qnxsdp-env.sh` first): like `--getip`, it works on the image in the directory you run it in.
 
 ## 1. From VxWorks tasks to QNX processes
 
@@ -230,7 +231,7 @@ for (;;) {
 - `name_attach()` registers the name under `/dev/name/local/`, which is where the worker's `name_open()` looks it up. Passing `NULL` as the first argument lets it create the channel itself, with the flags that make the kernel send `_PULSE_CODE_DISCONNECT` when a client goes away. The loop answers that pulse with `ConnectDetach()`; otherwise every dead worker would leave a connection behind.
 - `MsgReceive()` returns 0 for a pulse and a receive ID for a message. This example uses no messages, so any that arrive are refused with `MsgError()`.
 
-**Build everything and copy it to the target**, once for all four stages:
+**Build everything and copy it to the target**, once for all four stages, from the `hover` directory:
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh
@@ -366,7 +367,7 @@ monitor2            50f RECEIVE
 worker              45f NANOSLEEP
 ```
 
-The `f` after each priority stands for FIFO. The monitor waits in `MsgReceive()` for its next pulse, and the worker in `clock_nanosleep()` for its next cycle. A blocked thread shows the priority of the last pulse it received, which is why the pulse priorities were chosen so carefully. Press Ctrl-C to stop the monitor; if `pidin | grep worker` still shows a worker, `slay worker` ends it.
+The `f` after each priority stands for FIFO. The monitor waits in `MsgReceive()` for its next pulse, and the worker in `clock_nanosleep()` for its next cycle. A blocked thread shows the priority of the last pulse it received, which is why the pulse priorities were chosen so carefully. Press Ctrl-C to stop the monitor. That stops the worker too: `posix_spawn()` without `POSIX_SPAWN_SETPGROUP` keeps it in the monitor's process group, and the terminal sends Ctrl-C's `SIGINT` to the whole group. If the monitor dies some other way, say `slay monitor2` from the other shell, a healthy worker ends by itself at its next check-in, when its pulse fails; a hung or spinning one stays behind until `slay worker` ends it.
 
 ## 6. Stage 3: spot a failure, and restart
 
@@ -489,7 +490,7 @@ monitor: started worker, pid 16855055
 monitor: worker checked in 22 ms after start
 ```
 
-Try it a few times, though, and you may see `worker silent for 77 ms, restarting` instead: in four of the six runs we kept logs of on this target, that is what happened. The reason is `dumper`. The image `mkqnximage` builds runs it to write a core file for any process that dies on a signal like `SIGSEGV` (in `/data/var/dumper/`), and the crashed process is held until the core is written. When that takes a while, the worker goes quiet first, and the silence check catches it before its exit can be seen. Either way the worker is replaced within 80 ms. It is also why the monitor never waits for a worker to end: with `waitpid(pid, NULL, 0)` it would be held up along with the crashed worker, behind `dumper` at priority 10.
+Try it a few times, though, and you may see `worker silent for 77 ms, restarting` instead: in four of the seven runs we kept logs of on this target, that is what happened. The reason is `dumper`. The image `mkqnximage` builds runs it to write a core file for any process that dies on a signal like `SIGSEGV` (in `/data/var/dumper/`), and the crashed process is held until the core is written. When that takes a while, the worker goes quiet first, and the silence check catches it before its exit can be seen. Either way the worker is replaced within 80 ms. It is also why the monitor never waits for a worker to end: with `waitpid(pid, NULL, 0)` it would be held up along with the crashed worker, behind `dumper` at priority 10.
 
 **A crash with no core file.** `kill -KILL <pid>` ends the worker at once, with no core for `dumper` to write, so it is seen as an exit at the next tick:
 
