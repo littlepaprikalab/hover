@@ -1,0 +1,38 @@
+# Target set-up for docs/tutorial/README.md, step 0. Recorded on the project's Ubuntu 24.04
+# host (x86_64, QNX SDP 8.0) on Nov 30, 2026, in an empty directory as a reader would, with a
+# scratch SSH key. Lines starting with $ are the commands, with how long they took; the rest
+# is their output, verbatim. The build's "Repositories:" lines, which name the host's home
+# directory, are left out.
+$ mkqnximage --type=qemu --arch=x86_64 --ssh-ident=<key>.pub --build        (11.1 s)
+Options changed
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+$ mkqnximage --run=-h        (returned after 1.1 s; "Startup complete" in output/qemu.out at 5.5 s)
+$ mkqnximage --getip
+Cannot find arp command.
+$ ip neigh show dev virbr0
+192.168.122.76 lladdr 52:54:00:2d:ba:9c STALE
+$ ssh root@192.168.122.76 uname -a        (answered 11 s after mkqnximage --run=-h)
+Warning: Permanently added '192.168.122.76' (ED25519) to the list of known hosts.
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+$ scp hello.txt root@192.168.122.76:/data/
+$ mkqnximage --stop
