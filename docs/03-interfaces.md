@@ -163,7 +163,7 @@ One object per datagram:
 | `health_change` | `from`, `to` |
 | `deadline_missed` | `process`, `cycle`, `late_ms` |
 | `process_restart` | `process`, `attempt`, `reason` (`hang`, `exit`, or `budget`: a restarted process did not check in within `restart_budget_ms`) |
-| `process_started` | `process`, `ms_to_checkin` |
+| `process_started` | `process`, `ms_to_checkin` (from health's (re)start of the process to its first check-in, including any time the node was stalled) |
 | `yield_requested` | `process` (the one given up), `reason` (`restarts_exhausted`) |
 | `takeover` | `epoch`, `kind` (`detected`, `planned`), `peer_misses` |
 | `stand_down` | `epoch_seen`, `reason` (`plant_reject`, `peer_higher_epoch`) |
