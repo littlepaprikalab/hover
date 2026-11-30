@@ -34,7 +34,7 @@ PROGS="worker monitor1 monitor2 monitor3 monitor"
 SSH=(ssh -o BatchMode=yes "$NODE")
 
 remote() { "${SSH[@]}" "$1"; }
-mark() { remote "echo '### $1' >> $LOG"; }
+mark() { printf '### %s\n' "$1" | "${SSH[@]}" "cat >> $LOG"; }  # over stdin: any text is safe
 log() { remote "cat $LOG"; }
 count() { log | grep -c -- "$1" || true; }
 last_pid() { log | sed -n 's/^monitor: started worker, pid \([0-9][0-9]*\)$/\1/p' | tail -n 1; }
