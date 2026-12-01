@@ -98,16 +98,7 @@ The first row is the one that matters. On a flat address space, a worker with a 
 
 ## 2. The plan
 
-```
-             posix_spawn (SCHED_FIFO 45)
-   monitor ───────────────────────────────▶ worker
-   SCHED_FIFO 50                              │  every 20 ms:
-   channel "selfheal-monitor"                 │    do the work
-      ▲   ▲                                   │    MsgSendPulse(CHECKIN, cycle)
-      │   └──────── CHECKIN pulse ────────────┘
-      │
-      └── TICK pulse every 20 ms, from its own timer
-```
+![The plan: the monitor, at SCHED_FIFO 50, owns the channel selfheal-monitor and starts the worker at SCHED_FIFO 45 with posix_spawn(); the worker sends a CHECKIN pulse every 20 ms, and a timer sends the monitor a TICK pulse every 20 ms](img/plan.svg)
 
 The monitor has one channel and one loop. Everything reaches it as a pulse: its own 20 ms tick, and the worker's check-ins. On every tick it asks three questions. Has the worker exited? Has it been silent for three cycles? Has a new worker failed to check in at all? Any "yes" means kill it if needed, then restart it. Too many restarts in two seconds means escalate.
 
@@ -472,6 +463,10 @@ monitor: worker silent for 77 ms, restarting
 monitor: started worker, pid 16494613
 monitor: worker checked in 23 ms after start
 ```
+
+Here is that hang on a timeline, with the monitor's ticks in between:
+
+![Timeline of the hang: the worker's last check-in at 0 ms, no check-ins at 20, 40 and 60 ms, the monitor's ticks seeing 17, 37, 57 and then 77 ms of silence, the restart at 77 ms, and the new worker's first check-in 23 ms later](img/hang-timeline.svg)
 
 **A spin.** `kill -USR2 <pid>` makes the worker loop at full speed at `SCHED_FIFO` 45. It is caught the same way, because the monitor at 50 still gets the CPU when its tick arrives:
 

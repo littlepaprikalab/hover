@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" width="900" height="340" role="img" aria-labelledby="title desc">
+<title id="title">A hang on the timeline</title>
+<desc id="desc">Timeline of the hang test on a QNX 8.0 node, in ms after the worker's last check-in. The worker checks in every 20 ms until 0, then hangs: no check-in at 20, 40 or 60 ms. The monitor's tick, every 20 ms, sees 17, 37, 57 and then 77 ms of silence; at 77 ms, three missed cycles, it kills the worker with SIGKILL and starts a new one. The new worker checks in 23 ms later, at 100 ms, and every 20 ms after that.</desc>
+<style>
+:root { --page: #EFE8DA; --card: #FBF7EE; --strip: #E6DECD; --zone: #E6DECD; --ink: #1B2559; --muted: #4F5675; --line: #1B2559; --grid: #7A809D; --alert: #C1351B; --alert-tint: #F8DCD2; --alert-text: #8A2410; --kit: #D2DBF5; --app: #F3DCA2; --solid: #1B2559; --solid-ink: #FFFFFF;
+--font-body: "Archivo", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+font-family: var(--font-body); }
+@media (prefers-color-scheme: dark) { :root { --page: #10152E; --card: #182044; --strip: #1E2752; --zone: #1A1D2B; --ink: #ECE5D6; --muted: #B9BFD7; --line: #D8D1C1; --grid: #6D7499; --alert: #F2785B; --alert-tint: #3D1F27; --alert-text: #F7A891; --kit: #34489A; --app: #5A4614; --solid: #ECE5D6; --solid-ink: #10152E; } }
+.bg { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+text { fill: var(--ink); font-size: 12px; }
+.zone { fill: var(--zone); stroke: var(--line); stroke-width: 1.5; }
+.zone-host { fill: none; stroke: var(--grid); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box-dash { fill: var(--card); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-app { fill: var(--app); stroke: var(--line); stroke-width: 1.5; }
+.box-kit { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; }
+.box-kit-core { fill: var(--kit); stroke: var(--line); stroke-width: 3; }
+.box-kit-dash { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-kit-fault { fill: var(--kit); stroke: var(--alert); stroke-width: 2.2; }
+.box-core { fill: var(--card); stroke: var(--line); stroke-width: 3; }
+.box-solid { fill: var(--solid); stroke: var(--solid); stroke-width: 1.5; }
+.box-fault { fill: var(--alert-tint); stroke: var(--alert); stroke-width: 1.5; }
+.box-stale { fill: var(--solid); stroke: var(--alert); stroke-width: 3; }
+.box-off { fill: var(--strip); stroke: var(--grid); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.t-head { font-weight: 800; font-size: 15px; }
+.t-name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
+.t-sub { fill: var(--muted); font-size: 11.5px; }
+.t-mono { font-family: var(--font-mono); font-size: 11px; }
+.t-cap { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.t-fault { fill: var(--alert-text); }
+.t-inv { fill: var(--solid-ink); }
+.t-muted { fill: var(--muted); }
+.t-bold { font-weight: 700; }
+.t-legend { fill: var(--muted); font-size: 12px; }
+.wire { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.wire.pulse { stroke-dasharray: 5 4; }
+.wire.fault { stroke: var(--alert); }
+.wire.udp { stroke-width: 2.8; }
+.wire.thin { stroke-width: 1; stroke: var(--grid); }
+.wire.mark { stroke: var(--alert); stroke-width: 2; }
+.ah { fill: var(--ink); }
+.ah-f { fill: var(--alert); }
+</style>
+<rect class="bg" x="0.75" y="0.75" width="898.5" height="338.5" rx="14"/>
+<g transform="translate(20,20)">
+<defs>
+<marker id="t2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<text class="t-sub" x="16" y="40">ms after the last check-in</text>
+<text class="t-mono t-muted" x="190" y="40" text-anchor="middle">−40</text>
+<line class="wire thin" x1="190" y1="48" x2="190" y2="212"/>
+<text class="t-mono t-muted" x="270" y="40" text-anchor="middle">−20</text>
+<line class="wire thin" x1="270" y1="48" x2="270" y2="212"/>
+<text class="t-mono t-muted" x="350" y="40" text-anchor="middle">0</text>
+<line class="wire thin" x1="350" y1="48" x2="350" y2="212"/>
+<text class="t-mono t-muted" x="430" y="40" text-anchor="middle">+20</text>
+<line class="wire thin" x1="430" y1="48" x2="430" y2="212"/>
+<text class="t-mono t-muted" x="510" y="40" text-anchor="middle">+40</text>
+<line class="wire thin" x1="510" y1="48" x2="510" y2="212"/>
+<text class="t-mono t-muted" x="590" y="40" text-anchor="middle">+60</text>
+<line class="wire thin" x1="590" y1="48" x2="590" y2="212"/>
+<text class="t-mono t-muted" x="670" y="40" text-anchor="middle">+80</text>
+<line class="wire thin" x1="670" y1="48" x2="670" y2="212"/>
+<text class="t-mono t-muted" x="750" y="40" text-anchor="middle">+100</text>
+<line class="wire thin" x1="750" y1="48" x2="750" y2="212"/>
+<text class="t-mono t-muted" x="830" y="40" text-anchor="middle">+120</text>
+<line class="wire thin" x1="830" y1="48" x2="830" y2="212"/>
+<line class="wire mark" x1="658" y1="48" x2="658" y2="212"/>
+<text class="t-mono t-fault t-bold" x="658" y="18" text-anchor="middle">SIGKILL, restart</text>
+<text class="t-sub" x="16" y="66">worker</text>
+<text class="t-mono t-muted" x="16" y="82">pid 16302095</text>
+<text class="t-sub" x="16" y="128">monitor tick:</text>
+<text class="t-sub" x="16" y="144">ms since check-in</text>
+<text class="t-sub" x="16" y="186">new worker</text>
+<text class="t-mono t-muted" x="16" y="202">pid 16494613</text>
+<rect class="box-solid" x="170" y="55" width="40" height="30" rx="6"/><text class="t-mono t-inv" x="190" y="74" text-anchor="middle">✓</text>
+<rect class="box-solid" x="250" y="55" width="40" height="30" rx="6"/><text class="t-mono t-inv" x="270" y="74" text-anchor="middle">✓</text>
+<rect class="box-solid" x="330" y="55" width="40" height="30" rx="6"/><text class="t-mono t-inv" x="350" y="74" text-anchor="middle">✓</text>
+<rect class="box-off" x="410" y="55" width="40" height="30" rx="6"/><text class="t-mono t-muted" x="430" y="74" text-anchor="middle">—</text>
+<rect class="box-off" x="490" y="55" width="40" height="30" rx="6"/><text class="t-mono t-muted" x="510" y="74" text-anchor="middle">—</text>
+<rect class="box-off" x="570" y="55" width="40" height="30" rx="6"/><text class="t-mono t-muted" x="590" y="74" text-anchor="middle">—</text>
+<rect x="446" y="91" width="128" height="15" style="fill: var(--card)"/>
+<text class="t-mono t-fault" x="510" y="102" text-anchor="middle">hung: no check-in</text>
+<rect class="box" x="241" y="117" width="34" height="30" rx="6"/><text class="t-mono" x="258" y="136" text-anchor="middle">17</text>
+<rect class="box" x="321" y="117" width="34" height="30" rx="6"/><text class="t-mono" x="338" y="136" text-anchor="middle">17</text>
+<rect class="box" x="401" y="117" width="34" height="30" rx="6"/><text class="t-mono" x="418" y="136" text-anchor="middle">17</text>
+<rect class="box" x="481" y="117" width="34" height="30" rx="6"/><text class="t-mono" x="498" y="136" text-anchor="middle">37</text>
+<rect class="box" x="561" y="117" width="34" height="30" rx="6"/><text class="t-mono" x="578" y="136" text-anchor="middle">57</text>
+<rect class="box-fault" x="641" y="117" width="34" height="30" rx="6"/><text class="t-mono t-fault t-bold" x="658" y="136" text-anchor="middle">77</text>
+<rect class="box" x="721" y="117" width="34" height="30" rx="6"/><text class="t-mono t-muted" x="738" y="136" text-anchor="middle">—</text>
+<rect class="box" x="801" y="117" width="34" height="30" rx="6"/><text class="t-mono" x="818" y="136" text-anchor="middle">17</text>
+<rect class="box-dash" x="636" y="175" width="44" height="30" rx="6"/><text class="t-mono" x="658" y="194" text-anchor="middle">start</text>
+<rect class="box-solid" x="730" y="175" width="40" height="30" rx="6"/><text class="t-mono t-inv" x="750" y="194" text-anchor="middle">✓</text>
+<rect class="box-solid" x="810" y="175" width="40" height="30" rx="6"/><text class="t-mono t-inv" x="830" y="194" text-anchor="middle">✓</text>
+<path class="wire thin" d="M350,226 V232 H658 V226"/>
+<text class="t-sub t-bold" x="504" y="252" text-anchor="middle">caught 77 ms after the last check-in</text>
+<text class="t-sub" x="504" y="268" text-anchor="middle">three missed cycles, seen at the next tick: 60 to 80 ms</text>
+<path class="wire thin" d="M658,226 V232 H750 V226"/>
+<text class="t-sub t-bold" x="756" y="252">back 23 ms</text>
+<text class="t-sub" x="756" y="268">after the restart</text>
+<text class="t-sub" x="16" y="306">Measured on a QNX 8.0 node: the hang above. The monitor printed 77 and 23; its ticks fall every 20 ms.</text>
+</g>
+</svg>

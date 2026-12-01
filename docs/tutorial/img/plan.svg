@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-labelledby="title desc">
+<title id="title">The plan: a monitor and its worker</title>
+<desc id="desc">The monitor, at SCHED_FIFO 50, owns the channel selfheal-monitor. It starts the worker with posix_spawn at SCHED_FIFO 45, and to restart it, kills it with SIGKILL and spawns it again. Every 20 ms the worker does its work and sends a CHECKIN pulse to the channel. A timer made with timer_create and SIGEV_PULSE_INIT sends the monitor a TICK pulse every 20 ms at priority 50. On every tick the monitor asks: has the worker exited, been silent for three cycles, or never checked in? Any yes, and it restarts the worker. Higher numbers run first on QNX, so the monitor's tick gets the CPU even while the worker spins.</desc>
+<style>
+:root { --page: #EFE8DA; --card: #FBF7EE; --strip: #E6DECD; --zone: #E6DECD; --ink: #1B2559; --muted: #4F5675; --line: #1B2559; --grid: #7A809D; --alert: #C1351B; --alert-tint: #F8DCD2; --alert-text: #8A2410; --kit: #D2DBF5; --app: #F3DCA2; --solid: #1B2559; --solid-ink: #FFFFFF;
+--font-body: "Archivo", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+font-family: var(--font-body); }
+@media (prefers-color-scheme: dark) { :root { --page: #10152E; --card: #182044; --strip: #1E2752; --zone: #1A1D2B; --ink: #ECE5D6; --muted: #B9BFD7; --line: #D8D1C1; --grid: #6D7499; --alert: #F2785B; --alert-tint: #3D1F27; --alert-text: #F7A891; --kit: #34489A; --app: #5A4614; --solid: #ECE5D6; --solid-ink: #10152E; } }
+.bg { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+text { fill: var(--ink); font-size: 12px; }
+.zone { fill: var(--zone); stroke: var(--line); stroke-width: 1.5; }
+.zone-host { fill: none; stroke: var(--grid); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box-dash { fill: var(--card); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-app { fill: var(--app); stroke: var(--line); stroke-width: 1.5; }
+.box-kit { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; }
+.box-kit-core { fill: var(--kit); stroke: var(--line); stroke-width: 3; }
+.box-kit-dash { fill: var(--kit); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.box-kit-fault { fill: var(--kit); stroke: var(--alert); stroke-width: 2.2; }
+.box-core { fill: var(--card); stroke: var(--line); stroke-width: 3; }
+.box-solid { fill: var(--solid); stroke: var(--solid); stroke-width: 1.5; }
+.box-fault { fill: var(--alert-tint); stroke: var(--alert); stroke-width: 1.5; }
+.box-stale { fill: var(--solid); stroke: var(--alert); stroke-width: 3; }
+.box-off { fill: var(--strip); stroke: var(--grid); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.t-head { font-weight: 800; font-size: 15px; }
+.t-name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
+.t-sub { fill: var(--muted); font-size: 11.5px; }
+.t-mono { font-family: var(--font-mono); font-size: 11px; }
+.t-cap { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.t-fault { fill: var(--alert-text); }
+.t-inv { fill: var(--solid-ink); }
+.t-muted { fill: var(--muted); }
+.t-bold { font-weight: 700; }
+.t-legend { fill: var(--muted); font-size: 12px; }
+.wire { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.wire.pulse { stroke-dasharray: 5 4; }
+.wire.fault { stroke: var(--alert); }
+.wire.udp { stroke-width: 2.8; }
+.wire.thin { stroke-width: 1; stroke: var(--grid); }
+.wire.mark { stroke: var(--alert); stroke-width: 2; }
+.ah { fill: var(--ink); }
+.ah-f { fill: var(--alert); }
+</style>
+<rect class="bg" x="0.75" y="0.75" width="898.5" height="468.5" rx="14"/>
+<g transform="translate(20,20)">
+<defs>
+<marker id="t1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<!-- monitor -->
+<rect class="box-kit-core" x="20" y="30" width="300" height="214" rx="10"/>
+<text class="t-name" x="38" y="58">monitor</text>
+<text class="t-sub" x="38" y="78">the watchdog: one channel, one loop</text>
+<text class="t-mono t-muted" x="38" y="98">SCHED_FIFO 50</text>
+<text class="t-mono t-muted" x="38" y="116">channel "selfheal-monitor"</text>
+<line class="wire thin" x1="38" y1="132" x2="302" y2="132"/>
+<text class="t-sub" x="38" y="154">on every TICK, three questions:</text>
+<text class="t-mono" x="38" y="176">exited?</text>
+<text class="t-mono" x="38" y="194">silent for 3 cycles?</text>
+<text class="t-mono" x="38" y="212">never checked in?</text>
+<text class="t-sub t-bold" x="38" y="234">any yes: restart the worker</text>
+
+<!-- worker -->
+<rect class="box-app" x="560" y="30" width="280" height="214" rx="10"/>
+<text class="t-name" x="578" y="58">worker</text>
+<text class="t-sub" x="578" y="78">the work being watched</text>
+<text class="t-mono t-muted" x="578" y="98">SCHED_FIFO 45</text>
+<line class="wire thin" x1="578" y1="132" x2="822" y2="132"/>
+<text class="t-sub" x="578" y="154">every 20 ms:</text>
+<text class="t-mono" x="578" y="176">do the work</text>
+<text class="t-mono" x="578" y="194">MsgSendPulse(CHECKIN, n)</text>
+<text class="t-sub" x="578" y="234">test faults: hang · spin · crash</text>
+
+<!-- between them -->
+<line class="wire" x1="320" y1="74" x2="560" y2="74" marker-end="url(#t1-a)"/>
+<text class="t-mono" x="336" y="66">posix_spawn()</text>
+<text class="t-sub" x="336" y="90">starts it at SCHED_FIFO 45</text>
+<line class="wire" x1="320" y1="134" x2="560" y2="134" marker-end="url(#t1-a)"/>
+<text class="t-mono" x="336" y="126">kill(pid, SIGKILL)</text>
+<text class="t-sub" x="336" y="150">to restart: kill, then spawn again</text>
+<line class="wire pulse" x1="560" y1="200" x2="320" y2="200" marker-end="url(#t1-a)"/>
+<text class="t-mono" x="336" y="192">CHECKIN pulse</text>
+<text class="t-sub" x="336" y="216">every 20 ms; it never blocks</text>
+
+<!-- timer -->
+<rect class="box" x="40" y="318" width="260" height="62" rx="10"/>
+<text class="t-mono t-bold" x="58" y="344">timer_create()</text>
+<text class="t-sub" x="58" y="364">SIGEV_PULSE_INIT, every 20 ms</text>
+<line class="wire pulse" x1="170" y1="318" x2="170" y2="244" marker-end="url(#t1-a)"/>
+<text class="t-mono" x="182" y="278">TICK pulse</text>
+<text class="t-sub" x="182" y="294">at priority 50</text>
+
+<!-- why the priorities -->
+<rect class="box-dash" x="560" y="296" width="280" height="102" rx="10"/>
+<text class="t-sub t-bold" x="578" y="320">Why 50 and 45</text>
+<text class="t-sub" x="578" y="344">On QNX higher numbers run first, so</text>
+<text class="t-sub" x="578" y="362">the monitor's tick gets the CPU even</text>
+<text class="t-sub" x="578" y="380">while the worker spins.</text>
+
+<!-- legend -->
+<line class="wire" x1="20" y1="424" x2="56" y2="424"/>
+<text class="t-legend" x="64" y="428">call or signal</text>
+<line class="wire pulse" x1="190" y1="424" x2="226" y2="424"/>
+<text class="t-legend" x="234" y="428">pulse: one-way, never blocks</text>
+<rect class="box-kit" x="446" y="417" width="22" height="14" rx="4"/>
+<text class="t-legend" x="476" y="428">watchdog</text>
+<rect class="box-app" x="560" y="417" width="22" height="14" rx="4"/>
+<text class="t-legend" x="590" y="428">the work it watches</text>
+</g>
+</svg>
